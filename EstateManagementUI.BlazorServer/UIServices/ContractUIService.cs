@@ -50,20 +50,20 @@ public class ContractUIService : IContractUIService {
     public async Task<Result<List<ContractModels.ContractModel>>> GetContracts(CorrelationId correlationId,
                                                                                Guid estateId) {
         Result<List<BusinessLogic.Models.ContractModels.ContractModel>> result = await this.Mediator.Send(new ContractQueries.GetContractsQuery(correlationId, estateId));
-        if (result.IsFailed)
+        if (!result.IsSuccess())
             return ResultHelpers.CreateFailure(result);
-        var contracts = ModelFactory.ConvertFrom(result.Data);
-        return Result.Success(contracts);
+        var contracts = ModelFactory.ConvertFrom(result.GetData());
+        return TransactionProcessing.UnionResults.Results.Ok(contracts);
     }
 
     public async Task<Result<ContractModels.ContractModel>> GetContract(CorrelationId correlationId,
                                                                         Guid estateId,
                                                                         Guid contractId) {
         var result = await this.Mediator.Send(new ContractQueries.GetContractQuery(correlationId, estateId, contractId));
-        if (result.IsFailed)
+        if (!result.IsSuccess())
             return ResultHelpers.CreateFailure(result);
-        var contract = ModelFactory.ConvertFrom(result.Data);
-        return Result.Success(contract);
+        var contract = ModelFactory.ConvertFrom(result.GetData());
+        return TransactionProcessing.UnionResults.Results.Ok(contract);
     }
 
     public async Task<Result> AddProductToContract(CorrelationId correlationId,
@@ -74,9 +74,9 @@ public class ContractUIService : IContractUIService {
 
         Result result = await this.Mediator.Send(command);
 
-        if (result.IsFailed)
+        if (!result.IsSuccess())
             return ResultHelpers.CreateFailure(result);
-        return Result.Success();
+        return TransactionProcessing.UnionResults.Results.Ok();
     }
 
     public async Task<Result> AddTransactionFeeToProduct(CorrelationId correlationId,
@@ -88,9 +88,9 @@ public class ContractUIService : IContractUIService {
 
         Result result = await this.Mediator.Send(command);
 
-        if (result.IsFailed)
+        if (!result.IsSuccess())
             return ResultHelpers.CreateFailure(result);
-        return Result.Success();
+        return TransactionProcessing.UnionResults.Results.Ok();
     }
 
     public async Task<Result> RemoveTransactionFeeFromProduct(CorrelationId correlationId,
@@ -102,9 +102,9 @@ public class ContractUIService : IContractUIService {
 
         Result result = await this.Mediator.Send(command);
 
-        if (result.IsFailed)
+        if (!result.IsSuccess())
             return ResultHelpers.CreateFailure(result);
-        return Result.Success();
+        return TransactionProcessing.UnionResults.Results.Ok();
     }
 
     public async Task<Result> CreateContract(CorrelationId correlationId,
@@ -114,17 +114,17 @@ public class ContractUIService : IContractUIService {
 
         Result result = await this.Mediator.Send(command);
 
-        if (result.IsFailed)
+        if (!result.IsSuccess())
             return ResultHelpers.CreateFailure(result);
-        return Result.Success();
+        return TransactionProcessing.UnionResults.Results.Ok();
     }
 
     public async Task<Result<List<ContractModels.ContractDropDownModel>>> GetContractsForDropDown(CorrelationId correlationId,
                                                                                Guid estateId) {
         var result = await this.Mediator.Send(new ContractQueries.GetContractsForDropDownQuery(correlationId, estateId));
-        if (result.IsFailed)
+        if (!result.IsSuccess())
             return ResultHelpers.CreateFailure(result);
-        var contracts = ModelFactory.ConvertFrom(result.Data);
-        return Result.Success(contracts);
+        var contracts = ModelFactory.ConvertFrom(result.GetData());
+        return TransactionProcessing.UnionResults.Results.Ok(contracts);
     }
 }

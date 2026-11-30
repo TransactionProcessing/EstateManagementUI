@@ -12,7 +12,7 @@ public static class TestSupportEndpoints
     public static IEndpointRouteBuilder MapTestSupportEndpoints(this IEndpointRouteBuilder endpoints)
     {
         var group = endpoints.MapGroup("/test-support");
-        group.MapGet("/ping", () => Results.Ok());
+        group.MapGet("/ping", () => Microsoft.AspNetCore.Http.Results.Ok());
         group.MapPost("/login", (
             HttpContext context,
             [FromForm] string username,
@@ -34,7 +34,7 @@ public static class TestSupportEndpoints
                     IsEssential = true
                 });
 
-            return Results.Redirect(string.IsNullOrWhiteSpace(returnUrl) ? "/" : returnUrl);
+            return Microsoft.AspNetCore.Http.Results.Redirect(string.IsNullOrWhiteSpace(returnUrl) ? "/" : returnUrl);
         }).DisableAntiforgery();
         group.MapGet("/login/{role}", (HttpContext context, string role) =>
         {
@@ -50,47 +50,47 @@ public static class TestSupportEndpoints
                     SameSite = SameSiteMode.Lax,
                     IsEssential = true
                 });
-            return Results.Redirect("/");
+            return Microsoft.AspNetCore.Http.Results.Redirect("/");
         });
         group.MapPost("/reset", (TestMediator mediator, TestApiClient apiClient, TestSupportState state) =>
         {
             mediator.Reset();
             apiClient.Reset();
             state.Reset();
-            return Results.Ok();
+            return Microsoft.AspNetCore.Http.Results.Ok();
         });
 
         group.MapGet("/merchant-schedules/{estateId:guid}/{merchantId:guid}/{year:int}", (Guid estateId, Guid merchantId, int year, TestSupportState state) =>
         {
             return state.TryGetMerchantSchedule(estateId, merchantId, year, out var schedule) && schedule is not null
-                ? Results.Ok(schedule)
-                : Results.NotFound();
+                ? Microsoft.AspNetCore.Http.Results.Ok(schedule)
+                : Microsoft.AspNetCore.Http.Results.NotFound();
         });
 
         group.MapPut("/merchant-schedules/{estateId:guid}/{merchantId:guid}", (Guid estateId, Guid merchantId, MerchantModels.MerchantScheduleModel schedule, TestSupportState state) =>
         {
             state.SetMerchantSchedule(estateId, merchantId, schedule);
-            return Results.Ok();
+            return Microsoft.AspNetCore.Http.Results.Ok();
         });
 
         group.MapGet("/merchant-opening-hours/{estateId:guid}/{merchantId:guid}", (Guid estateId, Guid merchantId, TestSupportState state) =>
         {
             return state.TryGetMerchantOpeningHours(estateId, merchantId, out var openingHours) && openingHours is not null
-                ? Results.Ok(openingHours)
-                : Results.NotFound();
+                ? Microsoft.AspNetCore.Http.Results.Ok(openingHours)
+                : Microsoft.AspNetCore.Http.Results.NotFound();
         });
 
         group.MapPut("/merchant-opening-hours/{estateId:guid}/{merchantId:guid}", (Guid estateId, Guid merchantId, MerchantModels.MerchantOpeningHoursModel openingHours, TestSupportState state) =>
         {
             state.SetMerchantOpeningHours(estateId, merchantId, openingHours);
-            return Results.Ok();
+            return Microsoft.AspNetCore.Http.Results.Ok();
         });
 
-        group.MapGet("/file-import-logs", (TestSupportState state) => Results.Ok(state.GetFileImportLogs()));
+        group.MapGet("/file-import-logs", (TestSupportState state) => Microsoft.AspNetCore.Http.Results.Ok(state.GetFileImportLogs()));
         group.MapGet("/file-import-logs/{fileImportLogId:guid}", (Guid fileImportLogId, TestSupportState state) =>
         {
             var log = state.GetFileImportLog(fileImportLogId);
-            return log is null ? Results.NotFound() : Results.Ok(log);
+            return log is null ? Microsoft.AspNetCore.Http.Results.NotFound() : Microsoft.AspNetCore.Http.Results.Ok(log);
         });
 
         return endpoints;

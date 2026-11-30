@@ -19,8 +19,8 @@ public sealed class OidcUserAccessTokenProviderTests
 
         var result = await provider.GetAccessTokenAsync(CancellationToken.None);
 
-        result.IsSuccess.ShouldBeTrue();
-        result.Data.ShouldBe("user-access-token");
+        result.IsSuccess().ShouldBeTrue();
+        result.GetData().ShouldBe("user-access-token");
     }
 
     [Fact]
@@ -31,7 +31,7 @@ public sealed class OidcUserAccessTokenProviderTests
 
         var result = await provider.GetAccessTokenAsync(CancellationToken.None);
 
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
     }
 
     private sealed class StubAuthenticationStateProvider : AuthenticationStateProvider

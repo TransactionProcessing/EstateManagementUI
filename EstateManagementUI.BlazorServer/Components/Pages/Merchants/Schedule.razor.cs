@@ -40,7 +40,7 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Merchants
 
             PermissionFunction permissionFunction = this.ReadOnly ? PermissionFunction.View : PermissionFunction.Edit;
             Result result = await OnAfterRender(PermissionSection.Merchant, permissionFunction, this.LoadPage);
-            if (result.IsFailed)
+            if (!result.IsSuccess())
             {
                 return;
             }
@@ -58,12 +58,12 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Merchants
                 CorrelationId correlationId = new(Guid.NewGuid());
 
                 Result<MerchantModels.MerchantModel> merchantResult = await this.MerchantUIService.GetMerchant(correlationId, estateId, this.MerchantId);
-                if (merchantResult.IsFailed)
+                if (!merchantResult.IsSuccess())
                 {
                     return ResultHelpers.CreateFailure(merchantResult);
                 }
 
-                this.merchant = merchantResult.Data;
+                this.merchant = merchantResult.GetData();
                 this.yearInput = this.selectedYear;
 
                 return await this.LoadSchedule(estateId, this.selectedYear);
@@ -84,10 +84,10 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Merchants
             this.selectedYear = requestedYear;
             Guid estateId = await this.GetEstateId();
             Result result = await this.LoadSchedule(estateId, this.selectedYear);
-            if (result.IsFailed)
+            if (!result.IsSuccess())
             {
                 this.selectedYear = previousYear;
-                this.errorMessage = result.Message;
+                this.errorMessage = result.GetErrorMessage();
             }
             this.StateHasChanged();
         }
@@ -107,19 +107,19 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Merchants
             Int32 sourceYear = this.selectedYear - 1;
 
             Result<MerchantModels.MerchantScheduleModel> result = await this.MerchantUIService.GetMerchantSchedule(correlationId, estateId, this.MerchantId, sourceYear);
-            if (result.Errors.Any(error => error.ErrorType == ErrorType.NotFound))
+            if (result.GetErrors().Any(error => error.ErrorType == ErrorType.NotFound))
             {
                 this.errorMessage = $"No schedule exists for {sourceYear} to clone.";
                 return;
             }
 
-            if (result.IsFailed)
+            if (!result.IsSuccess())
             {
-                this.errorMessage = String.IsNullOrEmpty(result.Message) ? $"Failed to load schedule for {sourceYear}." : result.Message;
+                this.errorMessage = String.IsNullOrEmpty(result.GetErrorMessage()) ? $"Failed to load schedule for {sourceYear}." : result.GetErrorMessage();
                 return;
             }
 
-            Dictionary<Int32, MerchantModels.MerchantScheduleMonthModel> sourceMonths = result.Data.Months.ToDictionary(month => month.Month);
+            Dictionary<Int32, MerchantModels.MerchantScheduleMonthModel> sourceMonths = result.GetData().Months.ToDictionary(month => month.Month);
             foreach (ScheduleMonthEditor month in this.monthEditors.Where(month => month.IsReadOnly == false))
             {
                 List<Int32> closedDays = sourceMonths.TryGetValue(month.Month, out MerchantModels.MerchantScheduleMonthModel? sourceMonth)
@@ -146,18 +146,18 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Merchants
             try
             {
                 Result<MerchantModels.MerchantScheduleModel> scheduleResult = this.BuildScheduleToSave();
-                if (scheduleResult.IsFailed)
+                if (!scheduleResult.IsSuccess())
                 {
-                    this.errorMessage = String.IsNullOrEmpty(scheduleResult.Message) ? "Invalid schedule." : scheduleResult.Message;
+                    this.errorMessage = String.IsNullOrEmpty(scheduleResult.GetErrorMessage()) ? "Invalid schedule." : scheduleResult.GetErrorMessage();
                     return;
                 }
 
                 Guid estateId = await this.GetEstateId();
                 CorrelationId correlationId = new(Guid.NewGuid());
-                Result result = await this.MerchantUIService.SaveMerchantSchedule(correlationId, estateId, this.MerchantId, scheduleResult.Data);
-                if (result.IsFailed)
+                Result result = await this.MerchantUIService.SaveMerchantSchedule(correlationId, estateId, this.MerchantId, scheduleResult.GetData());
+                if (!result.IsSuccess())
                 {
-                    this.errorMessage = String.IsNullOrEmpty(result.Message) ? "Failed to save merchant schedule." : result.Message;
+                    this.errorMessage = String.IsNullOrEmpty(result.GetErrorMessage()) ? "Failed to save merchant schedule." : result.GetErrorMessage();
                     return;
                 }
 
@@ -176,19 +176,19 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Merchants
             CorrelationId correlationId = new(Guid.NewGuid());
             Result<MerchantModels.MerchantScheduleModel> result = await this.MerchantUIService.GetMerchantSchedule(correlationId, estateId, this.MerchantId, year);
 
-            if (result.Errors.Any(error => error.ErrorType == ErrorType.NotFound))
+            if (result.GetErrors().Any(error => error.ErrorType == ErrorType.NotFound))
             {
                 this.BuildMonthEditors(null);
-                return Result.Success();
+                return TransactionProcessing.UnionResults.Results.Ok();
             }
 
-            if (result.IsFailed)
+            if (!result.IsSuccess())
             {
                 return ResultHelpers.CreateFailure(result);
             }
 
-            this.BuildMonthEditors(result.Data);
-            return Result.Success();
+            this.BuildMonthEditors(result.GetData());
+            return TransactionProcessing.UnionResults.Results.Ok();
         }
 
         private Result<MerchantModels.MerchantScheduleModel> BuildScheduleToSave()
@@ -198,21 +198,21 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Merchants
             foreach (ScheduleMonthEditor month in this.monthEditors.Where(month => month.IsReadOnly == false))
             {
                 Result<List<Int32>> parseResult = this.ParseClosedDays(month.ClosedDaysInput, month.Month);
-                if (parseResult.IsFailed)
+                if (!parseResult.IsSuccess())
                 {
-                    this.errorMessage = String.IsNullOrEmpty(parseResult.Message) ? $"Invalid closed days for {month.MonthName}." : parseResult.Message;
-                    return Result.Failure(this.errorMessage);
+                    this.errorMessage = String.IsNullOrEmpty(parseResult.GetErrorMessage()) ? $"Invalid closed days for {month.MonthName}." : parseResult.GetErrorMessage();
+                    return new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, this.errorMessage);
                 }
 
-                month.ClosedDaysInput = this.FormatClosedDays(parseResult.Data);
+                month.ClosedDaysInput = this.FormatClosedDays(parseResult.GetData());
                 editableMonths.Add(new MerchantModels.MerchantScheduleMonthModel
                 {
                     Month = month.Month,
-                    ClosedDays = parseResult.Data
+                    ClosedDays = parseResult.GetData()
                 });
             }
 
-            return Result.Success(new MerchantModels.MerchantScheduleModel
+            return TransactionProcessing.UnionResults.Results.Ok(new MerchantModels.MerchantScheduleModel
             {
                 Year = this.selectedYear,
                 Months = editableMonths
@@ -225,14 +225,14 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Merchants
             List<Int32> days = [];
             if (String.IsNullOrWhiteSpace(closedDaysInput))
             {
-                return Result.Success(days);
+                return TransactionProcessing.UnionResults.Results.Ok(days);
             }
 
             foreach (String token in closedDaysInput.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
             {
                 if (Int32.TryParse(token, out Int32 day) == false)
                 {
-                    return Result.Failure($"'{token}' is not a valid day number for {CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(month)}.");
+                    return new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, $"'{token}' is not a valid day number for {CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(month)}.");
                 }
 
                 days.Add(day);
@@ -242,10 +242,10 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Merchants
             List<Int32> normalisedDays = days.Distinct().OrderBy(day => day).ToList();
             if (normalisedDays.Any(day => day < 1 || day > maxDay))
             {
-                return Result.Failure($"Only days between 1 and {maxDay} can be supplied for {CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(month)} {this.selectedYear}.");
+                return new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, $"Only days between 1 and {maxDay} can be supplied for {CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(month)} {this.selectedYear}.");
             }
 
-            return Result.Success(normalisedDays);
+            return TransactionProcessing.UnionResults.Results.Ok(normalisedDays);
         }
 
         private void BuildMonthEditors(MerchantModels.MerchantScheduleModel? schedule)

@@ -33,15 +33,15 @@ public class ContractRequestHandlerTests
 
         _mockApiClient
             .GetContracts(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success(contracts));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(contracts));
 
         // Act
         var result = await _handler.Handle(query, CancellationToken.None);
 
         // Assert
-        result.IsSuccess.ShouldBeTrue();
-        result.Data.ShouldNotBeNull();
-        result.Data!.Count.ShouldBe(2);
+        result.IsSuccess().ShouldBeTrue();
+        result.GetData().ShouldNotBeNull();
+        result.GetData()!.Count.ShouldBe(2);
 
         _mockApiClient.GetContracts(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
@@ -54,13 +54,13 @@ public class ContractRequestHandlerTests
 
         _mockApiClient
             .GetContracts(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("api error"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "api error"));
 
         // Act
         var result = await _handler.Handle(query, CancellationToken.None);
 
         // Assert
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
 
         _mockApiClient.GetContracts(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
@@ -81,15 +81,15 @@ public class ContractRequestHandlerTests
 
         _mockApiClient
             .GetContract(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success(contract));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(contract));
 
         // Act
         var result = await _handler.Handle(query, CancellationToken.None);
 
         // Assert
-        result.IsSuccess.ShouldBeTrue();
-        result.Data.ShouldNotBeNull();
-        result.Data!.ContractId.ShouldBe(contractId);
+        result.IsSuccess().ShouldBeTrue();
+        result.GetData().ShouldNotBeNull();
+        result.GetData()!.ContractId.ShouldBe(contractId);
 
         _mockApiClient.GetContract(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
@@ -102,13 +102,13 @@ public class ContractRequestHandlerTests
 
         _mockApiClient
             .GetContract(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("api error"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "api error"));
 
         // Act
         var result = await _handler.Handle(query, CancellationToken.None);
 
         // Assert
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
 
         _mockApiClient.GetContract(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
@@ -121,13 +121,13 @@ public class ContractRequestHandlerTests
 
         _mockApiClient
             .CreateContract(command, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success());
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
 
         // Act
         var result = await _handler.Handle(command, CancellationToken.None);
 
         // Assert
-        result.IsSuccess.ShouldBeTrue();
+        result.IsSuccess().ShouldBeTrue();
 
         _mockApiClient.CreateContract(command, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
@@ -140,13 +140,13 @@ public class ContractRequestHandlerTests
 
         _mockApiClient
             .CreateContract(command, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("api error"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "api error"));
 
         // Act
         var result = await _handler.Handle(command, CancellationToken.None);
 
         // Assert
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
 
         _mockApiClient.CreateContract(command, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
@@ -159,13 +159,13 @@ public class ContractRequestHandlerTests
 
         _mockApiClient
             .AddProductToContract(command, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success());
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
 
         // Act
         var result = await _handler.Handle(command, CancellationToken.None);
 
         // Assert
-        result.IsSuccess.ShouldBeTrue();
+        result.IsSuccess().ShouldBeTrue();
 
         _mockApiClient.AddProductToContract(command, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
@@ -178,13 +178,13 @@ public class ContractRequestHandlerTests
 
         _mockApiClient
             .AddProductToContract(command, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("api error"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "api error"));
 
         // Act
         var result = await _handler.Handle(command, CancellationToken.None);
 
         // Assert
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
 
         _mockApiClient.AddProductToContract(command, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
@@ -197,13 +197,13 @@ public class ContractRequestHandlerTests
 
         _mockApiClient
             .AddTransactionFeeToProduct(command, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success());
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
 
         // Act
         var result = await _handler.Handle(command, CancellationToken.None);
 
         // Assert
-        result.IsSuccess.ShouldBeTrue();
+        result.IsSuccess().ShouldBeTrue();
 
         _mockApiClient.AddTransactionFeeToProduct(command, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
@@ -216,13 +216,13 @@ public class ContractRequestHandlerTests
 
         _mockApiClient
             .AddTransactionFeeToProduct(command, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("api error"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "api error"));
 
         // Act
         var result = await _handler.Handle(command, CancellationToken.None);
 
         // Assert
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
 
         _mockApiClient.AddTransactionFeeToProduct(command, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
@@ -235,13 +235,13 @@ public class ContractRequestHandlerTests
 
         _mockApiClient
             .RemoveTransactionFeeFromProduct(command, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success());
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
 
         // Act
         var result = await _handler.Handle(command, CancellationToken.None);
 
         // Assert
-        result.IsSuccess.ShouldBeTrue();
+        result.IsSuccess().ShouldBeTrue();
 
         _mockApiClient.RemoveTransactionFeeFromProduct(command, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
@@ -254,13 +254,13 @@ public class ContractRequestHandlerTests
 
         _mockApiClient
             .RemoveTransactionFeeFromProduct(command, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("api error"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "api error"));
 
         // Act
         var result = await _handler.Handle(command, CancellationToken.None);
 
         // Assert
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
 
         _mockApiClient.RemoveTransactionFeeFromProduct(command, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
@@ -278,15 +278,15 @@ public class ContractRequestHandlerTests
 
         _mockApiClient
             .GetRecentContracts(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success(recentContracts));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(recentContracts));
 
         // Act
         var result = await _handler.Handle(query, CancellationToken.None);
 
         // Assert
-        result.IsSuccess.ShouldBeTrue();
-        result.Data.ShouldNotBeNull();
-        result.Data!.Count.ShouldBe(1);
+        result.IsSuccess().ShouldBeTrue();
+        result.GetData().ShouldNotBeNull();
+        result.GetData()!.Count.ShouldBe(1);
 
         _mockApiClient.GetRecentContracts(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
@@ -299,13 +299,13 @@ public class ContractRequestHandlerTests
 
         _mockApiClient
             .GetRecentContracts(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("api error"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "api error"));
 
         // Act
         var result = await _handler.Handle(query, CancellationToken.None);
 
         // Assert
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
 
         _mockApiClient.GetRecentContracts(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
@@ -324,15 +324,15 @@ public class ContractRequestHandlerTests
 
         _mockApiClient
             .GetContracts(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success(dropDownContracts));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(dropDownContracts));
 
         // Act
         var result = await _handler.Handle(query, CancellationToken.None);
 
         // Assert
-        result.IsSuccess.ShouldBeTrue();
-        result.Data.ShouldNotBeNull();
-        result.Data!.Count.ShouldBe(2);
+        result.IsSuccess().ShouldBeTrue();
+        result.GetData().ShouldNotBeNull();
+        result.GetData()!.Count.ShouldBe(2);
 
         _mockApiClient.GetContracts(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
@@ -345,13 +345,13 @@ public class ContractRequestHandlerTests
 
         _mockApiClient
             .GetContracts(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("api error"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "api error"));
 
         // Act
         var result = await _handler.Handle(query, CancellationToken.None);
 
         // Assert
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
 
         _mockApiClient.GetContracts(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }

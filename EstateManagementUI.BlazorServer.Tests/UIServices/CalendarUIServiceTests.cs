@@ -37,17 +37,17 @@ namespace EstateManagementUI.BlazorServer.Tests.UIServices
 
             _mockMediator
                 .Send<TransactionProcessing.UnionResults.Result<List<EstateManagementUI.BusinessLogic.Models.ComparisonDateModel>>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<List<EstateManagementUI.BusinessLogic.Models.ComparisonDateModel>>>>.Any(), Arg<CancellationToken>.Any())
-                .ReturnsAsync(Result.Success(bizList));
+                .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(bizList));
 
             // Act
             var result = await _service.GetComparisonDates(CorrelationIdHelper.New(), estateId);
 
             // Assert
-            result.IsSuccess.ShouldBeTrue();
-            result.Data.ShouldNotBeNull();
-            result.Data!.Count.ShouldBe(2);
-            result.Data[0].Description.ShouldBe("Last Week");
-            result.Data[1].Description.ShouldBe("Last Month");
+            result.IsSuccess().ShouldBeTrue();
+            result.GetData().ShouldNotBeNull();
+            result.GetData()!.Count.ShouldBe(2);
+            result.GetData()[0].Description.ShouldBe("Last Week");
+            result.GetData()[1].Description.ShouldBe("Last Month");
 
             _mockMediator.Send<TransactionProcessing.UnionResults.Result<List<EstateManagementUI.BusinessLogic.Models.ComparisonDateModel>>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<List<EstateManagementUI.BusinessLogic.Models.ComparisonDateModel>>>>.Any(), Arg<CancellationToken>.Any()).Called(Count.Once());
         }
@@ -58,13 +58,13 @@ namespace EstateManagementUI.BlazorServer.Tests.UIServices
             // Arrange
             _mockMediator
                 .Send<TransactionProcessing.UnionResults.Result<List<EstateManagementUI.BusinessLogic.Models.ComparisonDateModel>>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<List<EstateManagementUI.BusinessLogic.Models.ComparisonDateModel>>>>.Any(), Arg<CancellationToken>.Any())
-                .ReturnsAsync(Result.Failure("backend error"));
+                .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "backend error"));
 
             // Act
             var result = await _service.GetComparisonDates(CorrelationIdHelper.New(), Guid.NewGuid());
 
             // Assert
-            result.IsFailed.ShouldBeTrue();
+            result.IsSuccess().ShouldBeFalse();
             _mockMediator.Send<TransactionProcessing.UnionResults.Result<List<EstateManagementUI.BusinessLogic.Models.ComparisonDateModel>>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<List<EstateManagementUI.BusinessLogic.Models.ComparisonDateModel>>>>.Any(), Arg<CancellationToken>.Any()).Called(Count.Once());
         }
     }

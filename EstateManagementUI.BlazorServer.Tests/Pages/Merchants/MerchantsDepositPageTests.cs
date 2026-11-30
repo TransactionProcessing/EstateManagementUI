@@ -95,7 +95,7 @@ public class MerchantsDepositPageTests : BaseTest
             Arg<Guid>.Any(),
             Arg<Guid>.Any(),
             Arg<MerchantModels.DepositModel>.Any())
-            .ReturnsAsync(Result.Success());
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
 
         IRenderedComponent<MerchantsDeposit> cut = Render<MerchantsDeposit>(parameters =>
             parameters.Add(p => p.MerchantId, _testMerchantId));
@@ -139,7 +139,7 @@ public class MerchantsDepositPageTests : BaseTest
             Arg<Guid>.Any(),
             Arg<Guid>.Any(),
             Arg<MerchantModels.DepositModel>.Any())
-            .ReturnsAsync(Result.Failure("The operation failed."));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "The operation failed."));
 
         IRenderedComponent<MerchantsDeposit> cut = Render<MerchantsDeposit>(parameters =>
             parameters.Add(p => p.MerchantId, _testMerchantId));
@@ -214,7 +214,7 @@ public class MerchantsDepositPageTests : BaseTest
             Arg<CorrelationId>.Any(),
             Arg<Guid>.Any(),
             Arg<Guid>.Any())
-            .ReturnsAsync(Result.Failure("The operation failed."));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "The operation failed."));
 
         // Act
         IRenderedComponent<MerchantsDeposit> cut = Render<MerchantsDeposit>(parameters =>
@@ -238,6 +238,6 @@ public class MerchantsDepositPageTests : BaseTest
             Arg<CorrelationId>.Any(),
             Arg<Guid>.Any(),
             Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(merchant));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(merchant));
     }
 }

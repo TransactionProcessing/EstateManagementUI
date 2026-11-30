@@ -80,9 +80,9 @@ public sealed class TestApiClient : IApiClient
     public Task<Result<TransactionModels.TransactionSummaryByOperatorResponse>> GetOperatorTransactionSummary(TransactionQueries.GetOperatorTransactionSummaryQuery request, CancellationToken cancellationToken) => _mediator.Send(request, cancellationToken);
     public Task<Result<TransactionModels.ProductPerformanceResponse>> GetProductPerformance(TransactionQueries.GetProductPerformanceQuery request, CancellationToken cancellationToken) => _mediator.Send(request, cancellationToken);
 
-    public Task<Result<List<FileProcessor.Models.FileProfile>>> GetFileProfiles(CancellationToken cancellationToken = default) => Task.FromResult(Result.Success(_fileProfiles.ToList()));
+    public Task<Result<List<FileProcessor.Models.FileProfile>>> GetFileProfiles(CancellationToken cancellationToken = default) => Task.FromResult(TransactionProcessing.UnionResults.Results.Ok(_fileProfiles.ToList()));
     public Task<Result<Guid>> UploadFileAsync(Guid estateId, Guid merchantId, Guid userId, Guid fileProfileId, Stream fileStream, string fileName, CancellationToken cancellationToken = default)
-        => Task.FromResult(Result.Success(Guid.NewGuid()));
+        => Task.FromResult(TransactionProcessing.UnionResults.Results.Ok(Guid.NewGuid()));
 
     public Task<Result<List<MerchantModels.MerchantListModel>>> GetMerchants(MerchantQueries.GetMerchantsQuery query, CancellationToken cancellationToken) => _mediator.Send(query, cancellationToken);
     public Task<Result<List<MerchantModels.MerchantDropDownModel>>> GetMerchants(MerchantQueries.GetMerchantsForDropDownQuery query, CancellationToken cancellationToken) => _mediator.Send(query, cancellationToken);

@@ -23,7 +23,7 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Contracts
                 return;
             }
             Result result = await OnAfterRender(PermissionSection.Contract, PermissionFunction.View, this.LoadContract);
-            if (result.IsFailed)
+            if (!result.IsSuccess())
             {
                 return;
             }
@@ -37,12 +37,12 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Contracts
             var estateId = await this.GetEstateId();
             var result = await this.ContractUiService.GetContract(CorrelationIdHelper.New(), estateId, this.ContractId);
 
-            if (result.IsFailed)
+            if (!result.IsSuccess())
             {
                 return ResultHelpers.CreateFailure(result);
             }
-            contractModel = result.Data;
-            return Result.Success();
+            contractModel = result.GetData();
+            return TransactionProcessing.UnionResults.Results.Ok();
         }
 
         private void BackToList() => NavigationManager.NavigateToContractList();

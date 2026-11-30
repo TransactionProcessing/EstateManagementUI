@@ -21,7 +21,7 @@ public partial class Index {
             return;
         }
         Result result = await OnAfterRender(PermissionSection.Operator, PermissionFunction.Edit, this.LoadEstateData);
-        if (result.IsFailed)
+        if (!result.IsSuccess())
         {
             return;
         }
@@ -34,12 +34,12 @@ public partial class Index {
         CorrelationId correlationId = new(Guid.NewGuid());
         Guid estateId = await this.GetEstateId();
         Result<EstateModel> result = await this.EstateUiService.LoadEstate(correlationId, estateId);
-        if (result.IsFailed) {
+        if (!result.IsSuccess()) {
             return ResultHelpers.CreateFailure(result);
         }
 
-        estate = result.Data;
-        return Result.Success();
+        estate = result.GetData();
+        return TransactionProcessing.UnionResults.Results.Ok();
     }
         
     private async Task AddOperatorToEstate() {
@@ -53,7 +53,7 @@ public partial class Index {
             
             var result = await this.EstateUiService.AddOperatorToEstate(correlationId, estateId, this.selectedOperatorId);
 
-            if (result.IsSuccess) {
+            if (result.IsSuccess()) {
                 successMessage = "Operator added successfully";
                 selectedOperatorId = null;
                 showAddOperator = false;
@@ -79,7 +79,7 @@ public partial class Index {
             Guid estateId = await this.GetEstateId();
             var result = await this.EstateUiService.RemoveOperatorFromEstate(correlationId, estateId, operatorId);
 
-            if (result.IsSuccess) {
+            if (result.IsSuccess()) {
                 successMessage = "Operator removed successfully";
                 await this.LoadEstateData();
             }

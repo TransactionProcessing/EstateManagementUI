@@ -24,17 +24,17 @@ namespace EstateManagementUI.BusinessLogic.Client
                                                                    CancellationToken cancellationToken) {
             // Get a token here 
             var token = await this.GetUserToken(cancellationToken);
-            if (token.IsFailed)
+            if (!token.IsSuccess())
                 return ResultHelpers.CreateFailure(token);
 
-            var apiResult = await this.EstateReportingApiClient.GetTodaysSales(token.Data, request.EstateId, 0, 0, request.ComparisonDate, cancellationToken);
+            var apiResult = await this.EstateReportingApiClient.GetTodaysSales(token.GetData(), request.EstateId, 0, 0, request.ComparisonDate, cancellationToken);
 
-            if (apiResult.IsFailed)
+            if (!apiResult.IsSuccess())
                 return ResultHelpers.CreateFailure(apiResult);
 
-            TodaysSalesModel todaysSalesModel = APIModelFactory.ConvertFrom(apiResult.Data);
+            TodaysSalesModel todaysSalesModel = APIModelFactory.ConvertFrom(apiResult.GetData());
 
-            return Result.Success(todaysSalesModel);
+            return TransactionProcessing.UnionResults.Results.Ok(todaysSalesModel);
         }
 
         public async Task<Result<TodaysSalesModel>> GetTodaysFailedSales(TransactionQueries.GetTodaysFailedSalesQuery request,
@@ -42,23 +42,23 @@ namespace EstateManagementUI.BusinessLogic.Client
         {
             // Get a token here 
             Result<String> token = await this.GetUserToken(cancellationToken);
-            if (token.IsFailed)
+            if (!token.IsSuccess())
                 return ResultHelpers.CreateFailure(token);
 
-            Result<TodaysSales> apiResult = await this.EstateReportingApiClient.GetTodaysFailedSales(token.Data, request.EstateId, 0, 0, request.ResponseCode, request.ComparisonDate, cancellationToken);
+            Result<TodaysSales> apiResult = await this.EstateReportingApiClient.GetTodaysFailedSales(token.GetData(), request.EstateId, 0, 0, request.ResponseCode, request.ComparisonDate, cancellationToken);
 
-            if (apiResult.IsFailed)
+            if (!apiResult.IsSuccess())
                 return ResultHelpers.CreateFailure(apiResult);
 
-            TodaysSalesModel todaysSalesModel = APIModelFactory.ConvertFrom(apiResult.Data);
+            TodaysSalesModel todaysSalesModel = APIModelFactory.ConvertFrom(apiResult.GetData());
 
-            return Result.Success(todaysSalesModel);
+            return TransactionProcessing.UnionResults.Results.Ok(todaysSalesModel);
         }
 
         public async Task<Result<TransactionModels.TransactionDetailReportResponse>> GetTransactionDetailReport(TransactionQueries.GetTransactionDetailQuery request,
                                                                                                                 CancellationToken cancellationToken) {
             Result<String> token = await this.GetUserToken(cancellationToken);
-            if (token.IsFailed)
+            if (!token.IsSuccess())
                 return ResultHelpers.CreateFailure(token);
 
             TransactionDetailReportRequest apiRequest = new TransactionDetailReportRequest {
@@ -69,20 +69,20 @@ namespace EstateManagementUI.BusinessLogic.Client
                 Products = request.ProductIds
             };
 
-            Result<TransactionDetailReportResponse> apiResult = await this.EstateReportingApiClient.GetTransactionDetailReport(token.Data, request.EstateId, apiRequest, cancellationToken);
+            Result<TransactionDetailReportResponse> apiResult = await this.EstateReportingApiClient.GetTransactionDetailReport(token.GetData(), request.EstateId, apiRequest, cancellationToken);
 
-            if (apiResult.IsFailed)
+            if (!apiResult.IsSuccess())
                 return ResultHelpers.CreateFailure(apiResult);
 
-            TransactionModels.TransactionDetailReportResponse transactionDetailReportResponseModel = APIModelFactory.ConvertFrom(apiResult.Data);
+            TransactionModels.TransactionDetailReportResponse transactionDetailReportResponseModel = APIModelFactory.ConvertFrom(apiResult.GetData());
 
-            return Result.Success(transactionDetailReportResponseModel);
+            return TransactionProcessing.UnionResults.Results.Ok(transactionDetailReportResponseModel);
         }
 
         public async Task<Result<TransactionModels.TransactionSummaryByMerchantResponse>> GetMerchantTransactionSummary(TransactionQueries.GetMerchantTransactionSummaryQuery request,
                                                                                                                    CancellationToken cancellationToken) {
             Result<String> token = await this.GetUserToken(cancellationToken);
-            if (token.IsFailed)
+            if (!token.IsSuccess())
                 return ResultHelpers.CreateFailure(token);
 
             TransactionSummaryByMerchantRequest apiRequest = new TransactionSummaryByMerchantRequest
@@ -100,20 +100,20 @@ namespace EstateManagementUI.BusinessLogic.Client
                 }
             };
 
-            Result<TransactionSummaryByMerchantResponse> apiResult = await this.EstateReportingApiClient.GetMerchantTransactionSummary(token.Data, request.EstateId, apiRequest, cancellationToken);
+            Result<TransactionSummaryByMerchantResponse> apiResult = await this.EstateReportingApiClient.GetMerchantTransactionSummary(token.GetData(), request.EstateId, apiRequest, cancellationToken);
 
-            if (apiResult.IsFailed)
+            if (!apiResult.IsSuccess())
                 return ResultHelpers.CreateFailure(apiResult);
 
-            TransactionModels.TransactionSummaryByMerchantResponse transactionSummaryByMerchantResponseModel = APIModelFactory.ConvertFrom(apiResult.Data);
+            TransactionModels.TransactionSummaryByMerchantResponse transactionSummaryByMerchantResponseModel = APIModelFactory.ConvertFrom(apiResult.GetData());
 
-            return Result.Success(transactionSummaryByMerchantResponseModel);
+            return TransactionProcessing.UnionResults.Results.Ok(transactionSummaryByMerchantResponseModel);
         }
 
         public async Task<Result<TransactionModels.TransactionSummaryByOperatorResponse>> GetOperatorTransactionSummary(TransactionQueries.GetOperatorTransactionSummaryQuery request,
                                                                                                                         CancellationToken cancellationToken) {
             Result<String> token = await this.GetUserToken(cancellationToken);
-            if (token.IsFailed)
+            if (!token.IsSuccess())
                 return ResultHelpers.CreateFailure(token);
 
             TransactionSummaryByOperatorRequest apiRequest = new TransactionSummaryByOperatorRequest
@@ -132,47 +132,47 @@ namespace EstateManagementUI.BusinessLogic.Client
                 }
             };
 
-            Result<TransactionSummaryByOperatorResponse> apiResult = await this.EstateReportingApiClient.GetOperatorTransactionSummary(token.Data, request.EstateId, apiRequest, cancellationToken);
+            Result<TransactionSummaryByOperatorResponse> apiResult = await this.EstateReportingApiClient.GetOperatorTransactionSummary(token.GetData(), request.EstateId, apiRequest, cancellationToken);
 
-            if (apiResult.IsFailed)
+            if (!apiResult.IsSuccess())
                 return ResultHelpers.CreateFailure(apiResult);
 
-            TransactionModels.TransactionSummaryByOperatorResponse transactionSummaryByOperatorResponseModel = APIModelFactory.ConvertFrom(apiResult.Data);
+            TransactionModels.TransactionSummaryByOperatorResponse transactionSummaryByOperatorResponseModel = APIModelFactory.ConvertFrom(apiResult.GetData());
 
-            return Result.Success(transactionSummaryByOperatorResponseModel);
+            return TransactionProcessing.UnionResults.Results.Ok(transactionSummaryByOperatorResponseModel);
         }
 
         public async Task<Result<TransactionModels.ProductPerformanceResponse>> GetProductPerformance(TransactionQueries.GetProductPerformanceQuery request,
                                                                                                       CancellationToken cancellationToken) {
             Result<String> token = await this.GetUserToken(cancellationToken);
-            if (token.IsFailed)
+            if (!token.IsSuccess())
                 return ResultHelpers.CreateFailure(token);
 
-            Result<ProductPerformanceResponse> apiResult = await this.EstateReportingApiClient.GetProductPerformance(token.Data, request.EstateId, request.StartDate, request.EndDate, cancellationToken);
+            Result<ProductPerformanceResponse> apiResult = await this.EstateReportingApiClient.GetProductPerformance(token.GetData(), request.EstateId, request.StartDate, request.EndDate, cancellationToken);
 
-            if (apiResult.IsFailed)
+            if (!apiResult.IsSuccess())
                 return ResultHelpers.CreateFailure(apiResult);
 
-            TransactionModels.ProductPerformanceResponse productPerformanceResponseModel = APIModelFactory.ConvertFrom(apiResult.Data);
+            TransactionModels.ProductPerformanceResponse productPerformanceResponseModel = APIModelFactory.ConvertFrom(apiResult.GetData());
 
-            return Result.Success(productPerformanceResponseModel);
+            return TransactionProcessing.UnionResults.Results.Ok(productPerformanceResponseModel);
         }
 
         public async Task<Result<List<TransactionModels.TodaysSalesByHourModel>>> GetTodaysSalesByHour(TransactionQueries.GetTodaysSalesByHourQuery request,
                                                                                                         CancellationToken cancellationToken) {
             // Get a token here 
             var token = await this.GetUserToken(cancellationToken);
-            if (token.IsFailed)
+            if (!token.IsSuccess())
                 return ResultHelpers.CreateFailure(token);
 
-            var apiResult = await this.EstateReportingApiClient.GetTodaysSalesByHour(token.Data, request.EstateId, request.ComparisonDate, cancellationToken);
+            var apiResult = await this.EstateReportingApiClient.GetTodaysSalesByHour(token.GetData(), request.EstateId, request.ComparisonDate, cancellationToken);
 
-            if (apiResult.IsFailed)
+            if (!apiResult.IsSuccess())
                 return ResultHelpers.CreateFailure(apiResult);
 
-            List<TransactionModels.TodaysSalesByHourModel> todaysSalesByHourModel = APIModelFactory.ConvertFrom(apiResult.Data);
+            List<TransactionModels.TodaysSalesByHourModel> todaysSalesByHourModel = APIModelFactory.ConvertFrom(apiResult.GetData());
 
-            return Result.Success(todaysSalesByHourModel);
+            return TransactionProcessing.UnionResults.Results.Ok(todaysSalesByHourModel);
         }
     }
 }

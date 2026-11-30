@@ -35,9 +35,9 @@ public abstract class BaseTest :TestContext {
                                                          Arg<int?>.Any(),
                                                          Arg<string>.Any(),
                                                          Arg<string>.Any())
-            .ReturnsAsync(Result.Success(new List<EstateManagementUI.BlazorServer.Models.MerchantModels.MerchantListModel>()));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(new List<EstateManagementUI.BlazorServer.Models.MerchantModels.MerchantListModel>()));
         this.MerchantUIService.GetMerchantsForDropDown(Arg<CorrelationId>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(new List<EstateManagementUI.BlazorServer.Models.MerchantModels.MerchantDropDownModel>
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(new List<EstateManagementUI.BlazorServer.Models.MerchantModels.MerchantDropDownModel>
             {
                 new()
                 {
@@ -47,7 +47,7 @@ public abstract class BaseTest :TestContext {
                 }
             }));
         this.FileProcessingUIService.GetFileProfiles(Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success(new List<EstateManagementUI.BlazorServer.Models.FileProfileDropDownModel>
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(new List<EstateManagementUI.BlazorServer.Models.FileProfileDropDownModel>
             {
                 new()
                 {

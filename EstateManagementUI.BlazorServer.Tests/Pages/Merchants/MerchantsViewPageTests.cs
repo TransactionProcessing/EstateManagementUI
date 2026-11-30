@@ -28,11 +28,11 @@ public class MerchantsViewPageTests : BaseTest
         };
 
         this.MerchantUIService.GetMerchant(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(merchant));
-        this.MerchantUIService.GetMerchantOperators(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any()).ReturnsAsync(Result.Success(new List<MerchantModels.MerchantOperatorModel>()));
-        this.MerchantUIService.GetMerchantContracts(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any()).ReturnsAsync(Result.Success(new List<MerchantModels.MerchantContractModel>()));
-        this.MerchantUIService.GetMerchantDevices(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any()).ReturnsAsync(Result.Success(new List<MerchantModels.MerchantDeviceModel>()));
-        this.MerchantUIService.GetMerchantOpeningHours(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any()).ReturnsAsync(Result.Success(new MerchantModels.MerchantOpeningHoursModel()));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(merchant));
+        this.MerchantUIService.GetMerchantOperators(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any()).ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(new List<MerchantModels.MerchantOperatorModel>()));
+        this.MerchantUIService.GetMerchantContracts(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any()).ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(new List<MerchantModels.MerchantContractModel>()));
+        this.MerchantUIService.GetMerchantDevices(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any()).ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(new List<MerchantModels.MerchantDeviceModel>()));
+        this.MerchantUIService.GetMerchantOpeningHours(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any()).ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(new MerchantModels.MerchantOpeningHoursModel()));
 
         // Act
         var cut = Render<View>(parameters => parameters
@@ -55,11 +55,11 @@ public class MerchantsViewPageTests : BaseTest
         };
 
         this.MerchantUIService.GetMerchant(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(merchant));
-        this.MerchantUIService.GetMerchantOperators(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any()).ReturnsAsync(Result.Success(new List<MerchantModels.MerchantOperatorModel>()));
-        this.MerchantUIService.GetMerchantContracts(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any()).ReturnsAsync(Result.Success(new List<MerchantModels.MerchantContractModel>()));
-        this.MerchantUIService.GetMerchantDevices(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any()).ReturnsAsync(Result.Success(new List<MerchantModels.MerchantDeviceModel>()));
-        this.MerchantUIService.GetMerchantOpeningHours(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any()).ReturnsAsync(Result.Success(new MerchantModels.MerchantOpeningHoursModel()));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(merchant));
+        this.MerchantUIService.GetMerchantOperators(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any()).ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(new List<MerchantModels.MerchantOperatorModel>()));
+        this.MerchantUIService.GetMerchantContracts(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any()).ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(new List<MerchantModels.MerchantContractModel>()));
+        this.MerchantUIService.GetMerchantDevices(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any()).ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(new List<MerchantModels.MerchantDeviceModel>()));
+        this.MerchantUIService.GetMerchantOpeningHours(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any()).ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(new MerchantModels.MerchantOpeningHoursModel()));
 
         // Act
         var cut = Render<View>(parameters => parameters
@@ -84,11 +84,11 @@ public class MerchantsViewPageTests : BaseTest
         };
 
         this.MerchantUIService.GetMerchant(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(merchant));
-        this.MerchantUIService.GetMerchantOperators(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any()).ReturnsAsync(Result.Success(new List<MerchantModels.MerchantOperatorModel>()));
-        this.MerchantUIService.GetMerchantContracts(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any()).ReturnsAsync(Result.Success(new List<MerchantModels.MerchantContractModel>()));
-        this.MerchantUIService.GetMerchantDevices(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any()).ReturnsAsync(Result.Success(new List<MerchantModels.MerchantDeviceModel>()));
-        this.MerchantUIService.GetMerchantOpeningHours(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any()).ReturnsAsync(Result.Success(new MerchantModels.MerchantOpeningHoursModel()));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(merchant));
+        this.MerchantUIService.GetMerchantOperators(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any()).ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(new List<MerchantModels.MerchantOperatorModel>()));
+        this.MerchantUIService.GetMerchantContracts(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any()).ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(new List<MerchantModels.MerchantContractModel>()));
+        this.MerchantUIService.GetMerchantDevices(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any()).ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(new List<MerchantModels.MerchantDeviceModel>()));
+        this.MerchantUIService.GetMerchantOpeningHours(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any()).ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(new MerchantModels.MerchantOpeningHoursModel()));
 
         // Act
         var cut = Render<View>(parameters => parameters
@@ -112,11 +112,11 @@ public class MerchantsViewPageTests : BaseTest
         };
 
         this.MerchantUIService.GetMerchant(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(merchant));
-        this.MerchantUIService.GetMerchantOperators(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any()).ReturnsAsync(Result.Success(new List<MerchantModels.MerchantOperatorModel>()));
-        this.MerchantUIService.GetMerchantContracts(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any()).ReturnsAsync(Result.Success(new List<MerchantModels.MerchantContractModel>()));
-        this.MerchantUIService.GetMerchantDevices(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any()).ReturnsAsync(Result.Success(new List<MerchantModels.MerchantDeviceModel>()));
-        this.MerchantUIService.GetMerchantOpeningHours(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any()).ReturnsAsync(Result.Success(new MerchantModels.MerchantOpeningHoursModel()));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(merchant));
+        this.MerchantUIService.GetMerchantOperators(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any()).ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(new List<MerchantModels.MerchantOperatorModel>()));
+        this.MerchantUIService.GetMerchantContracts(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any()).ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(new List<MerchantModels.MerchantContractModel>()));
+        this.MerchantUIService.GetMerchantDevices(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any()).ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(new List<MerchantModels.MerchantDeviceModel>()));
+        this.MerchantUIService.GetMerchantOpeningHours(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any()).ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(new MerchantModels.MerchantOpeningHoursModel()));
 
         // Act
         var cut = Render<View>(parameters => parameters
@@ -400,7 +400,7 @@ public class MerchantsViewPageTests : BaseTest
     {
         // Arrange
         this.MerchantUIService.GetMerchant(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Failure("The operation failed."));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "The operation failed."));
 
         // Act
         var cut = Render<View>(parameters => parameters
@@ -592,15 +592,15 @@ public class MerchantsViewPageTests : BaseTest
         };
 
         this.MerchantUIService.GetMerchant(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(merchant));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(merchant));
         this.MerchantUIService.GetMerchantOperators(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(operators ?? new List<MerchantModels.MerchantOperatorModel>()));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(operators ?? new List<MerchantModels.MerchantOperatorModel>()));
         this.MerchantUIService.GetMerchantContracts(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(contracts ?? new List<MerchantModels.MerchantContractModel>()));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(contracts ?? new List<MerchantModels.MerchantContractModel>()));
         this.MerchantUIService.GetMerchantDevices(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(devices ?? new List<MerchantModels.MerchantDeviceModel>()));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(devices ?? new List<MerchantModels.MerchantDeviceModel>()));
         this.MerchantUIService.GetMerchantOpeningHours(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(openingHours ?? new MerchantModels.MerchantOpeningHoursModel()));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(openingHours ?? new MerchantModels.MerchantOpeningHoursModel()));
     }
 
     private void SetupSuccessfulDataLoadWithMerchant(MerchantModels.MerchantModel merchant)

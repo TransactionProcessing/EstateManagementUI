@@ -40,7 +40,7 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.FileProcessing
             }
 
             Result result = await OnAfterRender(PermissionSection.FileProcessing, PermissionFunction.List, this.GetImportLog);
-            if (result.IsFailed)
+            if (!result.IsSuccess())
             {
                 return;
             }
@@ -56,12 +56,12 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.FileProcessing
             Guid estateId = await this.GetEstateId();
 
             var result = await FileProcessingUIService.GetImportLog(correlationId, estateId,null, ImportLogId);
-            if (result.IsSuccess)
+            if (result.IsSuccess())
             {
-                importLog = result.Data;
+                importLog = result.GetData();
             }
 
-            return Result.Success();
+            return TransactionProcessing.UnionResults.Results.Ok();
         }
 
         private IReadOnlyList<FileProcessingFileModel> FilteredFiles =>

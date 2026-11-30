@@ -149,7 +149,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
 
                 Result<Operator> result = await this.Get<Operator>(requestUri, accessToken, additionalHeaders, cancellationToken);
 
-                if (result.IsFailed)
+                if (!result.IsSuccess())
                     return ResultHelpers.CreateFailure(result);
 
                 return result;
@@ -159,7 +159,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
                 // An exception has occurred, add some additional information to the message
                 Exception exception = new Exception($"Error getting operators {estateId}.", ex);
 
-                return Result.Failure(exception.Message);
+                return new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, exception.Message);
             }
         }
 
@@ -176,7 +176,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
 
                 Result<Estate> result = await this.Get<Estate>(requestUri, accessToken, additionalHeaders, cancellationToken);
 
-                if (result.IsFailed)
+                if (!result.IsSuccess())
                     return ResultHelpers.CreateFailure(result);
 
                 return result;
@@ -186,7 +186,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
                 // An exception has occurred, add some additional information to the message
                 Exception exception = new Exception($"Error getting estate {estateId}.", ex);
 
-                return Result.Failure(exception.Message);
+                return new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, exception.Message);
             }
         }
 
@@ -204,7 +204,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
 
                 Result<List<MerchantOperator>> result = await this.Get<List<MerchantOperator>>(requestUri, accessToken, additionalHeaders, cancellationToken);
 
-                if (result.IsFailed)
+                if (!result.IsSuccess())
                     return ResultHelpers.CreateFailure(result);
 
                 return result;
@@ -214,7 +214,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
                 // An exception has occurred, add some additional information to the message
                 Exception exception = new Exception($"Error getting estate assigned operators {estateId}.", ex);
 
-                return Result.Failure(exception.Message);
+                return new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, exception.Message);
             }
         }
 
@@ -232,7 +232,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
 
                 Result<List<EstateOperator>> result = await this.Get<List<EstateOperator>>(requestUri, accessToken, additionalHeaders, cancellationToken);
 
-                if (result.IsFailed)
+                if (!result.IsSuccess())
                     return ResultHelpers.CreateFailure(result);
 
                 return result;
@@ -242,7 +242,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
                 // An exception has occurred, add some additional information to the message
                 Exception exception = new Exception($"Error getting estate assigned operators {estateId}.", ex);
 
-                return Result.Failure(exception.Message);
+                return new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, exception.Message);
             }
         }
 
@@ -259,7 +259,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
 
                 Result<List<Operator>> result = await this.Get<List<Operator>>(requestUri, accessToken, additionalHeaders, cancellationToken);
 
-                if (result.IsFailed)
+                if (!result.IsSuccess())
                     return ResultHelpers.CreateFailure(result);
 
                 return result;
@@ -269,7 +269,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
                 // An exception has occurred, add some additional information to the message
                 Exception exception = new Exception($"Error getting operators {estateId}.", ex);
 
-                return Result.Failure(exception.Message);
+                return new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, exception.Message);
             }
         }
 
@@ -286,7 +286,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
 
                 Result<List<ComparisonDate>> result = await this.Get<List<ComparisonDate>>(requestUri, accessToken, additionalHeaders, cancellationToken);
 
-                if (result.IsFailed)
+                if (!result.IsSuccess())
                     return ResultHelpers.CreateFailure(result);
 
                 return result;
@@ -296,7 +296,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
                 // An exception has occurred, add some additional information to the message
                 Exception exception = new Exception($"Error getting comparison dates for estate {estateId}.", ex);
 
-                return Result.Failure(exception.Message);
+                return new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, exception.Message);
             }
         }
 
@@ -311,7 +311,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
                 ];
                 Result<MerchantKpi> result = await this.Get<MerchantKpi>(requestUri, accessToken, additionalHeaders, cancellationToken);
 
-                if (result.IsFailed)
+                if (!result.IsSuccess())
                     return ResultHelpers.CreateFailure(result);
 
                 return result;
@@ -321,7 +321,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
                 // An exception has occurred, add some additional information to the message
                 Exception exception = new Exception($"Error getting merchant kpis for estate {estateId}.", ex);
 
-                return Result.Failure(exception.Message);
+                return new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, exception.Message);
             }
         }
 
@@ -336,7 +336,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
                 ];
                 Result<List<Merchant>> result = await this.Get<List<Merchant>>(requestUri, accessToken, additionalHeaders, cancellationToken);
 
-                if (result.IsFailed)
+                if (!result.IsSuccess())
                     return ResultHelpers.CreateFailure(result);
 
                 return result;
@@ -346,7 +346,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
                 // An exception has occurred, add some additional information to the message
                 Exception exception = new Exception($"Error getting recent merchants for estate {estateId}.", ex);
 
-                return Result.Failure(exception.Message);
+                return new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, exception.Message);
             }
         }
 
@@ -374,7 +374,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
                 ];
                 Result<List<Merchant>> result = await this.Get<List<Merchant>>(requestUri, accessToken, additionalHeaders, cancellationToken);
 
-                if (result.IsFailed)
+                if (!result.IsSuccess())
                     return ResultHelpers.CreateFailure(result);
 
                 return result;
@@ -384,7 +384,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
                 // An exception has occurred, add some additional information to the message
                 Exception exception = new Exception($"Error getting merchants for estate {estateId}.", ex);
 
-                return Result.Failure(exception.Message);
+                return new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, exception.Message);
             }
         }
 
@@ -401,7 +401,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
                 ];
                 Result<Merchant> result = await this.Get<Merchant>(requestUri, accessToken, additionalHeaders, cancellationToken);
 
-                if (result.IsFailed)
+                if (!result.IsSuccess())
                     return ResultHelpers.CreateFailure(result);
 
                 return result;
@@ -411,7 +411,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
                 // An exception has occurred, add some additional information to the message
                 Exception exception = new Exception($"Error getting merchant id {merchantId} for estate {estateId}.", ex);
 
-                return Result.Failure(exception.Message);
+                return new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, exception.Message);
             }
         }
 
@@ -429,7 +429,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
                 ];
                 Result<List<MerchantContract>> result = await this.Get<List<MerchantContract>>(requestUri, accessToken, additionalHeaders, cancellationToken);
 
-                if (result.IsFailed)
+                if (!result.IsSuccess())
                     return ResultHelpers.CreateFailure(result);
 
                 return result;
@@ -439,7 +439,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
                 // An exception has occurred, add some additional information to the message
                 Exception exception = new Exception($"Error getting contracts merchant id {merchantId} for estate {estateId}.", ex);
 
-                return Result.Failure(exception.Message);
+                return new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, exception.Message);
             }
         }
 
@@ -457,7 +457,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
                 ];
                 Result<List<MerchantOperator>> result = await this.Get<List<MerchantOperator>>(requestUri, accessToken, additionalHeaders, cancellationToken);
 
-                if (result.IsFailed)
+                if (!result.IsSuccess())
                     return ResultHelpers.CreateFailure(result);
 
                 return result;
@@ -467,7 +467,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
                 // An exception has occurred, add some additional information to the message
                 Exception exception = new Exception($"Error getting operators merchant id {merchantId} for estate {estateId}.", ex);
 
-                return Result.Failure(exception.Message);
+                return new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, exception.Message);
             }
         }
 
@@ -484,7 +484,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
                 ];
                 Result<TransactionDetailReportResponse> result = await this.Post<TransactionDetailReportRequest, TransactionDetailReportResponse>(requestUri, request, accessToken, additionalHeaders, cancellationToken);
 
-                if (result.IsFailed)
+                if (!result.IsSuccess())
                     return ResultHelpers.CreateFailure(result);
 
                 return result;
@@ -494,7 +494,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
                 // An exception has occurred, add some additional information to the message
                 Exception exception = new Exception($"Error getting transaction detail report for estate {estateId}.", ex);
 
-                return Result.Failure(exception.Message);
+                return new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, exception.Message);
             }
         }
 
@@ -511,7 +511,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
                 ];
                 Result<TransactionSummaryByMerchantResponse> result = await this.Post<TransactionSummaryByMerchantRequest, TransactionSummaryByMerchantResponse>(requestUri, request, accessToken, additionalHeaders, cancellationToken);
 
-                if (result.IsFailed)
+                if (!result.IsSuccess())
                     return ResultHelpers.CreateFailure(result);
 
                 return result;
@@ -521,7 +521,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
                 // An exception has occurred, add some additional information to the message
                 Exception exception = new Exception($"Error getting merchant transaction summary report for estate {estateId}.", ex);
 
-                return Result.Failure(exception.Message);
+                return new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, exception.Message);
             }
         }
 
@@ -538,7 +538,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
                 ];
                 Result<TransactionSummaryByOperatorResponse> result = await this.Post<TransactionSummaryByOperatorRequest, TransactionSummaryByOperatorResponse>(requestUri, request, accessToken, additionalHeaders, cancellationToken);
 
-                if (result.IsFailed)
+                if (!result.IsSuccess())
                     return ResultHelpers.CreateFailure(result);
 
                 return result;
@@ -548,7 +548,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
                 // An exception has occurred, add some additional information to the message
                 Exception exception = new Exception($"Error getting operator transaction summary report for estate {estateId}.", ex);
 
-                return Result.Failure(exception.Message);
+                return new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, exception.Message);
             }
         }
 
@@ -570,7 +570,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
                 ];
                 Result<ProductPerformanceResponse> result = await this.Get<ProductPerformanceResponse>(requestUri, accessToken, additionalHeaders, cancellationToken);
 
-                if (result.IsFailed)
+                if (!result.IsSuccess())
                     return ResultHelpers.CreateFailure(result);
 
                 return result;
@@ -580,7 +580,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
                 // An exception has occurred, add some additional information to the message
                 Exception exception = new Exception($"Error getting product performance report for estate {estateId}.", ex);
 
-                return Result.Failure(exception.Message);
+                return new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, exception.Message);
             }
         }
 
@@ -601,7 +601,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
                 
                 Result<List<TodaysSalesByHour>> result = await this.Get<List<TodaysSalesByHour>>(requestUri, accessToken, additionalHeaders, cancellationToken);
 
-                if (result.IsFailed)
+                if (!result.IsSuccess())
                     return ResultHelpers.CreateFailure(result);
 
                 return result;
@@ -611,7 +611,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
                 // An exception has occurred, add some additional information to the message
                 Exception exception = new Exception($"Error getting todays sales by hour for estate {estateId}.", ex);
 
-                return Result.Failure(exception.Message);
+                return new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, exception.Message);
             }
         }
 
@@ -632,7 +632,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
 
                 Result<TodaysSettlement> result = await this.Get<TodaysSettlement>(requestUri, accessToken, additionalHeaders, cancellationToken);
 
-                if (result.IsFailed)
+                if (!result.IsSuccess())
                     return ResultHelpers.CreateFailure(result);
 
                 return result;
@@ -642,7 +642,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
                 // An exception has occurred, add some additional information to the message
                 Exception exception = new Exception($"Error getting todays settlement for estate {estateId}.", ex);
 
-                return Result.Failure(exception.Message);
+                return new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, exception.Message);
             }
         }
 
@@ -660,7 +660,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
                 ];
                 Result<MerchantScheduleResponse> result = await this.Get<MerchantScheduleResponse>(requestUri, accessToken, additionalHeaders, cancellationToken);
 
-                if (result.IsFailed)
+                if (!result.IsSuccess())
                     return ResultHelpers.CreateFailure(result);
 
                 return result;
@@ -670,7 +670,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
                 // An exception has occurred, add some additional information to the message
                 Exception exception = new Exception($"Error getting merchant schedule for merchant id {merchantId} for estate {estateId}.", ex);
 
-                return Result.Failure(exception.Message);
+                return new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, exception.Message);
             }
         }
 
@@ -687,7 +687,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
                 ];
                 Result<List<MerchantOpeningHour>> result = await this.Get<List<MerchantOpeningHour>>(requestUri, accessToken, additionalHeaders, cancellationToken);
 
-                if (result.IsFailed)
+                if (!result.IsSuccess())
                     return ResultHelpers.CreateFailure(result);
 
                 return result;
@@ -697,7 +697,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
                 // An exception has occurred, add some additional information to the message
                 Exception exception = new Exception($"Error getting merchant opening hours for merchant id {merchantId} for estate {estateId}.", ex);
 
-                return Result.Failure(exception.Message);
+                return new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, exception.Message);
             }
         }
 
@@ -722,7 +722,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
                 ];
                 Result<List<FileImportLog>> result = await this.Get<List<FileImportLog>>(requestUri, accessToken, additionalHeaders, cancellationToken);
 
-                if (result.IsFailed)
+                if (!result.IsSuccess())
                     return ResultHelpers.CreateFailure(result);
 
                 return result;
@@ -732,7 +732,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
                 // An exception has occurred, add some additional information to the message
                 Exception exception = new Exception($"Error getting file import logs for merchant id {merchantId} for estate {estateId}.", ex);
 
-                return Result.Failure(exception.Message);
+                return new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, exception.Message);
             }
         }
 
@@ -753,7 +753,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
                 ];
                 Result<FileImportLog> result = await this.Get<FileImportLog>(requestUri, accessToken, additionalHeaders, cancellationToken);
 
-                if (result.IsFailed)
+                if (!result.IsSuccess())
                     return ResultHelpers.CreateFailure(result);
 
                 return result;
@@ -763,7 +763,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
                 // An exception has occurred, add some additional information to the message
                 Exception exception = new Exception($"Error getting file import logs for merchant id {merchantId} for estate {estateId}.", ex);
 
-                return Result.Failure(exception.Message);
+                return new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, exception.Message);
             }
         }
 
@@ -781,7 +781,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
                 ];
                 Result<List<MerchantDevice>> result = await this.Get<List<MerchantDevice>>(requestUri, accessToken, additionalHeaders, cancellationToken);
 
-                if (result.IsFailed)
+                if (!result.IsSuccess())
                     return ResultHelpers.CreateFailure(result);
 
                 return result;
@@ -791,7 +791,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
                 // An exception has occurred, add some additional information to the message
                 Exception exception = new Exception($"Error getting devices merchant id {merchantId} for estate {estateId}.", ex);
 
-                return Result.Failure(exception.Message);
+                return new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, exception.Message);
             }
         }
 
@@ -808,7 +808,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
                 ];
                 Result<List<Contract>> result = await this.Get<List<Contract>>(requestUri, accessToken, additionalHeaders, cancellationToken);
 
-                if (result.IsFailed)
+                if (!result.IsSuccess())
                     return ResultHelpers.CreateFailure(result);
 
                 return result;
@@ -818,7 +818,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
                 // An exception has occurred, add some additional information to the message
                 Exception exception = new Exception($"Error getting contracts for estate {estateId}.", ex);
 
-                return Result.Failure(exception.Message);
+                return new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, exception.Message);
             }
         }
 
@@ -836,7 +836,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
                 ];
                 Result<Contract> result = await this.Get<Contract>(requestUri, accessToken, additionalHeaders, cancellationToken);
 
-                if (result.IsFailed)
+                if (!result.IsSuccess())
                     return ResultHelpers.CreateFailure(result);
 
                 return result;
@@ -846,7 +846,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
                 // An exception has occurred, add some additional information to the message
                 Exception exception = new Exception($"Error getting contracts for estate {estateId}.", ex);
 
-                return Result.Failure(exception.Message);
+                return new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, exception.Message);
             }
         }
 
@@ -862,7 +862,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
                 ];
                 Result<List<Contract>> result = await this.Get<List<Contract>>(requestUri, accessToken, additionalHeaders, cancellationToken);
 
-                if (result.IsFailed)
+                if (!result.IsSuccess())
                     return ResultHelpers.CreateFailure(result);
 
                 return result;
@@ -872,7 +872,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
                 // An exception has occurred, add some additional information to the message
                 Exception exception = new Exception($"Error getting recent contracts for estate {estateId}.", ex);
 
-                return Result.Failure(exception.Message);
+                return new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, exception.Message);
             }
         }
 
@@ -892,7 +892,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
                 ];
                 Result<TodaysSales> result = await this.Get<TodaysSales>(requestUri, accessToken, additionalHeaders, cancellationToken);
 
-                if (result.IsFailed)
+                if (!result.IsSuccess())
                     return ResultHelpers.CreateFailure(result);
 
                 return result;
@@ -902,7 +902,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
                 // An exception has occurred, add some additional information to the message
                 Exception exception = new Exception($"Error getting todays sales for estate {estateId}.", ex);
 
-                return Result.Failure(exception.Message);
+                return new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, exception.Message);
             }
         }
 
@@ -923,7 +923,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
                 ];
                 Result<TodaysSales> result = await this.Get<TodaysSales>(requestUri, accessToken, additionalHeaders, cancellationToken);
 
-                if (result.IsFailed)
+                if (!result.IsSuccess())
                     return ResultHelpers.CreateFailure(result);
 
                 return result;
@@ -933,7 +933,7 @@ namespace EstateManagementUI.BusinessLogic.BackendAPI
                 // An exception has occurred, add some additional information to the message
                 Exception exception = new Exception($"Error getting todays failed sales for estate {estateId} and response code {responseCode}.", ex);
 
-                return Result.Failure(exception.Message);
+                return new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, exception.Message);
             }
         }
 

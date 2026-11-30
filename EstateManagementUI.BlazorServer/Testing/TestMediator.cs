@@ -99,17 +99,17 @@ public sealed class TestMediator : IMediator
             ContractCommands.AddTransactionFeeToProductCommand command => HandleAddTransactionFeeToProduct(command),
             ContractCommands.RemoveTransactionFeeFromProductCommand command => HandleRemoveTransactionFeeFromProduct(command),
 
-            TransactionQueries.GetTodaysSalesQuery _ => Result.Success(GetTodaysSales()),
-            TransactionQueries.GetTodaysFailedSalesQuery _ => Result.Success(GetTodaysFailedSales()),
-            TransactionQueries.GetTodaysSalesByHourQuery _ => Result.Success(GetTodaysSalesByHour()),
-            TransactionQueries.GetTransactionDetailQuery _ => Result.Success(GetTransactionDetail()),
-            TransactionQueries.GetMerchantTransactionSummaryQuery _ => Result.Success(GetMerchantSummary()),
-            TransactionQueries.GetOperatorTransactionSummaryQuery _ => Result.Success(GetOperatorSummary()),
-            TransactionQueries.GetProductPerformanceQuery _ => Result.Success(GetProductPerformance()),
-            SettlementQueries.GetTodaysSettlementQuery _ => Result.Success(GetTodaysSettlement()),
+            TransactionQueries.GetTodaysSalesQuery _ => TransactionProcessing.UnionResults.Results.Ok(GetTodaysSales()),
+            TransactionQueries.GetTodaysFailedSalesQuery _ => TransactionProcessing.UnionResults.Results.Ok(GetTodaysFailedSales()),
+            TransactionQueries.GetTodaysSalesByHourQuery _ => TransactionProcessing.UnionResults.Results.Ok(GetTodaysSalesByHour()),
+            TransactionQueries.GetTransactionDetailQuery _ => TransactionProcessing.UnionResults.Results.Ok(GetTransactionDetail()),
+            TransactionQueries.GetMerchantTransactionSummaryQuery _ => TransactionProcessing.UnionResults.Results.Ok(GetMerchantSummary()),
+            TransactionQueries.GetOperatorTransactionSummaryQuery _ => TransactionProcessing.UnionResults.Results.Ok(GetOperatorSummary()),
+            TransactionQueries.GetProductPerformanceQuery _ => TransactionProcessing.UnionResults.Results.Ok(GetProductPerformance()),
+            SettlementQueries.GetTodaysSettlementQuery _ => TransactionProcessing.UnionResults.Results.Ok(GetTodaysSettlement()),
             DateQueries.GetComparisonDatesQuery query => GetComparisonDates(query.EstateId),
 
-            FileProcessingQueries.GetFileImportLogsListQuery query => Result.Success(GetFileImportLogs()),
+            FileProcessingQueries.GetFileImportLogsListQuery query => TransactionProcessing.UnionResults.Results.Ok(GetFileImportLogs()),
             FileProcessingQueries.GetFileImportLogQuery query => HandleGetFileImportLog(query),
 
             _ => throw new NotSupportedException($"Test mediator does not support {request.GetType().FullName}.")
@@ -126,11 +126,11 @@ public sealed class TestMediator : IMediator
             RequireCustomMerchantNumber = op.RequireCustomMerchantNumber,
             RequireCustomTerminalNumber = op.RequireCustomTerminalNumber
         }).ToList();
-        return Result.Success(estate);
+        return TransactionProcessing.UnionResults.Results.Ok(estate);
     }
 
     private Result<List<OperatorModels.OperatorModel>> HandleGetAssignedOperators(EstateQueries.GetAssignedOperatorsQuery query)
-        => Result.Success(GetAssignedOperatorModels(query.EstateId));
+        => TransactionProcessing.UnionResults.Results.Ok(GetAssignedOperatorModels(query.EstateId));
 
     private Result HandleAddOperatorToEstate(EstateCommands.AddOperatorToEstateCommand command)
     {
@@ -143,7 +143,7 @@ public sealed class TestMediator : IMediator
             }
 
             assigned.Add(command.OperatorId);
-            return Result.Success();
+            return TransactionProcessing.UnionResults.Results.Ok();
         }
     }
 
@@ -155,7 +155,7 @@ public sealed class TestMediator : IMediator
             {
                 assigned.Remove(command.OperatorId);
             }
-            return Result.Success();
+            return TransactionProcessing.UnionResults.Results.Ok();
         }
     }
 
@@ -181,7 +181,7 @@ public sealed class TestMediator : IMediator
                 (query.SettlementSchedule is null || string.Equals(m.SettlementSchedule, query.SettlementSchedule.ToString(), StringComparison.OrdinalIgnoreCase))
             )
             .ToList();
-        return Result.Success(merchants);
+        return TransactionProcessing.UnionResults.Results.Ok(merchants);
     }
 
     private Result<List<MerchantModels.MerchantDropDownModel>> HandleGetMerchantsForDropDown(MerchantQueries.GetMerchantsForDropDownQuery query)
@@ -193,39 +193,39 @@ public sealed class TestMediator : IMediator
                 MerchantReportingId = index + 1,
                 MerchantName = merchant.MerchantName
             }).ToList();
-        return Result.Success(merchants);
+        return TransactionProcessing.UnionResults.Results.Ok(merchants);
     }
 
     private Result<List<MerchantModels.RecentMerchantsModel>> HandleGetRecentMerchants(MerchantQueries.GetRecentMerchantsQuery query)
-        => Result.Success(new List<MerchantModels.RecentMerchantsModel>());
+        => TransactionProcessing.UnionResults.Results.Ok(new List<MerchantModels.RecentMerchantsModel>());
 
     private Result<MerchantModels.MerchantKpiModel> HandleGetMerchantKpi(MerchantQueries.GetMerchantKpiQuery query)
-        => Result.Success(new MerchantModels.MerchantKpiModel { MerchantsWithNoSaleInLast7Days = 5, MerchantsWithNoSaleToday = 12, MerchantsWithSaleInLastHour = 45 });
+        => TransactionProcessing.UnionResults.Results.Ok(new MerchantModels.MerchantKpiModel { MerchantsWithNoSaleInLast7Days = 5, MerchantsWithNoSaleToday = 12, MerchantsWithSaleInLastHour = 45 });
 
     private Result<MerchantModels.MerchantModel> HandleGetMerchant(MerchantQueries.GetMerchantQuery query)
     {
         var merchant = _dataStore.GetMerchant(query.EstateId, query.MerchantId);
-        return merchant is null ? Result.NotFound(ResourceNotFoundMessage) : Result.Success(merchant);
+        return merchant is null ? new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.NotFound, ResourceNotFoundMessage) : TransactionProcessing.UnionResults.Results.Ok(merchant);
     }
 
     private Result<MerchantModels.MerchantScheduleModel> HandleGetMerchantSchedule(MerchantQueries.GetMerchantScheduleQuery query)
         => _supportState.TryGetMerchantSchedule(query.EstateId, query.MerchantId, query.Year, out var schedule) && schedule is not null
-            ? Result.Success(schedule)
-            : Result.NotFound(ResourceNotFoundMessage);
+            ? TransactionProcessing.UnionResults.Results.Ok(schedule)
+            : new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.NotFound, ResourceNotFoundMessage);
 
     private Result<List<MerchantModels.MerchantOperatorModel>> HandleGetMerchantOperators(MerchantQueries.GetMerchantOperatorsQuery query)
-        => Result.Success(_supportState.GetMerchantOperators(query.EstateId, query.MerchantId));
+        => TransactionProcessing.UnionResults.Results.Ok(_supportState.GetMerchantOperators(query.EstateId, query.MerchantId));
 
     private Result<List<MerchantModels.MerchantContractModel>> HandleGetMerchantContracts(MerchantQueries.GetMerchantContractsQuery query)
-        => Result.Success(_supportState.GetMerchantContracts(query.EstateId, query.MerchantId));
+        => TransactionProcessing.UnionResults.Results.Ok(_supportState.GetMerchantContracts(query.EstateId, query.MerchantId));
 
     private Result<List<MerchantModels.MerchantDeviceModel>> HandleGetMerchantDevices(MerchantQueries.GetMerchantDevicesQuery query)
-        => Result.Success(_supportState.GetMerchantDevices(query.EstateId, query.MerchantId));
+        => TransactionProcessing.UnionResults.Results.Ok(_supportState.GetMerchantDevices(query.EstateId, query.MerchantId));
 
     private Result<MerchantModels.MerchantOpeningHoursModel> HandleGetMerchantOpeningHours(MerchantQueries.GetMerchantOpeningHoursQuery query)
         => _supportState.TryGetMerchantOpeningHours(query.EstateId, query.MerchantId, out var openingHours) && openingHours is not null
-            ? Result.Success(openingHours)
-            : Result.NotFound(ResourceNotFoundMessage);
+            ? TransactionProcessing.UnionResults.Results.Ok(openingHours)
+            : new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.NotFound, ResourceNotFoundMessage);
 
     private Result HandleCreateMerchant(MerchantCommands.CreateMerchantCommand command)
     {
@@ -250,7 +250,7 @@ public sealed class TestMediator : IMediator
         };
 
         _dataStore.AddMerchant(command.EstateId, merchant);
-        return Result.Success();
+        return TransactionProcessing.UnionResults.Results.Ok();
     }
 
     private Result HandleUpdateMerchant(MerchantCommands.UpdateMerchantCommand command)
@@ -275,7 +275,7 @@ public sealed class TestMediator : IMediator
         merchant.ContactPhoneNumber = command.MerchantContact.ContactPhone;
 
         _dataStore.UpdateMerchant(command.EstateId, merchant);
-        return Result.Success();
+        return TransactionProcessing.UnionResults.Results.Ok();
     }
 
     private Result HandleUpdateMerchantOpeningHours(MerchantCommands.UpdateMerchantOpeningHoursCommand command)
@@ -290,7 +290,7 @@ public sealed class TestMediator : IMediator
             Friday = ToDay(command.OpeningHours.Friday),
             Saturday = ToDay(command.OpeningHours.Saturday)
         });
-        return Result.Success();
+        return TransactionProcessing.UnionResults.Results.Ok();
     }
 
     private Result HandleAddOperatorToMerchant(MerchantCommands.AddOperatorToMerchantCommand command)
@@ -298,7 +298,7 @@ public sealed class TestMediator : IMediator
         var operatorModel = GetOperators(command.EstateId).FirstOrDefault(op => op.OperatorId == command.OperatorId);
         if (operatorModel is null)
         {
-            return Result.NotFound(ResourceNotFoundMessage);
+            return new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.NotFound, ResourceNotFoundMessage);
         }
 
         var list = _supportState.GetMerchantOperators(command.EstateId, command.MerchantId);
@@ -315,13 +315,13 @@ public sealed class TestMediator : IMediator
             });
         }
 
-        return Result.Success();
+        return TransactionProcessing.UnionResults.Results.Ok();
     }
 
     private Result HandleRemoveOperatorFromMerchant(MerchantCommands.RemoveOperatorFromMerchantCommand command)
     {
         _supportState.GetMerchantOperators(command.EstateId, command.MerchantId).RemoveAll(op => op.OperatorId == command.OperatorId);
-        return Result.Success();
+        return TransactionProcessing.UnionResults.Results.Ok();
     }
 
     private Result HandleAssignContractToMerchant(MerchantCommands.AssignContractToMerchantCommand command)
@@ -329,7 +329,7 @@ public sealed class TestMediator : IMediator
         var contract = _dataStore.GetContract(command.EstateId, command.ContractId);
         if (contract is null)
         {
-            return Result.NotFound(ResourceNotFoundMessage);
+            return new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.NotFound, ResourceNotFoundMessage);
         }
 
         var list = _supportState.GetMerchantContracts(command.EstateId, command.MerchantId);
@@ -355,13 +355,13 @@ public sealed class TestMediator : IMediator
             });
         }
 
-        return Result.Success();
+        return TransactionProcessing.UnionResults.Results.Ok();
     }
 
     private Result HandleRemoveContractFromMerchant(MerchantCommands.RemoveContractFromMerchantCommand command)
     {
         _supportState.GetMerchantContracts(command.EstateId, command.MerchantId).RemoveAll(item => item.ContractId == command.ContractId);
-        return Result.Success();
+        return TransactionProcessing.UnionResults.Results.Ok();
     }
 
     private Result HandleAddMerchantDevice(MerchantCommands.AddMerchantDeviceCommand command)
@@ -378,7 +378,7 @@ public sealed class TestMediator : IMediator
             });
         }
 
-        return Result.Success();
+        return TransactionProcessing.UnionResults.Results.Ok();
     }
 
     private Result HandleSwapMerchantDevice(MerchantCommands.SwapMerchantDeviceCommand command)
@@ -389,7 +389,7 @@ public sealed class TestMediator : IMediator
         {
             device.DeviceIdentifier = command.NewDevice;
         }
-        return Result.Success();
+        return TransactionProcessing.UnionResults.Results.Ok();
     }
 
     private Result HandleMakeMerchantDeposit(MerchantCommands.MakeMerchantDepositCommand command)
@@ -397,38 +397,38 @@ public sealed class TestMediator : IMediator
         var merchant = _dataStore.GetMerchant(command.EstateId, command.MerchantId);
         if (merchant is null)
         {
-            return Result.NotFound(ResourceNotFoundMessage);
+            return new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.NotFound, ResourceNotFoundMessage);
         }
 
         merchant.Balance = (merchant.Balance ?? 0) + command.Amount;
         merchant.AvailableBalance = (merchant.AvailableBalance ?? 0) + command.Amount;
         _dataStore.UpdateMerchant(command.EstateId, merchant);
-        return Result.Success();
+        return TransactionProcessing.UnionResults.Results.Ok();
     }
 
     private Result HandleCreateMerchantSchedule(MerchantCommands.CreateMerchantScheduleCommand command)
     {
         _supportState.SetMerchantSchedule(command.EstateId, command.MerchantId, command.Schedule);
-        return Result.Success();
+        return TransactionProcessing.UnionResults.Results.Ok();
     }
 
     private Result HandleUpdateMerchantSchedule(MerchantCommands.UpdateMerchantScheduleCommand command)
     {
         _supportState.SetMerchantSchedule(command.EstateId, command.MerchantId, command.Schedule);
-        return Result.Success();
+        return TransactionProcessing.UnionResults.Results.Ok();
     }
 
     private Result<List<OperatorModels.OperatorModel>> HandleGetOperators(OperatorQueries.GetOperatorsQuery query)
-        => Result.Success(GetOperators(query.EstateId));
+        => TransactionProcessing.UnionResults.Results.Ok(GetOperators(query.EstateId));
 
     private Result<OperatorModels.OperatorModel> HandleGetOperator(OperatorQueries.GetOperatorQuery query)
     {
         var @operator = GetOperators(query.EstateId).FirstOrDefault(item => item.OperatorId == query.OperatorId);
-        return @operator is null ? Result.NotFound(ResourceNotFoundMessage) : Result.Success(@operator);
+        return @operator is null ? new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.NotFound, ResourceNotFoundMessage) : TransactionProcessing.UnionResults.Results.Ok(@operator);
     }
 
     private Result<List<OperatorModels.OperatorDropDownModel>> HandleGetOperatorsForDropDown(OperatorQueries.GetOperatorsForDropDownQuery query)
-        => Result.Success(GetOperators(query.EstateId).Select((op, index) => new OperatorModels.OperatorDropDownModel
+        => TransactionProcessing.UnionResults.Results.Ok(GetOperators(query.EstateId).Select((op, index) => new OperatorModels.OperatorDropDownModel
         {
             OperatorId = op.OperatorId,
             OperatorReportingId = index + 1,
@@ -444,7 +444,7 @@ public sealed class TestMediator : IMediator
             RequireCustomMerchantNumber = command.RequireCustomMerchantNumber,
             RequireCustomTerminalNumber = command.RequireCustomTerminalNumber
         });
-        return Result.Success();
+        return TransactionProcessing.UnionResults.Results.Ok();
     }
 
     private Result HandleUpdateOperator(OperatorCommands.UpdateOperatorCommand command)
@@ -456,11 +456,11 @@ public sealed class TestMediator : IMediator
             RequireCustomMerchantNumber = command.RequireCustomMerchantNumber,
             RequireCustomTerminalNumber = command.RequireCustomTerminalNumber
         });
-        return Result.Success();
+        return TransactionProcessing.UnionResults.Results.Ok();
     }
 
     private Result<List<ContractModels.RecentContractModel>> HandleGetRecentContracts(ContractQueries.GetRecentContractsQuery query)
-        => Result.Success(GetContracts(query.EstateId).Select(contract => new ContractModels.RecentContractModel
+        => TransactionProcessing.UnionResults.Results.Ok(GetContracts(query.EstateId).Select(contract => new ContractModels.RecentContractModel
         {
             ContractId = contract.ContractId,
             Description = contract.Description,
@@ -468,7 +468,7 @@ public sealed class TestMediator : IMediator
         }).ToList());
 
     private Result<List<ContractModels.ContractDropDownModel>> HandleGetContractsForDropDown(ContractQueries.GetContractsForDropDownQuery query)
-        => Result.Success(GetContracts(query.EstateId).Select(contract => new ContractModels.ContractDropDownModel
+        => TransactionProcessing.UnionResults.Results.Ok(GetContracts(query.EstateId).Select(contract => new ContractModels.ContractDropDownModel
         {
             ContractId = contract.ContractId,
             Description = contract.Description,
@@ -476,12 +476,12 @@ public sealed class TestMediator : IMediator
         }).ToList());
 
     private Result<List<ContractModels.ContractModel>> HandleGetContracts(ContractQueries.GetContractsQuery query)
-        => Result.Success(GetContracts(query.EstateId));
+        => TransactionProcessing.UnionResults.Results.Ok(GetContracts(query.EstateId));
 
     private Result<ContractModels.ContractModel> HandleGetContract(ContractQueries.GetContractQuery query)
     {
         var contract = GetContracts(query.EstateId).FirstOrDefault(item => item.ContractId == query.ContractId);
-        return contract is null ? Result.NotFound(ResourceNotFoundMessage) : Result.Success(contract);
+        return contract is null ? new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.NotFound, ResourceNotFoundMessage) : TransactionProcessing.UnionResults.Results.Ok(contract);
     }
 
     private Result HandleCreateContract(ContractCommands.CreateContractCommand command)
@@ -495,7 +495,7 @@ public sealed class TestMediator : IMediator
             Products = []
         };
         _dataStore.AddContract(command.EstateId, contract);
-        return Result.Success();
+        return TransactionProcessing.UnionResults.Results.Ok();
     }
 
     private Result HandleAddProductToContract(ContractCommands.AddProductToContractCommand command)
@@ -503,7 +503,7 @@ public sealed class TestMediator : IMediator
         var contract = GetContracts(command.EstateId).FirstOrDefault(item => item.ContractId == command.ContractId);
         if (contract is null)
         {
-            return Result.NotFound(ResourceNotFoundMessage);
+            return new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.NotFound, ResourceNotFoundMessage);
         }
 
         contract.Products ??= [];
@@ -518,7 +518,7 @@ public sealed class TestMediator : IMediator
             TransactionFees = []
         });
         _dataStore.UpdateContract(command.EstateId, contract);
-        return Result.Success();
+        return TransactionProcessing.UnionResults.Results.Ok();
     }
 
     private Result HandleAddTransactionFeeToProduct(ContractCommands.AddTransactionFeeToProductCommand command)
@@ -527,7 +527,7 @@ public sealed class TestMediator : IMediator
         var product = contract?.Products?.FirstOrDefault(item => item.ContractProductId == command.ProductId);
         if (contract is null || product is null)
         {
-            return Result.NotFound(ResourceNotFoundMessage);
+            return new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.NotFound, ResourceNotFoundMessage);
         }
 
         product.TransactionFees ??= [];
@@ -541,7 +541,7 @@ public sealed class TestMediator : IMediator
         });
         product.NumberOfFees = product.TransactionFees.Count;
         _dataStore.UpdateContract(command.EstateId, contract);
-        return Result.Success();
+        return TransactionProcessing.UnionResults.Results.Ok();
     }
 
     private Result HandleRemoveTransactionFeeFromProduct(ContractCommands.RemoveTransactionFeeFromProductCommand command)
@@ -550,17 +550,17 @@ public sealed class TestMediator : IMediator
         var product = contract?.Products?.FirstOrDefault(item => item.ContractProductId == command.ProductId);
         if (contract is null || product is null)
         {
-            return Result.NotFound(ResourceNotFoundMessage);
+            return new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.NotFound, ResourceNotFoundMessage);
         }
 
         product.TransactionFees?.RemoveAll(fee => fee.TransactionFeeId == command.FeeId);
         product.NumberOfFees = product.TransactionFees?.Count ?? 0;
         _dataStore.UpdateContract(command.EstateId, contract);
-        return Result.Success();
+        return TransactionProcessing.UnionResults.Results.Ok();
     }
 
     private Result<List<ComparisonDateModel>> GetComparisonDates(Guid estateId)
-        => Result.Success(new List<ComparisonDateModel>
+        => TransactionProcessing.UnionResults.Results.Ok(new List<ComparisonDateModel>
         {
             new() { Date = DateTime.Today, Description = "Today", OrderValue = 1 },
             new() { Date = DateTime.Today.AddDays(-1), Description = "Yesterday", OrderValue = 2 }
@@ -687,7 +687,7 @@ public sealed class TestMediator : IMediator
     private Result<FileImportLogDetailsModel> HandleGetFileImportLog(FileProcessingQueries.GetFileImportLogQuery query)
     {
         var log = _supportState.GetFileImportLog(query.FileImportLogId);
-        return log is null ? Result.NotFound(ResourceNotFoundMessage) : Result.Success(log);
+        return log is null ? new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.NotFound, ResourceNotFoundMessage) : TransactionProcessing.UnionResults.Results.Ok(log);
     }
 
     private static TransactionModels.TransactionDetail CreateTransaction(int number, string merchant, string product, string @operator, decimal grossAmount, decimal fee, string status)

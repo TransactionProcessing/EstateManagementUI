@@ -18,7 +18,7 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Merchants
                 return;
             }
             Result result = await OnAfterRender(PermissionSection.Merchant, PermissionFunction.Create);
-            if (result.IsFailed)
+            if (!result.IsSuccess())
             {
                 return;
             }
@@ -38,7 +38,7 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Merchants
 
             var result = await this.MerchantUiService.CreateMerchant(correlationId, estateId, merchantId, this.model);
 
-            if (result.IsSuccess) {
+            if (result.IsSuccess()) {
                 successMessage = "Merchant created successfully";
 
                 StateHasChanged();

@@ -39,7 +39,7 @@ public partial class Home
         try
         {
             var permissionResult = await OnAfterRender(PermissionSection.Dashboard, PermissionFunction.View);
-            await this.TraceDashboardAsync($"Dashboard permission check result: {(permissionResult.IsFailed ? "FAILED" : "SUCCESS")}");
+            await this.TraceDashboardAsync($"Dashboard permission check result: {(!permissionResult.IsSuccess() ? "FAILED" : "SUCCESS")}");
 
             ClaimsPrincipal user = this.AuthState.User;
             await this.TraceDashboardAsync($"Authentication state: authenticated={user.Identity?.IsAuthenticated}, name={user.Identity?.Name ?? "<null>"}, authType={user.Identity?.AuthenticationType ?? "<null>"}");
@@ -66,9 +66,9 @@ public partial class Home
                 await this.TraceDashboardAsync($"Resolved estateId for dashboard data load: {estateId}");
                 await this.TraceDashboardAsync("Non-admin user - loading dashboard data");
                 var result = await this.LoadDashboardData(correlationId, estateId);
-                if (result.IsFailed)
+                if (!result.IsSuccess())
                 {
-                    await this.TraceDashboardAsync($"Dashboard data load failed: {result.Message ?? "<no error message>"}");
+                    await this.TraceDashboardAsync($"Dashboard data load failed: {result.GetErrorMessage() ?? "<no error message>"}");
                     this.NavigationManager.NavigateToErrorPage();
                     return;
                 }
@@ -103,43 +103,43 @@ public partial class Home
                 
             // Load comparison dates first (only if not already loaded)
             Result<DateTime> comparisonDateResult = await this.LoadComparisonDates(correlationId, estateId);
-            if (comparisonDateResult.IsFailed) {
+            if (!comparisonDateResult.IsSuccess()) {
                 return ResultHelpers.CreateFailure(comparisonDateResult);
             }
 
             // Load all dashboard data in parallel
             var kpiTask = this.MerchantUiService.GetMerchantKpis(correlationId, estateId);
-            var salesTask = this.TransactionUiService.GetTodaysSales(correlationId, estateId, comparisonDateResult.Data);
-            var failedSalesTask = this.TransactionUiService.GetTodaysFailedSales(correlationId, estateId, LOW_CREDIT_RESPONSE_CODE, comparisonDateResult.Data);
+            var salesTask = this.TransactionUiService.GetTodaysSales(correlationId, estateId, comparisonDateResult.GetData());
+            var failedSalesTask = this.TransactionUiService.GetTodaysFailedSales(correlationId, estateId, LOW_CREDIT_RESPONSE_CODE, comparisonDateResult.GetData());
             var merchantsTask = this.MerchantUiService.GetRecentMerchants(correlationId, estateId);
 
             await Task.WhenAll(kpiTask, salesTask, failedSalesTask, merchantsTask);
 
             // Process results
-            if (kpiTask.Result.IsFailed)
+            if (!kpiTask.Result.IsSuccess())
                 return ResultHelpers.CreateFailure(kpiTask.Result);
-            this.merchantKpi = kpiTask.Result.Data;
+            this.merchantKpi = kpiTask.Result.GetData();
 
-            if (salesTask.Result.IsFailed)
+            if (!salesTask.Result.IsSuccess())
                 return ResultHelpers.CreateFailure(salesTask.Result);
-            this.todaysSales = salesTask.Result.Data;
+            this.todaysSales = salesTask.Result.GetData();
 
-            if (failedSalesTask.Result.IsFailed)
+            if (!failedSalesTask.Result.IsSuccess())
                 return ResultHelpers.CreateFailure(failedSalesTask.Result);
-            this.todaysFailedSales = failedSalesTask.Result.Data;
+            this.todaysFailedSales = failedSalesTask.Result.GetData();
 
-            if (merchantsTask.Result.IsFailed)
+            if (!merchantsTask.Result.IsSuccess())
                 return ResultHelpers.CreateFailure(merchantsTask.Result);
 
             // Note: API returns merchants in creation order (newest first)
             // If ordering is incorrect, would need CreatedDate field in the model
-            this.recentMerchants = merchantsTask.Result.Data;
+            this.recentMerchants = merchantsTask.Result.GetData();
 
-            return Result.Success();
+            return TransactionProcessing.UnionResults.Results.Ok();
         }
         catch (Exception ex) {
             this.errorMessage = $"Failed to load dashboard data: {ex.Message}";
-            return Result.Failure(ex.GetCombinedExceptionMessages());
+            return new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, ex.GetCombinedExceptionMessages());
         }
         finally {
             this.isLoading = false;
@@ -153,12 +153,12 @@ public partial class Home
         if (this.comparisonDates == null || !this.comparisonDates.Any()) {
             await this.TraceDashboardAsync($"Loading comparison dates for estateId={estateId}");
             var comparisonDatesResult = await this.CalendarUiService.GetComparisonDates(correlationId, estateId);
-            if (comparisonDatesResult.IsFailed) {
-                await this.TraceDashboardAsync($"Comparison dates load failed: {comparisonDatesResult.Message ?? "<no error message>"}");
+            if (!comparisonDatesResult.IsSuccess()) {
+                await this.TraceDashboardAsync($"Comparison dates load failed: {comparisonDatesResult.GetErrorMessage() ?? "<no error message>"}");
                 return ResultHelpers.CreateFailure(comparisonDatesResult);
             }
             
-            this.comparisonDates = comparisonDatesResult.Data;
+            this.comparisonDates = comparisonDatesResult.GetData();
             if (this.comparisonDates != null && this.comparisonDates.Any()) {
                 // Set default comparison date to the first one only on initial load
                 this._selectedComparisonDate = this.comparisonDates.First().Date.ToString("yyyy-MM-dd");
@@ -170,7 +170,7 @@ public partial class Home
             comparisonDate = DateTime.Now.AddDays(-7);
         }
         
-        return Result.Success(comparisonDate);
+        return TransactionProcessing.UnionResults.Results.Ok(comparisonDate);
     }
 
     private async Task OnComparisonDateChanged()
@@ -186,8 +186,8 @@ public partial class Home
             
             await this.TraceDashboardAsync($"Loading dashboard data for date: {this._selectedComparisonDate}");
             var loadResult = await this.LoadDashboardData(correlationId,estateId);
-            if (loadResult.IsFailed) {
-                await this.TraceDashboardAsync($"Dashboard refresh failed: {loadResult.Message ?? "<no error message>"}");
+            if (!loadResult.IsSuccess()) {
+                await this.TraceDashboardAsync($"Dashboard refresh failed: {loadResult.GetErrorMessage() ?? "<no error message>"}");
                 this.NavigationManager.NavigateToErrorPage();
                 return;
             }

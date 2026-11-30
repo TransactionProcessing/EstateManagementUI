@@ -26,7 +26,7 @@ public class FileProcessingIndexPageTests : BaseTest
 
         this.FileProcessingUIService.GetImportLogList(Arg<CorrelationId>.Any(),
                 Arg<Guid>.Any(), Arg<Guid?>.Any(), Arg<DateTime>.Any(), Arg<DateTime>.Any())
-            .ReturnsAsync(Result.Success(filteredLogs));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(filteredLogs));
 
         var cut = Render<FileProcessingIndex>();
 
@@ -54,7 +54,7 @@ public class FileProcessingIndexPageTests : BaseTest
 
         this.FileProcessingUIService.GetImportLogList(Arg<CorrelationId>.Any(),
             Arg<Guid>.Any(), Arg<Guid?>.Any(), Arg<DateTime>.Any(), Arg<DateTime>.Any())
-            .ReturnsAsync(Result.Success(filteredLogs));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(filteredLogs));
 
         var cut = Render<FileProcessingIndex>();
 
@@ -88,7 +88,7 @@ public class FileProcessingIndexPageTests : BaseTest
 
         this.FileProcessingUIService.GetImportLogList(Arg<CorrelationId>.Any(),
                 Arg<Guid>.Any(), Arg<Guid?>.Any(), Arg<DateTime>.Any(), Arg<DateTime>.Any())
-            .ReturnsAsync(Result.Success(filteredLogs));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(filteredLogs));
 
         var cut = Render<FileProcessingIndex>();
         var firstLog = FileProcessingSeedData.ImportLogs[0];
@@ -111,7 +111,7 @@ public class FileProcessingIndexPageTests : BaseTest
 
         this.FileProcessingUIService.GetImportLogList(Arg<CorrelationId>.Any(),
                 Arg<Guid>.Any(), Arg<Guid?>.Any(), Arg<DateTime>.Any(), Arg<DateTime>.Any())
-            .ReturnsAsync(Result.Success(filteredLogs));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(filteredLogs));
 
         var cut = Render<FileProcessingIndex>();
 

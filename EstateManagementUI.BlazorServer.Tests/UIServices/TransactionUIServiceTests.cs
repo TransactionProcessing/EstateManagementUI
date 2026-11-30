@@ -36,12 +36,12 @@ public class TransactionUIServiceTests
                 query is TransactionQueries.GetTodaysSalesQuery todaysSalesQuery &&
                 todaysSalesQuery.EstateId == estateId && todaysSalesQuery.ComparisonDate.Date == comparisonDate.Date
             ), Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success(biz));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(biz));
 
         var result = await this._service.GetTodaysSales(CorrelationIdHelper.New(), estateId, comparisonDate);
 
-        result.IsSuccess.ShouldBeTrue();
-        result.Data!.TodaysSalesCount.ShouldBe(10);
+        result.IsSuccess().ShouldBeTrue();
+        result.GetData()!.TodaysSalesCount.ShouldBe(10);
 
         this._mockMediator.Send<Result<BusinessLogic.Models.TodaysSalesModel>>(Arg<IRequest<Result<BusinessLogic.Models.TodaysSalesModel>>>.Is(query =>
             query is TransactionQueries.GetTodaysSalesQuery todaysSalesQuery &&
@@ -54,11 +54,11 @@ public class TransactionUIServiceTests
     {
         this._mockMediator
             .Send<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.TodaysSalesModel>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.TodaysSalesModel>>>.Any(), Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("err"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "err"));
 
         var result = await this._service.GetTodaysSales(CorrelationIdHelper.New(), Guid.NewGuid(), DateTime.UtcNow);
 
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
     }
 
     [Fact]
@@ -76,11 +76,11 @@ public class TransactionUIServiceTests
 
         this._mockMediator
             .Send<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.TodaysSalesModel>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.TodaysSalesModel>>>.Any(), Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success(biz));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(biz));
 
         var result = await this._service.GetTodaysFailedSales(CorrelationIdHelper.New(), estateId, responseCode, comparisonDate);
 
-        result.IsSuccess.ShouldBeTrue();
+        result.IsSuccess().ShouldBeTrue();
         this._mockMediator.Send<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.TodaysSalesModel>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.TodaysSalesModel>>>.Is(q =>
                 ((dynamic)q).EstateId == estateId && ((dynamic)q).ResponseCode == responseCode && ((dynamic)q).ComparisonDate.Date == comparisonDate.Date
             ), Arg<CancellationToken>.Any()).Called(Count.Once());
@@ -99,12 +99,12 @@ public class TransactionUIServiceTests
 
         this._mockMediator
             .Send<TransactionProcessing.UnionResults.Result<List<EstateManagementUI.BusinessLogic.Models.TransactionModels.TodaysSalesByHourModel>>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<List<EstateManagementUI.BusinessLogic.Models.TransactionModels.TodaysSalesByHourModel>>>>.Any(), Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success(bizList));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(bizList));
 
         var result = await this._service.GetTodaysSalesByHour(CorrelationIdHelper.New(), estateId, comparisonDate);
 
-        result.IsSuccess.ShouldBeTrue();
-        result.Data!.Count.ShouldBe(1);
+        result.IsSuccess().ShouldBeTrue();
+        result.GetData()!.Count.ShouldBe(1);
 
         this._mockMediator.Send<TransactionProcessing.UnionResults.Result<List<EstateManagementUI.BusinessLogic.Models.TransactionModels.TodaysSalesByHourModel>>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<List<EstateManagementUI.BusinessLogic.Models.TransactionModels.TodaysSalesByHourModel>>>>.Is(q =>
                 ((dynamic)q).EstateId == estateId && ((dynamic)q).ComparisonDate.Date == comparisonDate.Date
@@ -124,12 +124,12 @@ public class TransactionUIServiceTests
 
         this._mockMediator
             .Send<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.TodaysSettlementModel>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.TodaysSettlementModel>>>.Any(), Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success(biz));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(biz));
 
         var result = await this._service.GetTodaysSettlement(CorrelationIdHelper.New(), estateId, comparisonDate);
 
-        result.IsSuccess.ShouldBeTrue();
-        result.Data!.TodaysSettlementValue.ShouldBe(50m);
+        result.IsSuccess().ShouldBeTrue();
+        result.GetData()!.TodaysSettlementValue.ShouldBe(50m);
     }
 
     [Fact]
@@ -147,11 +147,11 @@ public class TransactionUIServiceTests
 
         this._mockMediator
             .Send<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.TransactionModels.ProductPerformanceResponse>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.TransactionModels.ProductPerformanceResponse>>>.Any(), Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success(biz));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(biz));
 
         var result = await this._service.GetProductPerformance(CorrelationIdHelper.New(), estateId, start, end);
 
-        result.IsSuccess.ShouldBeTrue();
+        result.IsSuccess().ShouldBeTrue();
         this._mockMediator.Send<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.TransactionModels.ProductPerformanceResponse>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.TransactionModels.ProductPerformanceResponse>>>.Is(q =>
                 ((dynamic)q).EstateId == estateId && ((dynamic)q).StartDate == start && ((dynamic)q).EndDate == end
             ), Arg<CancellationToken>.Any()).Called(Count.Once());
@@ -172,11 +172,11 @@ public class TransactionUIServiceTests
 
         this._mockMediator
             .Send<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.TransactionModels.TransactionDetailReportResponse>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.TransactionModels.TransactionDetailReportResponse>>>.Any(), Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success(biz));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(biz));
 
         // Null filters
         var resultNull = await this._service.GetTransactionDetail(CorrelationIdHelper.New(), estateId, start, end, null, null, null);
-        resultNull.IsSuccess.ShouldBeTrue();
+        resultNull.IsSuccess().ShouldBeTrue();
 
         // Non-null filters
         var merchantIds = new List<int> { 1, 2 };
@@ -184,7 +184,7 @@ public class TransactionUIServiceTests
         var productIds = new List<int> { 4 };
 
         var result = await this._service.GetTransactionDetail(CorrelationIdHelper.New(), estateId, start, end, merchantIds, operatorIds, productIds);
-        result.IsSuccess.ShouldBeTrue();
+        result.IsSuccess().ShouldBeTrue();
 
         this._mockMediator.Send<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.TransactionModels.TransactionDetailReportResponse>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.TransactionModels.TransactionDetailReportResponse>>>.Is(q =>
                 ((dynamic)q).EstateId == estateId && ((dynamic)q).MerchantIds == merchantIds && ((dynamic)q).OperatorIds == operatorIds && ((dynamic)q).ProductIds == productIds
@@ -211,16 +211,16 @@ public class TransactionUIServiceTests
         };
 
         this._mockMediator.Send<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.TransactionModels.TransactionSummaryByMerchantResponse>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.TransactionModels.TransactionSummaryByMerchantResponse>>>.Any(), Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success(bizMerchant));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(bizMerchant));
 
         this._mockMediator.Send<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.TransactionModels.TransactionSummaryByOperatorResponse>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.TransactionModels.TransactionSummaryByOperatorResponse>>>.Any(), Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success(bizOperator));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(bizOperator));
 
         var merchantResult = await this._service.GetMerchantTransactionSummary(CorrelationIdHelper.New(), estateId, start, end, 5, 6);
-        merchantResult.IsSuccess.ShouldBeTrue();
+        merchantResult.IsSuccess().ShouldBeTrue();
 
         var operatorResult = await this._service.GetOperatorTransactionSummary(CorrelationIdHelper.New(), estateId, start, end, 7, 8);
-        operatorResult.IsSuccess.ShouldBeTrue();
+        operatorResult.IsSuccess().ShouldBeTrue();
 
         this._mockMediator.Send<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.TransactionModels.TransactionSummaryByMerchantResponse>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.TransactionModels.TransactionSummaryByMerchantResponse>>>.Is(q =>
             ((dynamic)q).EstateId == estateId && ((dynamic)q).MerchantId == 5 && ((dynamic)q).OperatorId == 6
@@ -236,11 +236,11 @@ public class TransactionUIServiceTests
     {
         _mockMediator
             .Send<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.TodaysSalesModel>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.TodaysSalesModel>>>.Any(), Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("err"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "err"));
 
         var result = await _service.GetTodaysFailedSales(CorrelationIdHelper.New(), Guid.NewGuid(), "RC", DateTime.UtcNow);
 
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
         _mockMediator.Send<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.TodaysSalesModel>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.TodaysSalesModel>>>.Any(), Arg<CancellationToken>.Any()).Called(Count.Once());
     }
 
@@ -249,11 +249,11 @@ public class TransactionUIServiceTests
     {
         _mockMediator
             .Send<TransactionProcessing.UnionResults.Result<List<EstateManagementUI.BusinessLogic.Models.TransactionModels.TodaysSalesByHourModel>>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<List<EstateManagementUI.BusinessLogic.Models.TransactionModels.TodaysSalesByHourModel>>>>.Any(), Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("err"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "err"));
 
         var result = await _service.GetTodaysSalesByHour(CorrelationIdHelper.New(), Guid.NewGuid(), DateTime.UtcNow);
 
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
         _mockMediator.Send<TransactionProcessing.UnionResults.Result<List<EstateManagementUI.BusinessLogic.Models.TransactionModels.TodaysSalesByHourModel>>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<List<EstateManagementUI.BusinessLogic.Models.TransactionModels.TodaysSalesByHourModel>>>>.Any(), Arg<CancellationToken>.Any()).Called(Count.Once());
     }
 
@@ -262,11 +262,11 @@ public class TransactionUIServiceTests
     {
         _mockMediator
             .Send<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.TodaysSettlementModel>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.TodaysSettlementModel>>>.Any(), Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("err"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "err"));
 
         var result = await _service.GetTodaysSettlement(CorrelationIdHelper.New(), Guid.NewGuid(), DateTime.UtcNow);
 
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
         _mockMediator.Send<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.TodaysSettlementModel>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.TodaysSettlementModel>>>.Any(), Arg<CancellationToken>.Any()).Called(Count.Once());
     }
 
@@ -275,11 +275,11 @@ public class TransactionUIServiceTests
     {
         _mockMediator
             .Send<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.TransactionModels.ProductPerformanceResponse>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.TransactionModels.ProductPerformanceResponse>>>.Any(), Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("err"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "err"));
 
         var result = await _service.GetProductPerformance(CorrelationIdHelper.New(), Guid.NewGuid(), DateTime.UtcNow.AddDays(-7), DateTime.UtcNow);
 
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
         _mockMediator.Send<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.TransactionModels.ProductPerformanceResponse>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.TransactionModels.ProductPerformanceResponse>>>.Any(), Arg<CancellationToken>.Any()).Called(Count.Once());
     }
 
@@ -288,11 +288,11 @@ public class TransactionUIServiceTests
     {
         _mockMediator
             .Send<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.TransactionModels.TransactionDetailReportResponse>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.TransactionModels.TransactionDetailReportResponse>>>.Any(), Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("err"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "err"));
 
         var result = await _service.GetTransactionDetail(CorrelationIdHelper.New(), Guid.NewGuid(), DateTime.UtcNow.AddDays(-7), DateTime.UtcNow, null, null, null);
 
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
         _mockMediator.Send<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.TransactionModels.TransactionDetailReportResponse>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.TransactionModels.TransactionDetailReportResponse>>>.Any(), Arg<CancellationToken>.Any()).Called(Count.Once());
     }
 
@@ -301,11 +301,11 @@ public class TransactionUIServiceTests
     {
         _mockMediator
             .Send<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.TransactionModels.TransactionSummaryByMerchantResponse>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.TransactionModels.TransactionSummaryByMerchantResponse>>>.Any(), Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("err"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "err"));
 
         var result = await _service.GetMerchantTransactionSummary(CorrelationIdHelper.New(), Guid.NewGuid(), DateTime.UtcNow.AddDays(-7), DateTime.UtcNow, null, null);
 
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
         _mockMediator.Send<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.TransactionModels.TransactionSummaryByMerchantResponse>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.TransactionModels.TransactionSummaryByMerchantResponse>>>.Any(), Arg<CancellationToken>.Any()).Called(Count.Once());
     }
 
@@ -314,11 +314,11 @@ public class TransactionUIServiceTests
     {
         _mockMediator
             .Send<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.TransactionModels.TransactionSummaryByOperatorResponse>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.TransactionModels.TransactionSummaryByOperatorResponse>>>.Any(), Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("err"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "err"));
 
         var result = await _service.GetOperatorTransactionSummary(CorrelationIdHelper.New(), Guid.NewGuid(), DateTime.UtcNow.AddDays(-7), DateTime.UtcNow, null, null);
 
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
         _mockMediator.Send<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.TransactionModels.TransactionSummaryByOperatorResponse>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.TransactionModels.TransactionSummaryByOperatorResponse>>>.Any(), Arg<CancellationToken>.Any()).Called(Count.Once());
     }
 }

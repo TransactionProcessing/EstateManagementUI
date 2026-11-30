@@ -34,7 +34,7 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Reporting
             }
 
             Result result = await OnAfterRender(PermissionSection.Reporting, PermissionFunction.AnalyticalChartsReport, this.LoadDashboardData);
-            if (result.IsFailed)
+            if (!result.IsSuccess())
             {
                 return;
             }
@@ -70,9 +70,9 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Reporting
                 if (comparisonDates == null || !comparisonDates.Any())
                 {
                     var comparisonDatesResult = await this.CalendarUiService.GetComparisonDates(correlationId, estateId);
-                    if (comparisonDatesResult.IsSuccess)
+                    if (comparisonDatesResult.IsSuccess())
                     {
-                        comparisonDates = comparisonDatesResult.Data;
+                        comparisonDates = comparisonDatesResult.GetData();
                         if (comparisonDates != null && comparisonDates.Any())
                         {
                             _selectedComparisonDate = comparisonDates.First().Date.ToString("yyyy-MM-dd");
@@ -93,23 +93,23 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Reporting
                 await Task.WhenAll(salesByHourTask, todaysSalesTask, settlementTask);
 
                 // Process results
-                if (salesByHourTask.Result.IsSuccess)
-                    this.salesByHourData = salesByHourTask.Result.Data;
+                if (salesByHourTask.Result.IsSuccess())
+                    this.salesByHourData = salesByHourTask.Result.GetData();
 
-                if (todaysSalesTask.Result.IsSuccess)
-                    todaysSales = todaysSalesTask.Result.Data;
+                if (todaysSalesTask.Result.IsSuccess())
+                    todaysSales = todaysSalesTask.Result.GetData();
 
-                if (settlementTask.Result.IsSuccess)
-                    todaysSettlement = settlementTask.Result.Data;
+                if (settlementTask.Result.IsSuccess())
+                    todaysSettlement = settlementTask.Result.GetData();
 
                 // Calculate KPIs
                 CalculateKPIs();
-                return Result.Success();
+                return TransactionProcessing.UnionResults.Results.Ok();
             }
             catch (Exception ex)
             {
                 errorMessage = $"Failed to load data: {ex.Message}";
-                return Result.Failure(this.errorMessage);
+                return new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, this.errorMessage);
             }
             finally
             {

@@ -1392,20 +1392,20 @@ public sealed class DashboardPageHelper
         while (DateTime.UtcNow < deadline)
         {
             var existing = await client.GetMerchantSchedule(accessToken, estateId, merchantId, year, CancellationToken.None);
-            if (existing.IsSuccess)
+            if (existing.IsSuccess())
             {
                 return;
             }
 
-            if (!existing.Errors.Any(error => error.ErrorType == ErrorType.NotFound))
+            if (!existing.GetErrors().Any(error => error.ErrorType == ErrorType.NotFound))
             {
-                throw new InvalidOperationException(String.IsNullOrEmpty(existing.Message) ? "Failed to check merchant schedule state." : existing.Message);
+                throw new InvalidOperationException(String.IsNullOrEmpty(existing.GetErrorMessage()) ? "Failed to check merchant schedule state." : existing.GetErrorMessage());
             }
 
             var createResult = await client.CreateMerchantSchedule(accessToken, estateId, merchantId, scheduleRequest, CancellationToken.None);
-            if (createResult.IsFailed && !createResult.Errors.Any(error => error.ErrorType == ErrorType.Conflict))
+            if (!createResult.IsSuccess() && !createResult.GetErrors().Any(error => error.ErrorType == ErrorType.Conflict))
             {
-                throw new InvalidOperationException(String.IsNullOrEmpty(createResult.Message) ? "Failed to create merchant schedule." : createResult.Message);
+                throw new InvalidOperationException(String.IsNullOrEmpty(createResult.GetErrorMessage()) ? "Failed to create merchant schedule." : createResult.GetErrorMessage());
             }
 
             await _page.WaitForTimeoutAsync(1000);

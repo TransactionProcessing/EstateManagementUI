@@ -105,7 +105,7 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Reporting
             }
 
             Result result = await OnAfterRender(PermissionSection.Reporting, PermissionFunction.TransactionMerchantSummaryReport, this.LoadData);
-            if (result.IsFailed)
+            if (!result.IsSuccess())
             {
                 return;
             }
@@ -131,11 +131,11 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Reporting
 
                 await Task.WhenAll(merchantsTask, operatorsTask);
 
-                if (merchantsTask.Result.IsSuccess)
-                    merchants = merchantsTask.Result.Data;
+                if (merchantsTask.Result.IsSuccess())
+                    merchants = merchantsTask.Result.GetData();
 
-                if (operatorsTask.Result.IsSuccess)
-                    operators = operatorsTask.Result.Data;
+                if (operatorsTask.Result.IsSuccess())
+                    operators = operatorsTask.Result.GetData();
 
                 // Load summary data
                 return await LoadSummaryData();
@@ -143,7 +143,7 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Reporting
             catch (Exception ex)
             {
                 errorMessage = $"Failed to load data: {ex.Message}";
-                return Result.Failure(errorMessage);
+                return new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, errorMessage);
             }
             finally
             {
@@ -174,20 +174,20 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Reporting
 
                 var result = await this.TransactionUiService.GetMerchantTransactionSummary(correlationId, estateId, startDate, endDate, merchant, @operator);
 
-                if (result.IsSuccess && result.Data != null) {
-                    summaryData = result.Data;
+                if (result.IsSuccess() && result.GetData() != null) {
+                    summaryData = result.GetData();
                     _currentPage = 1;
                 }
                 else {
-                    errorMessage = result.Message ?? "Failed to load summary data";
+                    errorMessage = result.GetErrorMessage() ?? "Failed to load summary data";
                 }
 
-                return Result.Success();
+                return TransactionProcessing.UnionResults.Results.Ok();
             }
             catch (Exception ex)
             {
                 errorMessage = $"Failed to load summary data: {ex.Message}";
-                return Result.Failure(errorMessage);
+                return new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, errorMessage);
             }
         }
         

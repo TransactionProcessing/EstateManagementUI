@@ -28,23 +28,23 @@ public abstract class AuthorizedComponentBase : CustomComponentBase
         {
             Console.WriteLine($"[AuthorizedComponentBase {DateTime.Now:HH:mm:ss.fff}] Permission denied - navigating to access denied page");
             this.NavigationManager.NavigateToAccessDeniedPage();
-            return Result.Unauthorized("You are not authorized to perform this action.");
+            return new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Unauthorized, "You are not authorized to perform this action.");
         }
 
-        return Result.Success();
+        return TransactionProcessing.UnionResults.Results.Ok();
     }
 
     protected async Task<Guid> GetEstateId() {
         Result<Guid> estateIdResult = this.AuthState.GetEstateIdFromClaims();
-        if (estateIdResult.IsFailed) {
+        if (!estateIdResult.IsSuccess()) {
             Console.WriteLine($"[AuthorizedComponentBase {DateTime.Now:HH:mm:ss.fff}] Failed to resolve estateId from claims");
             this.NavigationManager.NavigateToErrorPage();
         }
         else
         {
-            Console.WriteLine($"[AuthorizedComponentBase {DateTime.Now:HH:mm:ss.fff}] Resolved estateId={estateIdResult.Data}");
+            Console.WriteLine($"[AuthorizedComponentBase {DateTime.Now:HH:mm:ss.fff}] Resolved estateId={estateIdResult.GetData()}");
         }
-        return estateIdResult.Data;
+        return estateIdResult.GetData();
     }
 
     protected async Task<Guid> GetUserId()
@@ -84,27 +84,27 @@ public abstract class AuthorizedComponentBase : CustomComponentBase
         Console.WriteLine($"[AuthorizedComponentBase {DateTime.Now:HH:mm:ss.fff}] OnAfterRender authState authenticated={User.Identity?.IsAuthenticated}, name={User.Identity?.Name ?? "<null>"}, authType={User.Identity?.AuthenticationType ?? "<null>"}, claims={string.Join(", ", User.Claims.Select(c => $"{c.Type}={c.Value}"))}");
 
         Result authResult = await RequirePermission(section, function);
-        if (authResult.IsFailed)
+        if (!authResult.IsSuccess())
         {
             Console.WriteLine($"[AuthorizedComponentBase {DateTime.Now:HH:mm:ss.fff}] OnAfterRender stopped because permission check failed");
-            return Result.Failure("Permission check failed.");
+            return new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "Permission check failed.");
         }
 
         if (loadFunc == null)
         {
             Console.WriteLine($"[AuthorizedComponentBase {DateTime.Now:HH:mm:ss.fff}] OnAfterRender completed without loadFunc");
-            return Result.Success();
+            return TransactionProcessing.UnionResults.Results.Ok();
         }
 
         Result result = await loadFunc();
-        if (result.IsFailed)
+        if (!result.IsSuccess())
         {
             Console.WriteLine($"[AuthorizedComponentBase {DateTime.Now:HH:mm:ss.fff}] OnAfterRender loadFunc failed");
             this.NavigationManager.NavigateToErrorPage();
-            return Result.Failure("The page failed to load.");
+            return new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "The page failed to load.");
         }
         Console.WriteLine($"[AuthorizedComponentBase {DateTime.Now:HH:mm:ss.fff}] OnAfterRender loadFunc succeeded");
-        return Result.Success();
+        return TransactionProcessing.UnionResults.Results.Ok();
     }
 
     private static Guid CreateDeterministicGuid(string value)

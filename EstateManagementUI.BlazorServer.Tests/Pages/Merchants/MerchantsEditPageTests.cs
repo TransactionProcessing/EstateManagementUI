@@ -243,7 +243,7 @@ public class MerchantsEditPageTests : BaseTest
         // Arrange
         var merchantId = Guid.NewGuid();
         this.MerchantUIService.GetMerchant(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), merchantId)
-            .ReturnsAsync(Result.Failure("The operation failed."));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "The operation failed."));
 
         // Act
         IRenderedComponent<MerchantsEdit> cut = Render<MerchantsEdit>(parameters => parameters
@@ -407,9 +407,9 @@ public class MerchantsEditPageTests : BaseTest
         };
 
         this.OperatorUIService.GetOperator(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), operatorId)
-            .ReturnsAsync(Result.Success(operatorDetails));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(operatorDetails));
         this.MerchantUIService.AddOperatorToMerchant(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), merchantId, operatorId, Arg<String?>.Any(), Arg<String?>.Any())
-            .ReturnsAsync(Result.Success());
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
 
         IRenderedComponent<MerchantsEdit> cut = Render<MerchantsEdit>(parameters => parameters
             .Add(p => p.MerchantId, merchantId));
@@ -458,9 +458,9 @@ public class MerchantsEditPageTests : BaseTest
         };
 
         this.OperatorUIService.GetOperator(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), operatorId)
-            .ReturnsAsync(Result.Success(operatorDetails));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(operatorDetails));
         this.MerchantUIService.AddOperatorToMerchant(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), merchantId, operatorId, Arg<String?>.Any(), Arg<String?>.Any())
-            .ReturnsAsync(Result.Failure("The operation failed."));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "The operation failed."));
 
         IRenderedComponent<MerchantsEdit> cut = Render<MerchantsEdit>(parameters => parameters
             .Add(p => p.MerchantId, merchantId));
@@ -502,7 +502,7 @@ public class MerchantsEditPageTests : BaseTest
         SetupSuccessfulDataLoadWithAssignedOperators(merchantId, new List<MerchantModels.MerchantOperatorModel> { assignedOperator });
 
         this.MerchantUIService.RemoveOperatorFromMerchant(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), merchantId, operatorId)
-            .ReturnsAsync(Result.Success());
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
 
         IRenderedComponent<MerchantsEdit> cut = Render<MerchantsEdit>(parameters => parameters
             .Add(p => p.MerchantId, merchantId));
@@ -536,7 +536,7 @@ public class MerchantsEditPageTests : BaseTest
         SetupSuccessfulDataLoadWithAssignedOperators(merchantId, new List<MerchantModels.MerchantOperatorModel> { assignedOperator });
 
         this.MerchantUIService.RemoveOperatorFromMerchant(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), merchantId, operatorId)
-            .ReturnsAsync(Result.Failure(String.Empty));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, String.Empty));
 
         IRenderedComponent<MerchantsEdit> cut = Render<MerchantsEdit>(parameters => parameters
             .Add(p => p.MerchantId, merchantId));
@@ -571,7 +571,7 @@ public class MerchantsEditPageTests : BaseTest
         SetupSuccessfulDataLoadWithContracts(merchantId, new List<ContractModels.ContractDropDownModel> { contractToAdd });
 
         this.MerchantUIService.AssignContractToMerchant(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), merchantId, contractId)
-            .ReturnsAsync(Result.Success());
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
 
         IRenderedComponent<MerchantsEdit> cut = Render<MerchantsEdit>(parameters => parameters
             .Add(p => p.MerchantId, merchantId));
@@ -612,7 +612,7 @@ public class MerchantsEditPageTests : BaseTest
         SetupSuccessfulDataLoadWithContracts(merchantId, new List<ContractModels.ContractDropDownModel> { contractToAdd });
 
         this.MerchantUIService.AssignContractToMerchant(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), merchantId, contractId)
-            .ReturnsAsync(Result.Failure("The operation failed."));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "The operation failed."));
 
         IRenderedComponent<MerchantsEdit> cut = Render<MerchantsEdit>(parameters => parameters
             .Add(p => p.MerchantId, merchantId));
@@ -653,7 +653,7 @@ public class MerchantsEditPageTests : BaseTest
         SetupSuccessfulDataLoadWithAssignedContracts(merchantId, new List<MerchantModels.MerchantContractModel> { assignedContract });
 
         this.MerchantUIService.RemoveContractFromMerchant(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), merchantId, contractId)
-            .ReturnsAsync(Result.Success());
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
 
         IRenderedComponent<MerchantsEdit> cut = Render<MerchantsEdit>(parameters => parameters
             .Add(p => p.MerchantId, merchantId));
@@ -688,7 +688,7 @@ public class MerchantsEditPageTests : BaseTest
         SetupSuccessfulDataLoadWithAssignedContracts(merchantId, new List<MerchantModels.MerchantContractModel> { assignedContract });
 
         this.MerchantUIService.RemoveContractFromMerchant(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), merchantId, contractId)
-            .ReturnsAsync(Result.Failure(String.Empty));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, String.Empty));
 
         IRenderedComponent<MerchantsEdit> cut = Render<MerchantsEdit>(parameters => parameters
             .Add(p => p.MerchantId, merchantId));
@@ -789,7 +789,7 @@ public class MerchantsEditPageTests : BaseTest
         SetupSuccessfulDataLoad(merchantId);
 
         this.MerchantUIService.AddMerchantDevice(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), merchantId, Arg<String>.Any())
-            .ReturnsAsync(Result.Success());
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
 
         IRenderedComponent<MerchantsEdit> cut = Render<MerchantsEdit>(parameters => parameters
             .Add(p => p.MerchantId, merchantId));
@@ -826,7 +826,7 @@ public class MerchantsEditPageTests : BaseTest
         SetupSuccessfulDataLoad(merchantId);
 
         this.MerchantUIService.AddMerchantDevice(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), merchantId, Arg<String>.Any())
-            .ReturnsAsync(Result.Failure("The operation failed."));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "The operation failed."));
 
         IRenderedComponent<MerchantsEdit> cut = Render<MerchantsEdit>(parameters => parameters
             .Add(p => p.MerchantId, merchantId));
@@ -862,7 +862,7 @@ public class MerchantsEditPageTests : BaseTest
         SetupSuccessfulDataLoad(merchantId);
 
         this.MerchantUIService.UpdateMerchant(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), merchantId, Arg<MerchantModels.MerchantEditModel>.Any())
-            .ReturnsAsync(Result.Success());
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
 
         IRenderedComponent<MerchantsEdit> cut = Render<MerchantsEdit>(parameters => parameters
             .Add(p => p.MerchantId, merchantId));
@@ -889,7 +889,7 @@ public class MerchantsEditPageTests : BaseTest
         SetupSuccessfulDataLoad(merchantId);
 
         this.MerchantUIService.UpdateMerchant(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), merchantId, Arg<MerchantModels.MerchantEditModel>.Any())
-            .ReturnsAsync(Result.Failure("The operation failed."));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "The operation failed."));
 
         IRenderedComponent<MerchantsEdit> cut = Render<MerchantsEdit>(parameters => parameters
             .Add(p => p.MerchantId, merchantId));
@@ -913,7 +913,7 @@ public class MerchantsEditPageTests : BaseTest
         SetupSuccessfulDataLoad(merchantId);
 
         this.MerchantUIService.UpdateMerchantOpeningHours(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), merchantId, Arg<MerchantModels.MerchantOpeningHoursModel>.Any())
-            .ReturnsAsync(Result.Success());
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
 
         IRenderedComponent<MerchantsEdit> cut = Render<MerchantsEdit>(parameters => parameters
             .Add(p => p.MerchantId, merchantId));
@@ -1004,7 +1004,7 @@ public class MerchantsEditPageTests : BaseTest
         SetupSuccessfulDataLoad(merchantId, assignedDevices: new List<MerchantModels.MerchantDeviceModel> { existingDevice });
 
         this.MerchantUIService.SwapMerchantDevice(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), merchantId, "DEV123", "DEV456")
-            .ReturnsAsync(Result.Success());
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
 
         IRenderedComponent<MerchantsEdit> cut = Render<MerchantsEdit>(parameters => parameters
             .Add(p => p.MerchantId, merchantId));
@@ -1153,7 +1153,7 @@ public class MerchantsEditPageTests : BaseTest
         SetupSuccessfulDataLoad(merchantId, assignedDevices: new List<MerchantModels.MerchantDeviceModel> { existingDevice });
 
         this.MerchantUIService.SwapMerchantDevice(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), merchantId, "DEV123", "DEV456")
-            .ReturnsAsync(Result.Failure("The operation failed."));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "The operation failed."));
 
         IRenderedComponent<MerchantsEdit> cut = Render<MerchantsEdit>(parameters => parameters
             .Add(p => p.MerchantId, merchantId));
@@ -1229,24 +1229,24 @@ public class MerchantsEditPageTests : BaseTest
         };
 
         this.MerchantUIService.GetMerchant(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), merchantId)
-            .ReturnsAsync(Result.Success(merchant));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(merchant));
 
         this.MerchantUIService.GetMerchantOperators(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), merchantId)
-            .ReturnsAsync(Result.Success(assignedOperators ?? new List<MerchantModels.MerchantOperatorModel>()));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(assignedOperators ?? new List<MerchantModels.MerchantOperatorModel>()));
 
         this.MerchantUIService.GetMerchantContracts(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), merchantId)
-            .ReturnsAsync(Result.Success(assignedContracts ?? new List<MerchantModels.MerchantContractModel>()));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(assignedContracts ?? new List<MerchantModels.MerchantContractModel>()));
 
         this.MerchantUIService.GetMerchantDevices(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), merchantId)
-            .ReturnsAsync(Result.Success(assignedDevices ?? new List<MerchantModels.MerchantDeviceModel>()));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(assignedDevices ?? new List<MerchantModels.MerchantDeviceModel>()));
         this.MerchantUIService.GetMerchantOpeningHours(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), merchantId)
-            .ReturnsAsync(Result.Success(openingHours));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(openingHours));
 
         this.OperatorUIService.GetOperatorsForDropDown(Arg<CorrelationId>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(availableOperators ?? new List<OperatorModels.OperatorDropDownModel>()));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(availableOperators ?? new List<OperatorModels.OperatorDropDownModel>()));
 
         this.ContractUIService.GetContractsForDropDown(Arg<CorrelationId>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(availableContracts ?? new List<ContractModels.ContractDropDownModel>()));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(availableContracts ?? new List<ContractModels.ContractDropDownModel>()));
     }
 
     private void SetupSuccessfulDataLoadWithOperators(Guid merchantId, List<OperatorModels.OperatorDropDownModel> operators)

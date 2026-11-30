@@ -91,7 +91,7 @@ public class MerchantsNewPageTests : BaseTest
             Arg<Guid>.Any(),
             Arg<Guid>.Any(),
             Arg<MerchantModels.CreateMerchantModel>.Any())
-            .ReturnsAsync(Result.Success());
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
 
         var cut = Render<MerchantsNew>();
         cut.Instance.SetDelayOverride(0);
@@ -122,7 +122,7 @@ public class MerchantsNewPageTests : BaseTest
             Arg<Guid>.Any(),
             Arg<Guid>.Any(),
             Arg<MerchantModels.CreateMerchantModel>.Any())
-            .ReturnsAsync(Result.Success());
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
 
         var cut = Render<MerchantsNew>();
         cut.Instance.SetDelayOverride(0);
@@ -150,7 +150,7 @@ public class MerchantsNewPageTests : BaseTest
             Arg<Guid>.Any(),
             Arg<Guid>.Any(),
             Arg<MerchantModels.CreateMerchantModel>.Any())
-            .ReturnsAsync(Result.Failure("The operation failed."));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "The operation failed."));
 
         var cut = Render<MerchantsNew>();
 
@@ -180,7 +180,7 @@ public class MerchantsNewPageTests : BaseTest
             Arg<Guid>.Any(),
             Arg<Guid>.Any(),
             Arg<MerchantModels.CreateMerchantModel>.Any())
-            .ReturnsAsync(Result.Failure("The operation failed."));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "The operation failed."));
 
         var cut = Render<MerchantsNew>();
         var initialUri = _fakeNavigationManager.Uri;
@@ -213,7 +213,7 @@ public class MerchantsNewPageTests : BaseTest
             Arg<Guid>.Any(),
             Arg<Guid>.Any(),
             Arg<MerchantModels.CreateMerchantModel>.Any())
-            .ReturnsAsync(Result.Success())
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok())
             .Callback(
                 (correlationId, estateId, merchantId, model) => {
                     capturedCorrelationId = correlationId;
@@ -258,7 +258,7 @@ public class MerchantsNewPageTests : BaseTest
             Arg<Guid>.Any(),
             Arg<Guid>.Any(),
             Arg<MerchantModels.CreateMerchantModel>.Any())
-            .ReturnsAsync(Result.Success());
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
 
         var cut = Render<MerchantsNew>();
         cut.Instance.SetDelayOverride(0);

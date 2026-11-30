@@ -30,7 +30,7 @@ public class EstateIndexPageTests : BaseTest
                 UserCount = 0
             };
 
-        this.EstateUIService.LoadEstate(Arg<CorrelationId>.Any(), Arg<Guid>.Any()).ReturnsAsync(Result.Success(estate));
+        this.EstateUIService.LoadEstate(Arg<CorrelationId>.Any(), Arg<Guid>.Any()).ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(estate));
 
         // Act
         IRenderedComponent<EstateIndex> cut = Render<EstateIndex>();
@@ -55,7 +55,7 @@ public class EstateIndexPageTests : BaseTest
             RecentMerchants = new List<MerchantModels.RecentMerchantsModel>(),
             UserCount = 0
         };
-        this.EstateUIService.LoadEstate(Arg<CorrelationId>.Any(), Arg<Guid>.Any()).ReturnsAsync(Result.Success(estate));
+        this.EstateUIService.LoadEstate(Arg<CorrelationId>.Any(), Arg<Guid>.Any()).ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(estate));
 
         // Act
         IRenderedComponent<EstateIndex> cut = Render<EstateIndex>();
@@ -80,7 +80,7 @@ public class EstateIndexPageTests : BaseTest
             RecentMerchants = new List<MerchantModels.RecentMerchantsModel>(),
             UserCount = 0
         };
-        this.EstateUIService.LoadEstate(Arg<CorrelationId>.Any(), Arg<Guid>.Any()).ReturnsAsync(Result.Success(estate));
+        this.EstateUIService.LoadEstate(Arg<CorrelationId>.Any(), Arg<Guid>.Any()).ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(estate));
 
         // Act
         IRenderedComponent<EstateIndex> cut = Render<EstateIndex>();
@@ -147,7 +147,7 @@ public class EstateIndexPageTests : BaseTest
             RequireCustomTerminalNumber = false
         };
 
-        this.EstateUIService.AddOperatorToEstate(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<String>.Any()).ReturnsAsync(Result.Success());
+        this.EstateUIService.AddOperatorToEstate(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<String>.Any()).ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
 
         IRenderedComponent<EstateIndex> cut = Render<EstateIndex>();
         cut.Instance.SetDelayOverride(0);
@@ -188,7 +188,7 @@ public class EstateIndexPageTests : BaseTest
 
         SetupSuccessfulDataLoadWithOperators(new List<OperatorModels.OperatorDropDownModel> { operatorToAdd });
 
-        this.EstateUIService.AddOperatorToEstate(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<String>.Any()).ReturnsAsync(Result.Failure("The operation failed."));
+        this.EstateUIService.AddOperatorToEstate(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<String>.Any()).ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "The operation failed."));
 
         IRenderedComponent<EstateIndex> cut = Render<EstateIndex>();
         cut.WaitForState(() => !cut.Markup.Contains("animate-spin"), TimeSpan.FromSeconds(5));
@@ -227,7 +227,7 @@ public class EstateIndexPageTests : BaseTest
 
         SetupSuccessfulDataLoadWithAssignedOperators(new List<OperatorModels.OperatorModel> { assignedOperator });
 
-        this.EstateUIService.RemoveOperatorFromEstate(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any()).ReturnsAsync(Result.Success());
+        this.EstateUIService.RemoveOperatorFromEstate(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any()).ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
 
         IRenderedComponent<EstateIndex> cut = Render<EstateIndex>();
         cut.Instance.SetDelayOverride(0);
@@ -262,7 +262,7 @@ public class EstateIndexPageTests : BaseTest
 
         SetupSuccessfulDataLoadWithAssignedOperators(new List<OperatorModels.OperatorModel> { assignedOperator });
 
-        this.EstateUIService.RemoveOperatorFromEstate(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any()).ReturnsAsync(Result.Failure(String.Empty));
+        this.EstateUIService.RemoveOperatorFromEstate(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any()).ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, String.Empty));
 
         IRenderedComponent<EstateIndex> cut = Render<EstateIndex>();
         cut.WaitForState(() => !cut.Markup.Contains("animate-spin"), TimeSpan.FromSeconds(5));
@@ -361,7 +361,7 @@ public class EstateIndexPageTests : BaseTest
     public void EstateIndex_LoadEstateData_LoadFails_NavigatesToError()
     {
         // Arrange
-        this.EstateUIService.LoadEstate(Arg<CorrelationId>.Any(), Arg<Guid>.Any()).ReturnsAsync(Result.Failure("The operation failed."));
+        this.EstateUIService.LoadEstate(Arg<CorrelationId>.Any(), Arg<Guid>.Any()).ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "The operation failed."));
 
         // Act
         IRenderedComponent<EstateIndex> cut = Render<EstateIndex>();
@@ -431,7 +431,7 @@ public class EstateIndexPageTests : BaseTest
 
         SetupSuccessfulDataLoadWithAssignedOperators(new List<OperatorModels.OperatorModel> { assignedOperator });
 
-        this.EstateUIService.RemoveOperatorFromEstate(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any()).ReturnsAsync(Result.Success());
+        this.EstateUIService.RemoveOperatorFromEstate(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any()).ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
 
         IRenderedComponent<EstateIndex> cut = Render<EstateIndex>();
         cut.WaitForState(() => !cut.Markup.Contains("animate-spin"), TimeSpan.FromSeconds(5));
@@ -475,7 +475,7 @@ public class EstateIndexPageTests : BaseTest
             RecentMerchants = merchants ?? new List<MerchantModels.RecentMerchantsModel>(),
             UserCount = 2
         };
-        this.EstateUIService.LoadEstate(Arg<CorrelationId>.Any(), Arg<Guid>.Any()).ReturnsAsync(Result.Success(estate));
+        this.EstateUIService.LoadEstate(Arg<CorrelationId>.Any(), Arg<Guid>.Any()).ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(estate));
     }
 
     private void SetupSuccessfulDataLoadWithOperators(List<OperatorModels.OperatorDropDownModel> operators)

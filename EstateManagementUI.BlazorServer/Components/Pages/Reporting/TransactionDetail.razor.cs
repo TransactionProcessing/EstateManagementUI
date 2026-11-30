@@ -11,7 +11,7 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Reporting
     public partial class TransactionDetail
     {
         private bool isLoading = true;
-        
+
         // Filter states
         private DateOnly _startDate = DateOnly.FromDateTime(DateTime.Now.AddDays(-7));
         private DateOnly _endDate = DateOnly.FromDateTime(DateTime.Now);
@@ -111,7 +111,7 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Reporting
             }
 
             Result result = await OnAfterRender(PermissionSection.Reporting, PermissionFunction.TransactionDetailReport, this.LoadData);
-            if (result.IsFailed)
+            if (!result.IsSuccess())
             {
                 return;
             }
@@ -136,15 +136,15 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Reporting
 
             await Task.WhenAll(merchantsTask, operatorsTask, contractsTask);
 
-            if (merchantsTask.Result.IsSuccess)
-                merchants = merchantsTask.Result.Data;
+            if (merchantsTask.Result.IsSuccess())
+                merchants = merchantsTask.Result.GetData();
 
-            if (operatorsTask.Result.IsSuccess)
-                operators = operatorsTask.Result.Data;
+            if (operatorsTask.Result.IsSuccess())
+                operators = operatorsTask.Result.GetData();
 
-            if (contractsTask.Result.IsSuccess) {
+            if (contractsTask.Result.IsSuccess()) {
                 // Extract all products from all contracts
-                products = contractsTask.Result.Data?.SelectMany(c => c.Products ?? 
+                products = contractsTask.Result.GetData()?.SelectMany(c => c.Products ??
                                                                       new List<ContractModels.ContractProductModel>())
                     .Where(p => !string.IsNullOrEmpty(p.ProductName))
                     .DistinctBy(p => p.ProductName).ToList();
@@ -153,14 +153,14 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Reporting
             // Load detail data
             var result = await LoadDetailData();
 
-            if (result.IsFailed) {
+            if (!result.IsSuccess()) {
                 errorMessage = "Failed to load transaction detail data";
             }
 
             isLoading = false;
             StateHasChanged();
 
-            return Result.Success();
+            return TransactionProcessing.UnionResults.Results.Ok();
         }
 
         private async Task<Result> LoadDetailData() {
@@ -175,12 +175,12 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Reporting
             var result = await this.TransactionUiService.GetTransactionDetail(correlationId, estateId,
                 _startDate.ToDateTime(TimeOnly.MinValue), _endDate.ToDateTime(TimeOnly.MinValue), merchantIds, operatorIds, productIds);
 
-            if (result.IsFailed)
+            if (!result.IsSuccess())
                 return ResultHelpers.CreateFailure(result);
 
-            detailData = result.Data;
+            detailData = result.GetData();
             CalculateKPIs();
-            return Result.Success();
+            return TransactionProcessing.UnionResults.Results.Ok();
         }
 
         private List<Guid>? ParseGuidList(List<string> stringIds)

@@ -44,95 +44,95 @@ namespace EstateManagementUI.BusinessLogic.Client
                                                              CancellationToken cancellationToken)
         {
             var token = await this.GetUserToken(cancellationToken);
-            if (token.IsFailed)
+            if (!token.IsSuccess())
                 return ResultHelpers.CreateFailure(token);
 
             var apiRequest = new AssignOperatorRequest { TerminalNumber = request.TerminalNumber, MerchantNumber = request.MerchantNumber, OperatorId = request.OperatorId };
-            
-            var apiResult = await this.TransactionProcessorClient.AssignOperatorToMerchant(token.Data, request.EstateId, request.MerchantId, apiRequest, cancellationToken);
-            if (apiResult.IsFailed)
+
+            var apiResult = await this.TransactionProcessorClient.AssignOperatorToMerchant(token.GetData(), request.EstateId, request.MerchantId, apiRequest, cancellationToken);
+            if (!apiResult.IsSuccess())
                 return ResultHelpers.CreateFailure(apiResult);
 
-            return Result.Success();
+            return TransactionProcessing.UnionResults.Results.Ok();
         }
 
         public async Task<Result> RemoveContractFromMerchant(MerchantCommands.RemoveContractFromMerchantCommand request,
                                                              CancellationToken cancellationToken) {
             var token = await this.GetUserToken(cancellationToken);
-            if (token.IsFailed)
+            if (!token.IsSuccess())
                 return ResultHelpers.CreateFailure(token);
 
-            var apiResult = await this.TransactionProcessorClient.RemoveContractFromMerchant(token.Data, request.EstateId, request.MerchantId, request.ContractId, cancellationToken);
-            if (apiResult.IsFailed)
+            var apiResult = await this.TransactionProcessorClient.RemoveContractFromMerchant(token.GetData(), request.EstateId, request.MerchantId, request.ContractId, cancellationToken);
+            if (!apiResult.IsSuccess())
                 return ResultHelpers.CreateFailure(apiResult);
 
-            return Result.Success();
+            return TransactionProcessing.UnionResults.Results.Ok();
         }
 
         public async Task<Result> AddContractToMerchant(MerchantCommands.AssignContractToMerchantCommand request,
                                                           CancellationToken cancellationToken) {
             var token = await this.GetUserToken(cancellationToken);
-            if (token.IsFailed)
+            if (!token.IsSuccess())
                 return ResultHelpers.CreateFailure(token);
 
             AddMerchantContractRequest apiRequest = new() { ContractId = request.ContractId };
 
-            var apiResult = await this.TransactionProcessorClient.AddContractToMerchant(token.Data, request.EstateId, request.MerchantId, apiRequest, cancellationToken);
-            if (apiResult.IsFailed)
+            var apiResult = await this.TransactionProcessorClient.AddContractToMerchant(token.GetData(), request.EstateId, request.MerchantId, apiRequest, cancellationToken);
+            if (!apiResult.IsSuccess())
                 return ResultHelpers.CreateFailure(apiResult);
 
-            return Result.Success();
+            return TransactionProcessing.UnionResults.Results.Ok();
         }
 
         public async Task<Result> AddDeviceToMerchant(MerchantCommands.AddMerchantDeviceCommand request,
                                                       CancellationToken cancellationToken) {
             var token = await this.GetUserToken(cancellationToken);
-            if (token.IsFailed)
+            if (!token.IsSuccess())
                 return ResultHelpers.CreateFailure(token);
 
             AddMerchantDeviceRequest apiRequest = new() { DeviceIdentifier = request.DeviceIdentifier};
 
-            var apiResult = await this.TransactionProcessorClient.AddDeviceToMerchant(token.Data, request.EstateId, request.MerchantId, apiRequest, cancellationToken);
-            if (apiResult.IsFailed)
+            var apiResult = await this.TransactionProcessorClient.AddDeviceToMerchant(token.GetData(), request.EstateId, request.MerchantId, apiRequest, cancellationToken);
+            if (!apiResult.IsSuccess())
                 return ResultHelpers.CreateFailure(apiResult);
 
-            return Result.Success();
+            return TransactionProcessing.UnionResults.Results.Ok();
         }
 
         public async Task<Result> SwapMerchantDevice(MerchantCommands.SwapMerchantDeviceCommand request,
                                                      CancellationToken cancellationToken) {
             var token = await this.GetUserToken(cancellationToken);
-            if (token.IsFailed)
+            if (!token.IsSuccess())
                 return ResultHelpers.CreateFailure(token);
 
             SwapMerchantDeviceRequest apiRequest = new() { NewDeviceIdentifier  = request.NewDevice};
 
-            var apiResult = await this.TransactionProcessorClient.SwapDeviceForMerchant(token.Data, request.EstateId, request.MerchantId, request.OldDevice,apiRequest, cancellationToken);
-            if (apiResult.IsFailed)
+            var apiResult = await this.TransactionProcessorClient.SwapDeviceForMerchant(token.GetData(), request.EstateId, request.MerchantId, request.OldDevice,apiRequest, cancellationToken);
+            if (!apiResult.IsSuccess())
                 return ResultHelpers.CreateFailure(apiResult);
 
-            return Result.Success();
+            return TransactionProcessing.UnionResults.Results.Ok();
         }
 
         public async Task<Result> MakeMerchantDeposit(MerchantCommands.MakeMerchantDepositCommand request,
                                                       CancellationToken cancellationToken) {
             var token = await this.GetUserToken(cancellationToken);
-            if (token.IsFailed)
+            if (!token.IsSuccess())
                 return ResultHelpers.CreateFailure(token);
 
             MakeMerchantDepositRequest apiRequest = new() { Amount = request.Amount, DepositDateTime = request.Date, Reference = request.Reference};
 
-            var apiResult = await this.TransactionProcessorClient.MakeMerchantDeposit(token.Data, request.EstateId, request.MerchantId,apiRequest, cancellationToken);
-            if (apiResult.IsFailed)
+            var apiResult = await this.TransactionProcessorClient.MakeMerchantDeposit(token.GetData(), request.EstateId, request.MerchantId,apiRequest, cancellationToken);
+            if (!apiResult.IsSuccess())
                 return ResultHelpers.CreateFailure(apiResult);
 
-            return Result.Success();
+            return TransactionProcessing.UnionResults.Results.Ok();
         }
 
         public async Task<Result> CreateMerchant(MerchantCommands.CreateMerchantCommand request,
                                                  CancellationToken cancellationToken) {
             var token = await this.GetUserToken(cancellationToken);
-            if (token.IsFailed)
+            if (!token.IsSuccess())
                 return ResultHelpers.CreateFailure(token);
 
             SettlementSchedule settlementSchedule = Enum.Parse<SettlementSchedule>(request.SettlementSchedule);
@@ -150,33 +150,33 @@ namespace EstateManagementUI.BusinessLogic.Client
                 }
             };
 
-            var apiResult = await this.TransactionProcessorClient.CreateMerchant(token.Data, request.EstateId, apiRequest, cancellationToken);
-            if (apiResult.IsFailed)
+            var apiResult = await this.TransactionProcessorClient.CreateMerchant(token.GetData(), request.EstateId, apiRequest, cancellationToken);
+            if (!apiResult.IsSuccess())
                 return ResultHelpers.CreateFailure(apiResult);
 
-            return Result.Success();
+            return TransactionProcessing.UnionResults.Results.Ok();
         }
 
         public async Task<Result<MerchantModels.MerchantOpeningHoursModel>> GetMerchantOpeningHours(MerchantQueries.GetMerchantOpeningHoursQuery request,
                                                                                                     CancellationToken cancellationToken) {
             Result<String> token = await this.GetUserToken(cancellationToken);
-            if (token.IsFailed)
+            if (!token.IsSuccess())
                 return ResultHelpers.CreateFailure(token);
 
-            Result<List<MerchantOpeningHour>> apiResult = await this.EstateReportingApiClient.GetMerchantOpeningHours(token.Data, request.EstateId, request.MerchantId, cancellationToken);
+            Result<List<MerchantOpeningHour>> apiResult = await this.EstateReportingApiClient.GetMerchantOpeningHours(token.GetData(), request.EstateId, request.MerchantId, cancellationToken);
 
-            if (apiResult.IsFailed)
+            if (!apiResult.IsSuccess())
                 return ResultHelpers.CreateFailure(apiResult);
 
-            MerchantModels.MerchantOpeningHoursModel merchantOpeningHours= APIModelFactory.ConvertFrom(apiResult.Data);
+            MerchantModels.MerchantOpeningHoursModel merchantOpeningHours= APIModelFactory.ConvertFrom(apiResult.GetData());
 
-            return Result.Success(merchantOpeningHours);
+            return TransactionProcessing.UnionResults.Results.Ok(merchantOpeningHours);
         }
 
         public async Task<Result> UpdateMerchantSchedule(MerchantCommands.UpdateMerchantScheduleCommand request,
                                                          CancellationToken cancellationToken) {
             var token = await this.GetUserToken(cancellationToken);
-            if (token.IsFailed)
+            if (!token.IsSuccess())
                 return ResultHelpers.CreateFailure(token);
 
             UpdateMerchantScheduleRequest apiRequest = new()
@@ -190,17 +190,17 @@ namespace EstateManagementUI.BusinessLogic.Client
                     }).ToList()
             };
 
-            Result apiResult = await this.TransactionProcessorClient.UpdateMerchantSchedule(token.Data, request.EstateId, request.MerchantId, request.Schedule.Year, apiRequest, cancellationToken);
-            if (apiResult.IsFailed)
+            Result apiResult = await this.TransactionProcessorClient.UpdateMerchantSchedule(token.GetData(), request.EstateId, request.MerchantId, request.Schedule.Year, apiRequest, cancellationToken);
+            if (!apiResult.IsSuccess())
                 return ResultHelpers.CreateFailure(apiResult);
 
-            return Result.Success();
+            return TransactionProcessing.UnionResults.Results.Ok();
         }
 
         public async Task<Result> CreateMerchantSchedule(MerchantCommands.CreateMerchantScheduleCommand request,
                                                          CancellationToken cancellationToken) {
             var token = await this.GetUserToken(cancellationToken);
-            if (token.IsFailed)
+            if (!token.IsSuccess())
                 return ResultHelpers.CreateFailure(token);
 
             CreateMerchantScheduleRequest apiRequest = new() {
@@ -212,184 +212,184 @@ namespace EstateManagementUI.BusinessLogic.Client
                         ClosedDays = month.ClosedDays.OrderBy(day => day).ToList()
                     }).ToList()
             };
-            
-            Result apiResult = await this.TransactionProcessorClient.CreateMerchantSchedule(token.Data, request.EstateId, request.MerchantId, apiRequest, cancellationToken);
-            if (apiResult.IsFailed)
+
+            Result apiResult = await this.TransactionProcessorClient.CreateMerchantSchedule(token.GetData(), request.EstateId, request.MerchantId, apiRequest, cancellationToken);
+            if (!apiResult.IsSuccess())
                 return ResultHelpers.CreateFailure(apiResult);
 
-            return Result.Success();
+            return TransactionProcessing.UnionResults.Results.Ok();
         }
 
         public async Task<Result> RemoveOperatorFromMerchant(MerchantCommands.RemoveOperatorFromMerchantCommand request,
                                                              CancellationToken cancellationToken) {
             var token = await this.GetUserToken(cancellationToken);
-            if (token.IsFailed)
+            if (!token.IsSuccess())
                 return ResultHelpers.CreateFailure(token);
 
-            var apiResult = await this.TransactionProcessorClient.RemoveOperatorFromMerchant(token.Data, request.EstateId, request.MerchantId, request.OperatorId, cancellationToken);
-            if (apiResult.IsFailed)
+            var apiResult = await this.TransactionProcessorClient.RemoveOperatorFromMerchant(token.GetData(), request.EstateId, request.MerchantId, request.OperatorId, cancellationToken);
+            if (!apiResult.IsSuccess())
                 return ResultHelpers.CreateFailure(apiResult);
 
-            return Result.Success();
+            return TransactionProcessing.UnionResults.Results.Ok();
         }
 
         public async Task<Result<MerchantModels.MerchantKpiModel>> GetMerchantKpi(MerchantQueries.GetMerchantKpiQuery request,
                                                                                   CancellationToken cancellationToken) {
 
-            // Get a token here 
+            // Get a token here
             var token = await this.GetUserToken(cancellationToken);
-            if (token.IsFailed)
+            if (!token.IsSuccess())
                 return ResultHelpers.CreateFailure(token);
 
-            var apiResult = await this.EstateReportingApiClient.GetMerchantKpi(token.Data, request.EstateId, cancellationToken);
+            var apiResult = await this.EstateReportingApiClient.GetMerchantKpi(token.GetData(), request.EstateId, cancellationToken);
 
-            if (apiResult.IsFailed)
+            if (!apiResult.IsSuccess())
                 return ResultHelpers.CreateFailure(apiResult);
 
-            MerchantModels.MerchantKpiModel merchantKpiModel = APIModelFactory.ConvertFrom(apiResult.Data);
+            MerchantModels.MerchantKpiModel merchantKpiModel = APIModelFactory.ConvertFrom(apiResult.GetData());
 
-            return Result.Success(merchantKpiModel);
+            return TransactionProcessing.UnionResults.Results.Ok(merchantKpiModel);
         }
 
         public async Task<Result<List<MerchantModels.RecentMerchantsModel>>> GetRecentMerchants(MerchantQueries.GetRecentMerchantsQuery request,
                                                                                                 CancellationToken cancellationToken) {
             Result<String> token = await this.GetUserToken(cancellationToken);
-            if (token.IsFailed)
+            if (!token.IsSuccess())
                 return ResultHelpers.CreateFailure(token);
 
-            Result<List<Merchant>> apiResult = await this.EstateReportingApiClient.GetRecentMerchants(token.Data, request.EstateId, cancellationToken);
+            Result<List<Merchant>> apiResult = await this.EstateReportingApiClient.GetRecentMerchants(token.GetData(), request.EstateId, cancellationToken);
 
-            if (apiResult.IsFailed)
+            if (!apiResult.IsSuccess())
                 return ResultHelpers.CreateFailure(apiResult);
 
-            List<MerchantModels.RecentMerchantsModel> recentMerchantsModels = apiResult.Data.ToRecentMerchant();
+            List<MerchantModels.RecentMerchantsModel> recentMerchantsModels = apiResult.GetData().ToRecentMerchant();
 
-            return Result.Success(recentMerchantsModels);
+            return TransactionProcessing.UnionResults.Results.Ok(recentMerchantsModels);
         }
-        
+
         public async Task<Result<List<MerchantModels.MerchantListModel>>> GetMerchants(MerchantQueries.GetMerchantsQuery request,
                                                                                        CancellationToken cancellationToken)
         {
             Result<String> token = await this.GetUserToken(cancellationToken);
-            if (token.IsFailed)
+            if (!token.IsSuccess())
                 return ResultHelpers.CreateFailure(token);
 
-            Result<List<Merchant>> apiResult = await this.EstateReportingApiClient.GetMerchants(token.Data, request.EstateId, 
+            Result<List<Merchant>> apiResult = await this.EstateReportingApiClient.GetMerchants(token.GetData(), request.EstateId,
                 request.Name, request.Reference, request.SettlementSchedule, request.Region, request.PostCode,cancellationToken);
 
-            if (apiResult.IsFailed)
+            if (!apiResult.IsSuccess())
                 return ResultHelpers.CreateFailure(apiResult);
 
-            List<MerchantModels.MerchantListModel> merchantList = apiResult.Data.ToMerchantList();
+            List<MerchantModels.MerchantListModel> merchantList = apiResult.GetData().ToMerchantList();
 
-            return Result.Success(merchantList);
+            return TransactionProcessing.UnionResults.Results.Ok(merchantList);
         }
 
         public async Task<Result<MerchantModels.MerchantModel>> GetMerchant(MerchantQueries.GetMerchantQuery request,
                                                                             CancellationToken cancellationToken)
         {
             Result<String> token = await this.GetUserToken(cancellationToken);
-            if (token.IsFailed)
+            if (!token.IsSuccess())
                 return ResultHelpers.CreateFailure(token);
 
-            Result<Merchant> apiResult = await this.EstateReportingApiClient.GetMerchant(token.Data, request.EstateId, request.MerchantId, cancellationToken);
+            Result<Merchant> apiResult = await this.EstateReportingApiClient.GetMerchant(token.GetData(), request.EstateId, request.MerchantId, cancellationToken);
 
-            if (apiResult.IsFailed)
+            if (!apiResult.IsSuccess())
                 return ResultHelpers.CreateFailure(apiResult);
 
-            MerchantModels.MerchantModel merchant = apiResult.Data.ToMerchant();
+            MerchantModels.MerchantModel merchant = apiResult.GetData().ToMerchant();
 
-            return Result.Success(merchant);
+            return TransactionProcessing.UnionResults.Results.Ok(merchant);
         }
 
         public async Task<Result<MerchantModels.MerchantScheduleModel>> GetMerchantSchedule(MerchantQueries.GetMerchantScheduleQuery request,
                                                                                             CancellationToken cancellationToken) {
             Result<String> token = await this.GetUserToken(cancellationToken);
-            if (token.IsFailed)
+            if (!token.IsSuccess())
                 return ResultHelpers.CreateFailure(token);
 
-            Result<MerchantScheduleResponse> apiResult = await this.EstateReportingApiClient.GetMerchantSchedule(token.Data, request.EstateId, request.MerchantId, request.Year, cancellationToken);
+            Result<MerchantScheduleResponse> apiResult = await this.EstateReportingApiClient.GetMerchantSchedule(token.GetData(), request.EstateId, request.MerchantId, request.Year, cancellationToken);
 
-            if (apiResult.IsFailed)
+            if (!apiResult.IsSuccess())
                 return ResultHelpers.CreateFailure(apiResult);
 
-            MerchantModels.MerchantScheduleModel merchantSchedule = APIModelFactory.ConvertFrom(apiResult.Data);
+            MerchantModels.MerchantScheduleModel merchantSchedule = APIModelFactory.ConvertFrom(apiResult.GetData());
 
-            return Result.Success(merchantSchedule);
+            return TransactionProcessing.UnionResults.Results.Ok(merchantSchedule);
         }
 
         public async Task<Result<List<MerchantModels.MerchantOperatorModel>>> GetMerchantOperators(MerchantQueries.GetMerchantOperatorsQuery request,
                                                                                                    CancellationToken cancellationToken) {
             Result<String> token = await this.GetUserToken(cancellationToken);
-            if (token.IsFailed)
+            if (!token.IsSuccess())
                 return ResultHelpers.CreateFailure(token);
 
-            var apiResult = await this.EstateReportingApiClient.GetMerchantOperators(token.Data, request.EstateId, request.MerchantId, cancellationToken);
+            var apiResult = await this.EstateReportingApiClient.GetMerchantOperators(token.GetData(), request.EstateId, request.MerchantId, cancellationToken);
 
-            if (apiResult.IsFailed)
+            if (!apiResult.IsSuccess())
                 return ResultHelpers.CreateFailure(apiResult);
 
-            var merchantOperators = apiResult.Data.ToMerchantOperators();
+            var merchantOperators = apiResult.GetData().ToMerchantOperators();
 
-            return Result.Success(merchantOperators);
+            return TransactionProcessing.UnionResults.Results.Ok(merchantOperators);
         }
 
         public async Task<Result<List<MerchantModels.MerchantContractModel>>> GetMerchantContracts(MerchantQueries.GetMerchantContractsQuery request,
                                                                                                    CancellationToken cancellationToken) {
             Result<String> token = await this.GetUserToken(cancellationToken);
-            if (token.IsFailed)
+            if (!token.IsSuccess())
                 return ResultHelpers.CreateFailure(token);
 
-            var apiResult = await this.EstateReportingApiClient.GetMerchantContracts(token.Data, request.EstateId, request.MerchantId, cancellationToken);
+            var apiResult = await this.EstateReportingApiClient.GetMerchantContracts(token.GetData(), request.EstateId, request.MerchantId, cancellationToken);
 
-            if (apiResult.IsFailed)
+            if (!apiResult.IsSuccess())
                 return ResultHelpers.CreateFailure(apiResult);
 
-            var merchantContracts = apiResult.Data.ToMerchantContracts();
+            var merchantContracts = apiResult.GetData().ToMerchantContracts();
 
-            return Result.Success(merchantContracts);
+            return TransactionProcessing.UnionResults.Results.Ok(merchantContracts);
         }
 
         public async Task<Result<List<MerchantModels.MerchantDeviceModel>>> GetMerchantDevices(MerchantQueries.GetMerchantDevicesQuery request,
                                                                                                CancellationToken cancellationToken) {
             Result<String> token = await this.GetUserToken(cancellationToken);
-            if (token.IsFailed)
+            if (!token.IsSuccess())
                 return ResultHelpers.CreateFailure(token);
 
-            var apiResult = await this.EstateReportingApiClient.GetMerchantDevices(token.Data, request.EstateId, request.MerchantId, cancellationToken);
+            var apiResult = await this.EstateReportingApiClient.GetMerchantDevices(token.GetData(), request.EstateId, request.MerchantId, cancellationToken);
 
-            if (apiResult.IsFailed)
+            if (!apiResult.IsSuccess())
                 return ResultHelpers.CreateFailure(apiResult);
 
-            var merchantDevices = apiResult.Data.ToMerchantDevices();
+            var merchantDevices = apiResult.GetData().ToMerchantDevices();
 
-            return Result.Success(merchantDevices);
+            return TransactionProcessing.UnionResults.Results.Ok(merchantDevices);
         }
 
         public async Task<Result> UpdateMerchant(MerchantCommands.UpdateMerchantCommand request,
                                                  CancellationToken cancellationToken) {
 
             Result<String> token = await this.GetUserToken(cancellationToken);
-            if (token.IsFailed)
+            if (!token.IsSuccess())
                 return ResultHelpers.CreateFailure(token);
 
             SettlementSchedule settlementSchedule = Enum.Parse<SettlementSchedule>(request.SettlementSchedule);
 
             UpdateMerchantRequest apiRequest = new() { SettlementSchedule = settlementSchedule, Name = request.Name };
 
-            Result apiResult = await this.TransactionProcessorClient.UpdateMerchant(token.Data, request.EstateId, request.MerchantId,apiRequest,cancellationToken);
+            Result apiResult = await this.TransactionProcessorClient.UpdateMerchant(token.GetData(), request.EstateId, request.MerchantId,apiRequest,cancellationToken);
 
-            if (apiResult.IsFailed)
+            if (!apiResult.IsSuccess())
                 return ResultHelpers.CreateFailure(apiResult);
 
-            return Result.Success();
+            return TransactionProcessing.UnionResults.Results.Ok();
         }
 
         public async Task<Result> UpdateMerchantOpeningHours(MerchantCommands.UpdateMerchantOpeningHoursCommand request,
                                                              CancellationToken cancellationToken)
         {
             Result<String> token = await this.GetUserToken(cancellationToken);
-            if (token.IsFailed)
+            if (!token.IsSuccess())
                 return ResultHelpers.CreateFailure(token);
 
             MerchantOpeningRequest apiRequest = new()
@@ -403,18 +403,18 @@ namespace EstateManagementUI.BusinessLogic.Client
                 Saturday = new TransactionProcessor.DataTransferObjects.Requests.Merchant.OpeningHours { Opening = request.OpeningHours.Saturday.Opening, Closing = request.OpeningHours.Saturday.Closing }
             };
 
-            Result apiResult = await this.TransactionProcessorClient.UpdateMerchantOpeningHours(token.Data, request.EstateId, request.MerchantId, apiRequest, cancellationToken);
-            if (apiResult.IsFailed)
+            Result apiResult = await this.TransactionProcessorClient.UpdateMerchantOpeningHours(token.GetData(), request.EstateId, request.MerchantId, apiRequest, cancellationToken);
+            if (!apiResult.IsSuccess())
                 return ResultHelpers.CreateFailure(apiResult);
 
-            return Result.Success();
+            return TransactionProcessing.UnionResults.Results.Ok();
         }
 
         public async Task<Result> UpdateMerchantAddress(MerchantCommands.UpdateMerchantCommand request,
                                                   CancellationToken cancellationToken)
         {
             Result<String> token = await this.GetUserToken(cancellationToken);
-            if (token.IsFailed)
+            if (!token.IsSuccess())
                 return ResultHelpers.CreateFailure(token);
 
             Address apiRequest = new() {
@@ -423,20 +423,20 @@ namespace EstateManagementUI.BusinessLogic.Client
                 Region = request.MerchantAddress.Region
             };
 
-            Result apiResult = await this.TransactionProcessorClient.UpdateMerchantAddress(token.Data, request.EstateId, request.MerchantId,request.MerchantAddress.AddressId,
+            Result apiResult = await this.TransactionProcessorClient.UpdateMerchantAddress(token.GetData(), request.EstateId, request.MerchantId,request.MerchantAddress.AddressId,
                 apiRequest, cancellationToken);
-            
-            if (apiResult.IsFailed)
+
+            if (!apiResult.IsSuccess())
                 return ResultHelpers.CreateFailure(apiResult);
 
-            return Result.Success();
+            return TransactionProcessing.UnionResults.Results.Ok();
         }
 
         public async Task<Result> UpdateMerchantContact(MerchantCommands.UpdateMerchantCommand request,
                                                         CancellationToken cancellationToken)
         {
             Result<String> token = await this.GetUserToken(cancellationToken);
-            if (token.IsFailed)
+            if (!token.IsSuccess())
                 return ResultHelpers.CreateFailure(token);
 
             Contact apiRequest = new()
@@ -446,30 +446,30 @@ namespace EstateManagementUI.BusinessLogic.Client
                 PhoneNumber = request.MerchantContact.ContactPhone
             };
 
-            Result apiResult = await this.TransactionProcessorClient.UpdateMerchantContact(token.Data, request.EstateId, request.MerchantId, request.MerchantContact.ContactId,
+            Result apiResult = await this.TransactionProcessorClient.UpdateMerchantContact(token.GetData(), request.EstateId, request.MerchantId, request.MerchantContact.ContactId,
                 apiRequest, cancellationToken);
-            
-            if (apiResult.IsFailed)
+
+            if (!apiResult.IsSuccess())
                 return ResultHelpers.CreateFailure(apiResult);
 
-            return Result.Success();
+            return TransactionProcessing.UnionResults.Results.Ok();
         }
 
         public async Task<Result<List<MerchantModels.MerchantDropDownModel>>> GetMerchants(MerchantQueries.GetMerchantsForDropDownQuery request,
                                                                                            CancellationToken cancellationToken) {
             Result<String> token = await this.GetUserToken(cancellationToken);
-            if (token.IsFailed)
+            if (!token.IsSuccess())
                 return ResultHelpers.CreateFailure(token);
 
-            Result<List<Merchant>> apiResult = await this.EstateReportingApiClient.GetMerchants(token.Data, request.EstateId,null,null,null,null,
+            Result<List<Merchant>> apiResult = await this.EstateReportingApiClient.GetMerchants(token.GetData(), request.EstateId,null,null,null,null,
                 null, cancellationToken);
 
-            if (apiResult.IsFailed)
+            if (!apiResult.IsSuccess())
                 return ResultHelpers.CreateFailure(apiResult);
 
-            List<MerchantModels.MerchantDropDownModel> merchantDropDownModels = apiResult.Data.ToMerchantDropDown();
+            List<MerchantModels.MerchantDropDownModel> merchantDropDownModels = apiResult.GetData().ToMerchantDropDown();
 
-            return Result.Success(merchantDropDownModels);
+            return TransactionProcessing.UnionResults.Results.Ok(merchantDropDownModels);
         }
     }
 }

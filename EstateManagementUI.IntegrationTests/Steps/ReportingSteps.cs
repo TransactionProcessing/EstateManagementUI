@@ -397,7 +397,7 @@ public sealed class ReportingSteps
             var merchantId = await ResolveMerchantIdAsync(client, token, merchantName);
 
             var result = await client.ProcessSettlement(token, settlementDate, _estateId, merchantId, CancellationToken.None);
-            result.IsSuccess.ShouldBeTrue();
+            result.IsSuccess().ShouldBeTrue();
         }
     }
 
@@ -417,7 +417,7 @@ public sealed class ReportingSteps
             RequireCustomTerminalNumber = requireCustomTerminalNumber
         }, CancellationToken.None);
 
-        createResult.IsSuccess.ShouldBeTrue(createResult.Message);
+        createResult.IsSuccess().ShouldBeTrue(createResult.Message);
 
         var createdOperator = await WaitForOperatorAsync(client, token, operatorName);
         var assignResult = await client.AssignOperatorToEstate(token, _estateId, new EstateAssignOperatorRequest
@@ -425,7 +425,7 @@ public sealed class ReportingSteps
             OperatorId = createdOperator.OperatorId
         }, CancellationToken.None);
 
-        assignResult.IsSuccess.ShouldBeTrue(assignResult.Message);
+        assignResult.IsSuccess().ShouldBeTrue(assignResult.Message);
         return createdOperator.OperatorId;
     }
 
@@ -487,7 +487,7 @@ public sealed class ReportingSteps
             }
         }, CancellationToken.None);
 
-        createMerchantResult.IsSuccess.ShouldBeTrue(createMerchantResult.Message);
+        createMerchantResult.IsSuccess().ShouldBeTrue(createMerchantResult.Message);
 
         merchant = await WaitForMerchantAsync(client, token, merchantName);
         _merchantIds[merchantName] = merchant.MerchantId;
@@ -506,7 +506,7 @@ public sealed class ReportingSteps
                 Description = contractDescription
             }, CancellationToken.None);
 
-            createContractResult.IsSuccess.ShouldBeTrue(createContractResult.Message);
+            createContractResult.IsSuccess().ShouldBeTrue(createContractResult.Message);
             contract = await WaitForContractAsync(client, token, contractDescription);
         }
 
@@ -522,7 +522,7 @@ public sealed class ReportingSteps
                 Value = productValue
             }, CancellationToken.None);
 
-            productResult.IsSuccess.ShouldBeTrue(productResult.Message);
+            productResult.IsSuccess().ShouldBeTrue(productResult.Message);
 
             contract = await WaitForContractAsync(client, token, contractDescription, productName);
             products = contract.Products ?? [];
@@ -536,7 +536,7 @@ public sealed class ReportingSteps
                 Value = feeValue
             }, CancellationToken.None);
 
-            feeResult.IsSuccess.ShouldBeTrue(feeResult.Message);
+            feeResult.IsSuccess().ShouldBeTrue(feeResult.Message);
         }
 
         _contractIds[contractDescription] = contract.ContractId;
@@ -551,7 +551,7 @@ public sealed class ReportingSteps
             ContractId = contractId
         }, CancellationToken.None);
 
-        merchantContractResult.IsSuccess.ShouldBeTrue(merchantContractResult.Message);
+        merchantContractResult.IsSuccess().ShouldBeTrue(merchantContractResult.Message);
 
         var operatorResult = await client.AssignOperatorToMerchant(token, _estateId, merchantId, new MerchantAssignOperatorRequest
         {
@@ -560,14 +560,14 @@ public sealed class ReportingSteps
             OperatorId = operatorId
         }, CancellationToken.None);
 
-        operatorResult.IsSuccess.ShouldBeTrue(operatorResult.Message);
+        operatorResult.IsSuccess().ShouldBeTrue(operatorResult.Message);
 
         var deviceResult = await client.AddDeviceToMerchant(token, _estateId, merchantId, new AddMerchantDeviceRequest
         {
             DeviceIdentifier = deviceIdentifier
         }, CancellationToken.None);
 
-        deviceResult.IsSuccess.ShouldBeTrue(deviceResult.Message);
+        deviceResult.IsSuccess().ShouldBeTrue(deviceResult.Message);
     }
 
     private async Task PerformTransactionAsync(ITransactionProcessorClient client, string token, string merchantName, string productName, string operatorName, string deviceIdentifier, DateTime when, string transactionNumber, string transactionType, decimal amount, string accountNumber)
@@ -620,7 +620,7 @@ public sealed class ReportingSteps
 
             try
             {
-                result.IsSuccess.ShouldBeTrue(result.Message);
+                result.IsSuccess().ShouldBeTrue(result.Message);
                 result.Data.ResponseCode.ShouldBe("0000");
                 return;
             }
@@ -637,7 +637,7 @@ public sealed class ReportingSteps
     private async Task<List<OperatorResponse>> GetOperatorsAsync(ITransactionProcessorClient client, string token)
     {
         var result = await client.GetOperators(token, _estateId, CancellationToken.None);
-        result.IsSuccess.ShouldBeTrue(result.Message);
+        result.IsSuccess().ShouldBeTrue(result.Message);
         return result.Data ?? new List<OperatorResponse>();
     }
 
@@ -662,7 +662,7 @@ public sealed class ReportingSteps
     private async Task<List<MerchantResponse>> GetMerchantsAsync(ITransactionProcessorClient client, string token)
     {
         var result = await client.GetMerchants(token, _estateId, CancellationToken.None);
-        result.IsSuccess.ShouldBeTrue(result.Message);
+        result.IsSuccess().ShouldBeTrue(result.Message);
         return result.Data ?? new List<MerchantResponse>();
     }
 
@@ -673,7 +673,7 @@ public sealed class ReportingSteps
         for (var attempt = 0; attempt < attempts; attempt++)
         {
             var result = await client.GetMerchants(token, _estateId, CancellationToken.None);
-            if (result.IsSuccess)
+            if (result.IsSuccess())
             {
                 var merchants = result.Data ?? new List<MerchantResponse>();
                 var merchant = merchants.SingleOrDefault(m => m.MerchantName == merchantName);
@@ -697,7 +697,7 @@ public sealed class ReportingSteps
     private async Task<List<ContractResponse>> GetContractsAsync(ITransactionProcessorClient client, string token)
     {
         var result = await client.GetContracts(token, _estateId, CancellationToken.None);
-        result.IsSuccess.ShouldBeTrue(result.Message);
+        result.IsSuccess().ShouldBeTrue(result.Message);
         return result.Data ?? new List<ContractResponse>();
     }
 
@@ -708,7 +708,7 @@ public sealed class ReportingSteps
         for (var attempt = 0; attempt < attempts; attempt++)
         {
             var result = await client.GetContracts(token, _estateId, CancellationToken.None);
-            if (result.IsSuccess)
+            if (result.IsSuccess())
             {
                 var contracts = result.Data ?? new List<ContractResponse>();
                 var contract = contracts.SingleOrDefault(c => c.Description == contractDescription);

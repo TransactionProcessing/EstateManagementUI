@@ -32,7 +32,7 @@ public class OperatorsIndexPageTests : BaseTest
         };
 
         this.OperatorUIService.GetOperators(Arg<CorrelationId>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(operators));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(operators));
 
         // Act
         var cut = Render<OperatorsIndex>();
@@ -47,7 +47,7 @@ public class OperatorsIndexPageTests : BaseTest
         // Arrange
         var emptyList = new List<OperatorModels.OperatorModel>();
         this.OperatorUIService.GetOperators(Arg<CorrelationId>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(emptyList));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(emptyList));
 
         // Act
         var cut = Render<OperatorsIndex>();
@@ -80,7 +80,7 @@ public class OperatorsIndexPageTests : BaseTest
         };
 
         this.OperatorUIService.GetOperators(Arg<CorrelationId>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(operators));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(operators));
 
         // Act
         var cut = Render<OperatorsIndex>();
@@ -107,7 +107,7 @@ public class OperatorsIndexPageTests : BaseTest
         };
 
         this.OperatorUIService.GetOperators(Arg<CorrelationId>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(operators));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(operators));
 
         // Act
         var cut = Render<OperatorsIndex>();
@@ -123,7 +123,7 @@ public class OperatorsIndexPageTests : BaseTest
     {
         // Arrange
         this.OperatorUIService.GetOperators(Arg<CorrelationId>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(new List<OperatorModels.OperatorModel>()));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(new List<OperatorModels.OperatorModel>()));
 
         // Act
         var cut = Render<OperatorsIndex>();
@@ -149,7 +149,7 @@ public class OperatorsIndexPageTests : BaseTest
         };
 
         this.OperatorUIService.GetOperators(Arg<CorrelationId>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(operators));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(operators));
 
         var cut = Render<OperatorsIndex>();
         cut.WaitForState(() => !cut.Markup.Contains("animate-spin"), TimeSpan.FromSeconds(5));
@@ -181,7 +181,7 @@ public class OperatorsIndexPageTests : BaseTest
         };
 
         this.OperatorUIService.GetOperators(Arg<CorrelationId>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(operators));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(operators));
 
         var cut = Render<OperatorsIndex>();
         cut.WaitForState(() => !cut.Markup.Contains("animate-spin"), TimeSpan.FromSeconds(5));
@@ -213,7 +213,7 @@ public class OperatorsIndexPageTests : BaseTest
         };
 
         this.OperatorUIService.GetOperators(Arg<CorrelationId>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(operators));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(operators));
 
         var cut = Render<OperatorsIndex>();
         cut.WaitForState(() => !cut.Markup.Contains("animate-spin"), TimeSpan.FromSeconds(5));
@@ -245,7 +245,7 @@ public class OperatorsIndexPageTests : BaseTest
         };
 
         this.OperatorUIService.GetOperators(Arg<CorrelationId>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(operators));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(operators));
 
         var cut = Render<OperatorsIndex>();
         cut.WaitForState(() => !cut.Markup.Contains("animate-spin"), TimeSpan.FromSeconds(5));
@@ -265,7 +265,7 @@ public class OperatorsIndexPageTests : BaseTest
     {
         // Arrange
         this.OperatorUIService.GetOperators(Arg<CorrelationId>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Failure("The operation failed."));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "The operation failed."));
 
         // Act
         var cut = Render<OperatorsIndex>();

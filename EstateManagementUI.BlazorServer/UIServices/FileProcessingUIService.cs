@@ -44,12 +44,12 @@ namespace EstateManagementUI.BlazorServer.UIServices
         public async Task<Result<List<FileProfileDropDownModel>>> GetFileProfiles(CancellationToken cancellationToken = default)
         {
             Result<List<FileProcessor.Models.FileProfile>> result = await this.ApiClient.GetFileProfiles(cancellationToken);
-            if (result.IsFailed)
+            if (!result.IsSuccess())
             {
                 return ResultHelpers.CreateFailure(result);
             }
 
-            List<FileProfileDropDownModel> fileProfiles = result.Data
+            List<FileProfileDropDownModel> fileProfiles = result.GetData()
                 .Where(profile => !string.IsNullOrWhiteSpace(profile.Name))
                 .Select(profile => new FileProfileDropDownModel
                 {
@@ -60,7 +60,7 @@ namespace EstateManagementUI.BlazorServer.UIServices
                 .OrderBy(profile => profile.Name)
                 .ToList();
 
-            return Result.Success(fileProfiles);
+            return TransactionProcessing.UnionResults.Results.Ok(fileProfiles);
         }
 
         public async Task<Result<List<FileImportLogDetailsModel>>> GetImportLogList(CorrelationId correlationId,
@@ -72,13 +72,13 @@ namespace EstateManagementUI.BlazorServer.UIServices
             FileProcessingQueries.GetFileImportLogsListQuery query = new(correlationId, estateId, merchantId, startDate, endDate);
 
             Result<List<FileProcessingModels.FileImportLogDetailsModel>> result = await this.Mediator.Send(query);
-            if (result.IsFailed)
+            if (!result.IsSuccess())
             {
                 return ResultHelpers.CreateFailure(result);
             }
 
-            List<FileImportLogDetailsModel> fileImportLogList = ModelFactory.ConvertFrom(result.Data);
-            return Result.Success(fileImportLogList);
+            List<FileImportLogDetailsModel> fileImportLogList = ModelFactory.ConvertFrom(result.GetData());
+            return TransactionProcessing.UnionResults.Results.Ok(fileImportLogList);
         }
 
         public async Task<Result<FileImportLogDetailsModel>> GetImportLog(CorrelationId correlationId,
@@ -89,13 +89,13 @@ namespace EstateManagementUI.BlazorServer.UIServices
             FileProcessingQueries.GetFileImportLogQuery query = new(correlationId, estateId, merchantId, importLogId);
 
             Result<FileProcessingModels.FileImportLogDetailsModel> result = await this.Mediator.Send(query);
-            if (result.IsFailed)
+            if (!result.IsSuccess())
             {
                 return ResultHelpers.CreateFailure(result);
             }
 
-            FileImportLogDetailsModel fileImportLog = ModelFactory.ConvertFrom(result.Data);
-            return Result.Success(fileImportLog);
+            FileImportLogDetailsModel fileImportLog = ModelFactory.ConvertFrom(result.GetData());
+            return TransactionProcessing.UnionResults.Results.Ok(fileImportLog);
         }
 
         public async Task<Result<Guid>> UploadFileAsync(Guid estateId,
@@ -108,7 +108,7 @@ namespace EstateManagementUI.BlazorServer.UIServices
         {
             if (fileStream == null)
             {
-                return Result.Failure("A file stream is required.");
+                return new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "A file stream is required.");
             }
 
             Result<Guid> uploadResult = await this.ApiClient.UploadFileAsync(estateId,
@@ -118,12 +118,12 @@ namespace EstateManagementUI.BlazorServer.UIServices
                                                                               fileStream,
                                                                               fileName,
                                                                               cancellationToken);
-            if (uploadResult.IsFailed)
+            if (!uploadResult.IsSuccess())
             {
                 return ResultHelpers.CreateFailure(uploadResult);
             }
 
-            return Result.Success(uploadResult.Data);
+            return TransactionProcessing.UnionResults.Results.Ok(uploadResult.GetData());
         }
     }
 }

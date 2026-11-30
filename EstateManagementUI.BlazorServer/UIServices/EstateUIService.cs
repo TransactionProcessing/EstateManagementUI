@@ -34,27 +34,27 @@ public class EstateUIService : IEstateUIService
 
         await Task.WhenAll(estateTask, merchantTask, contractsTask, assignedOperatorsTask, allOperatorsTask);
 
-        if (estateTask.Result.IsFailed)
+        if (!estateTask.Result.IsSuccess())
             return ResultHelpers.CreateFailure(estateTask.Result);
 
-        if (merchantTask.Result.IsFailed)
+        if (!merchantTask.Result.IsSuccess())
             return ResultHelpers.CreateFailure(merchantTask.Result);
-        var merchants = ModelFactory.ConvertFrom(merchantTask.Result.Data);
+        var merchants = ModelFactory.ConvertFrom(merchantTask.Result.GetData());
 
-        if (contractsTask.Result.IsFailed)
+        if (!contractsTask.Result.IsSuccess())
             return ResultHelpers.CreateFailure(contractsTask.Result);
-        var contracts = ModelFactory.ConvertFrom(contractsTask.Result.Data);
+        var contracts = ModelFactory.ConvertFrom(contractsTask.Result.GetData());
 
-        if (assignedOperatorsTask.Result.IsFailed)
+        if (!assignedOperatorsTask.Result.IsSuccess())
             return ResultHelpers.CreateFailure(assignedOperatorsTask.Result);
-        var assignedOperators = ModelFactory.ConvertFrom(assignedOperatorsTask.Result.Data);
+        var assignedOperators = ModelFactory.ConvertFrom(assignedOperatorsTask.Result.GetData());
 
-        if (allOperatorsTask.Result.IsFailed)
+        if (!allOperatorsTask.Result.IsSuccess())
             return ResultHelpers.CreateFailure(allOperatorsTask.Result);
 
-        List<OperatorModels.OperatorDropDownModel> unfiltered = ModelFactory.ConvertFrom(allOperatorsTask.Result.Data);
+        List<OperatorModels.OperatorDropDownModel> unfiltered = ModelFactory.ConvertFrom(allOperatorsTask.Result.GetData());
         var availableOperators = unfiltered.Where(u => !assignedOperators.Any(a => a.OperatorId == u.OperatorId)).Select(u => new OperatorModels.OperatorDropDownModel { OperatorId = u.OperatorId, OperatorName = u.OperatorName }).ToList();
-        var estateModel = estateTask.Result.Data;
+        var estateModel = estateTask.Result.GetData();
         var resultModel = new EstateModel(estateModel.EstateId, estateModel.EstateName, estateModel.Reference);
         resultModel = resultModel with
         {
@@ -68,7 +68,7 @@ public class EstateUIService : IEstateUIService
             OperatorCount = estateModel.Operators.Count
         };
 
-        return Result.Success(resultModel);
+        return TransactionProcessing.UnionResults.Results.Ok(resultModel);
     }
 
     public async Task<Result> AddOperatorToEstate(CorrelationId correlationId,
@@ -79,10 +79,10 @@ public class EstateUIService : IEstateUIService
         var command = new EstateCommands.AddOperatorToEstateCommand(correlationId, estateId, operatorId);
 
         var result = await Mediator.Send(command);
-        if (result.IsFailed)
+        if (!result.IsSuccess())
             return ResultHelpers.CreateFailure(result);
 
-        return Result.Success();
+        return TransactionProcessing.UnionResults.Results.Ok();
     }
 
     public async Task<Result> RemoveOperatorFromEstate(CorrelationId correlationId,
@@ -92,9 +92,9 @@ public class EstateUIService : IEstateUIService
         var command = new EstateCommands.RemoveOperatorFromEstateCommand(correlationId, estateId, operatorId);
 
         var result = await Mediator.Send(command);
-        if (result.IsFailed)
+        if (!result.IsSuccess())
             return ResultHelpers.CreateFailure(result);
 
-        return Result.Success();
+        return TransactionProcessing.UnionResults.Results.Ok();
     }
 }

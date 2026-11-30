@@ -113,10 +113,10 @@ public class MerchantUIService : IMerchantUIService {
                                                                         Guid merchantId) {
         MerchantQueries.GetMerchantQuery query = new(correlationId, estateId, merchantId);
         var result = await this.Mediator.Send(query);
-        if (result.IsFailed)
+        if (!result.IsSuccess())
             return ResultHelpers.CreateFailure(result);
-        var merchant = ModelFactory.ConvertFrom(result.Data);
-        return Result.Success(merchant);
+        var merchant = ModelFactory.ConvertFrom(result.GetData());
+        return TransactionProcessing.UnionResults.Results.Ok(merchant);
     }
 
     public async Task<Result<List<MerchantModels.MerchantListModel>>> GetMerchants(CorrelationId correlationId,
@@ -128,10 +128,10 @@ public class MerchantUIService : IMerchantUIService {
                                                                                    String postCode) {
         MerchantQueries.GetMerchantsQuery query = new(correlationId, estateId, name, reference, settlementSchedule, region, postCode);
         var result = await this.Mediator.Send(query);
-        if (result.IsFailed)
+        if (!result.IsSuccess())
             return ResultHelpers.CreateFailure(result);
-        var merchantList = ModelFactory.ConvertFrom(result.Data);
-        return Result.Success(merchantList);
+        var merchantList = ModelFactory.ConvertFrom(result.GetData());
+        return TransactionProcessing.UnionResults.Results.Ok(merchantList);
     }
 
     public async Task<Result<List<MerchantModels.MerchantOperatorModel>>> GetMerchantOperators(CorrelationId correlationId,
@@ -139,10 +139,10 @@ public class MerchantUIService : IMerchantUIService {
                                                                                                Guid merchantId) {
         MerchantQueries.GetMerchantOperatorsQuery query = new(correlationId, estateId, merchantId);
         var result = await this.Mediator.Send(query);
-        if (result.IsFailed)
+        if (!result.IsSuccess())
             return ResultHelpers.CreateFailure(result);
-        var merchantOperatorList = ModelFactory.ConvertFrom(result.Data);
-        return Result.Success(merchantOperatorList);
+        var merchantOperatorList = ModelFactory.ConvertFrom(result.GetData());
+        return TransactionProcessing.UnionResults.Results.Ok(merchantOperatorList);
     }
 
     public async Task<Result<List<MerchantModels.MerchantContractModel>>> GetMerchantContracts(CorrelationId correlationId,
@@ -150,10 +150,10 @@ public class MerchantUIService : IMerchantUIService {
                                                                                                Guid merchantId) {
         MerchantQueries.GetMerchantContractsQuery query = new(correlationId, estateId, merchantId);
         var result = await this.Mediator.Send(query);
-        if (result.IsFailed)
+        if (!result.IsSuccess())
             return ResultHelpers.CreateFailure(result);
-        var merchantContractList = ModelFactory.ConvertFrom(result.Data);
-        return Result.Success(merchantContractList);
+        var merchantContractList = ModelFactory.ConvertFrom(result.GetData());
+        return TransactionProcessing.UnionResults.Results.Ok(merchantContractList);
     }
 
     public async Task<Result<List<MerchantModels.MerchantDeviceModel>>> GetMerchantDevices(CorrelationId correlationId,
@@ -161,10 +161,10 @@ public class MerchantUIService : IMerchantUIService {
                                                                                            Guid merchantId) {
         MerchantQueries.GetMerchantDevicesQuery query = new(correlationId, estateId, merchantId);
         var result = await this.Mediator.Send(query);
-        if (result.IsFailed)
+        if (!result.IsSuccess())
             return ResultHelpers.CreateFailure(result);
-        var merchantDeviceList = ModelFactory.ConvertFrom(result.Data);
-        return Result.Success(merchantDeviceList);
+        var merchantDeviceList = ModelFactory.ConvertFrom(result.GetData());
+        return TransactionProcessing.UnionResults.Results.Ok(merchantDeviceList);
     }
 
     public async Task<Result> CreateMerchant(CorrelationId correlationId,
@@ -177,9 +177,9 @@ public class MerchantUIService : IMerchantUIService {
         MerchantCommands.CreateMerchantCommand command = new(correlationId, estateId, merchantId, createMerchantModel.MerchantName, createMerchantModel.SettlementSchedule, 
             address, contact);
         var result = await this.Mediator.Send(command);
-        if (result.IsFailed)
+        if (!result.IsSuccess())
             return ResultHelpers.CreateFailure(result);
-        return Result.Success();
+        return TransactionProcessing.UnionResults.Results.Ok();
     }
 
     public async Task<Result> UpdateMerchant(CorrelationId correlationId,
@@ -192,9 +192,9 @@ public class MerchantUIService : IMerchantUIService {
         MerchantCommands.UpdateMerchantCommand command = new(correlationId, estateId, merchantId, editMerchantModel.MerchantName, editMerchantModel.SettlementSchedule, 
             address,contact);
         var result = await this.Mediator.Send(command);
-        if (result.IsFailed)
+        if (!result.IsSuccess())
             return ResultHelpers.CreateFailure(result);
-        return Result.Success();
+        return TransactionProcessing.UnionResults.Results.Ok();
     }
 
     public async Task<Result> UpdateMerchantOpeningHours(CorrelationId correlationId,
@@ -214,9 +214,9 @@ public class MerchantUIService : IMerchantUIService {
         MerchantCommands.UpdateMerchantOpeningHoursCommand command = new(correlationId, estateId, merchantId, opening);
         
         var result = await this.Mediator.Send(command);
-        if (result.IsFailed)
+        if (!result.IsSuccess())
             return ResultHelpers.CreateFailure(result);
-        return Result.Success();
+        return TransactionProcessing.UnionResults.Results.Ok();
     }
 
     public async Task<Result> AddOperatorToMerchant(CorrelationId correlationId,
@@ -227,9 +227,9 @@ public class MerchantUIService : IMerchantUIService {
                                                     String? terminalNumber) {
         MerchantCommands.AddOperatorToMerchantCommand command = new(correlationId, estateId, merchantId, operatorId, merchantNumber, terminalNumber);
         var result = await this.Mediator.Send(command);
-        if (result.IsFailed)
+        if (!result.IsSuccess())
             return ResultHelpers.CreateFailure(result);
-        return Result.Success();
+        return TransactionProcessing.UnionResults.Results.Ok();
     }
 
     public async Task<Result> RemoveOperatorFromMerchant(CorrelationId correlationId,
@@ -238,9 +238,9 @@ public class MerchantUIService : IMerchantUIService {
                                                          Guid operatorId) {
         MerchantCommands.RemoveOperatorFromMerchantCommand command = new(correlationId, estateId, merchantId, operatorId);
         var result = await this.Mediator.Send(command);
-        if (result.IsFailed)
+        if (!result.IsSuccess())
             return ResultHelpers.CreateFailure(result);
-        return Result.Success();
+        return TransactionProcessing.UnionResults.Results.Ok();
     }
 
     public async Task<Result> AssignContractToMerchant(CorrelationId correlationId,
@@ -249,9 +249,9 @@ public class MerchantUIService : IMerchantUIService {
                                                        Guid contractId) {
         MerchantCommands.AssignContractToMerchantCommand command = new(correlationId, estateId, merchantId, contractId);
         var result = await this.Mediator.Send(command);
-        if (result.IsFailed)
+        if (!result.IsSuccess())
             return ResultHelpers.CreateFailure(result);
-        return Result.Success();
+        return TransactionProcessing.UnionResults.Results.Ok();
     }
 
     public async Task<Result> RemoveContractFromMerchant(CorrelationId correlationId,
@@ -260,9 +260,9 @@ public class MerchantUIService : IMerchantUIService {
                                                          Guid contractId) {
         MerchantCommands.RemoveContractFromMerchantCommand command = new(correlationId, estateId, merchantId, contractId);
         var result = await this.Mediator.Send(command);
-        if (result.IsFailed)
+        if (!result.IsSuccess())
             return ResultHelpers.CreateFailure(result);
-        return Result.Success();
+        return TransactionProcessing.UnionResults.Results.Ok();
     }
 
     public async Task<Result> AddMerchantDevice(CorrelationId correlationId,
@@ -271,9 +271,9 @@ public class MerchantUIService : IMerchantUIService {
                                                 String deviceIdentifier) {
         MerchantCommands.AddMerchantDeviceCommand command = new(correlationId, estateId, merchantId, deviceIdentifier);
         var result = await this.Mediator.Send(command);
-        if (result.IsFailed)
+        if (!result.IsSuccess())
             return ResultHelpers.CreateFailure(result);
-        return Result.Success();
+        return TransactionProcessing.UnionResults.Results.Ok();
     }
 
     public async Task<Result> SwapMerchantDevice(CorrelationId correlationId,
@@ -283,9 +283,9 @@ public class MerchantUIService : IMerchantUIService {
                                                  String newDeviceIdentifier) {
         MerchantCommands.SwapMerchantDeviceCommand command = new(correlationId, estateId, merchantId, originalDeviceIdentifier, newDeviceIdentifier);
         var result = await this.Mediator.Send(command);
-        if (result.IsFailed)
+        if (!result.IsSuccess())
             return ResultHelpers.CreateFailure(result);
-        return Result.Success();
+        return TransactionProcessing.UnionResults.Results.Ok();
     }
 
     public async Task<Result> MakeMerchantDeposit(CorrelationId correlationId,
@@ -294,39 +294,39 @@ public class MerchantUIService : IMerchantUIService {
                                                   MerchantModels.DepositModel depositModel) {
         MerchantCommands.MakeMerchantDepositCommand command = new(correlationId, estateId, merchantId, depositModel.Amount, depositModel.Date, depositModel.Reference);
         var result = await this.Mediator.Send(command);
-        if (result.IsFailed)
+        if (!result.IsSuccess())
             return ResultHelpers.CreateFailure(result);
-        return Result.Success();
+        return TransactionProcessing.UnionResults.Results.Ok();
     }
 
     public async Task<Result<List<RecentMerchantsModel>>> GetRecentMerchants(CorrelationId correlationId,
                                                                           Guid estateId) {
         MerchantQueries.GetRecentMerchantsQuery command = new(correlationId, estateId);
         var result = await this.Mediator.Send(command);
-        if (result.IsFailed)
+        if (!result.IsSuccess())
             return ResultHelpers.CreateFailure(result);
-        var recentMerchantsModels = ModelFactory.ConvertFrom(result.Data);
-        return Result.Success(recentMerchantsModels);
+        var recentMerchantsModels = ModelFactory.ConvertFrom(result.GetData());
+        return TransactionProcessing.UnionResults.Results.Ok(recentMerchantsModels);
     }
 
     public async Task<Result<TransactionModels.MerchantKpiModel>> GetMerchantKpis(CorrelationId correlationId,
                                                                                   Guid estateId) {
         MerchantQueries.GetMerchantKpiQuery command = new(correlationId, estateId);
         var result = await this.Mediator.Send(command);
-        if (result.IsFailed)
+        if (!result.IsSuccess())
             return ResultHelpers.CreateFailure(result);
-        var merchantKpiModel = ModelFactory.ConvertFrom(result.Data);
-        return Result.Success(merchantKpiModel);
+        var merchantKpiModel = ModelFactory.ConvertFrom(result.GetData());
+        return TransactionProcessing.UnionResults.Results.Ok(merchantKpiModel);
     }
 
     public async Task<Result<List<MerchantModels.MerchantDropDownModel>>> GetMerchantsForDropDown(CorrelationId correlationId,
                                                                                Guid estateId) {
         MerchantQueries.GetMerchantsForDropDownQuery query = new(correlationId, estateId);
         var result = await this.Mediator.Send(query);
-        if (result.IsFailed)
+        if (!result.IsSuccess())
             return ResultHelpers.CreateFailure(result);
-        var merchantList = ModelFactory.ConvertFrom(result.Data);
-        return Result.Success(merchantList);
+        var merchantList = ModelFactory.ConvertFrom(result.GetData());
+        return TransactionProcessing.UnionResults.Results.Ok(merchantList);
     }
 
     public async Task<Result<MerchantModels.MerchantScheduleModel>> GetMerchantSchedule(CorrelationId correlationId,
@@ -335,10 +335,10 @@ public class MerchantUIService : IMerchantUIService {
                                                                                         Int32 year) {
         MerchantQueries.GetMerchantScheduleQuery query = new(correlationId, estateId, merchantId, year);
         var result = await this.Mediator.Send(query);
-        if (result.IsFailed)
+        if (!result.IsSuccess())
             return ResultHelpers.CreateFailure(result);
-        var schedule = ModelFactory.ConvertFrom(result.Data);
-        return Result.Success(schedule);
+        var schedule = ModelFactory.ConvertFrom(result.GetData());
+        return TransactionProcessing.UnionResults.Results.Ok(schedule);
     }
 
     public async Task<Result> SaveMerchantSchedule(CorrelationId correlationId,
@@ -346,7 +346,7 @@ public class MerchantUIService : IMerchantUIService {
                                                    Guid merchantId,
                                                    MerchantModels.MerchantScheduleModel scheduleModel) {
         Result<MerchantModels.MerchantScheduleModel> loadResult = await this.GetMerchantSchedule(correlationId, estateId, merchantId, scheduleModel.Year);
-        if (loadResult.IsFailed && !loadResult.Errors.Any(error => error.ErrorType == ErrorType.NotFound))
+        if (!loadResult.IsSuccess() && !loadResult.GetErrors().Any(error => error.ErrorType == ErrorType.NotFound))
             return ResultHelpers.CreateFailure(loadResult);
 
         BusinessLogic.Models.MerchantModels.MerchantScheduleModel businessLogicModel = new() {
@@ -361,7 +361,7 @@ public class MerchantUIService : IMerchantUIService {
         };
 
         IRequest<Result> command;
-        if (loadResult.Errors.Any(error => error.ErrorType == ErrorType.NotFound)) {
+        if (loadResult.GetErrors().Any(error => error.ErrorType == ErrorType.NotFound)) {
             command = new MerchantCommands.CreateMerchantScheduleCommand(correlationId, estateId, merchantId, businessLogicModel);
         }
         else {
@@ -369,10 +369,10 @@ public class MerchantUIService : IMerchantUIService {
         }
 
         var result = await this.Mediator.Send(command);
-        if (result.IsFailed)
+        if (!result.IsSuccess())
             return ResultHelpers.CreateFailure(result);
 
-        return Result.Success();
+        return TransactionProcessing.UnionResults.Results.Ok();
     }
 
     public async Task<Result<MerchantOpeningHoursModel>> GetMerchantOpeningHours(CorrelationId correlationId,
@@ -380,9 +380,9 @@ public class MerchantUIService : IMerchantUIService {
                                                                                  Guid merchantId) {
         MerchantQueries.GetMerchantOpeningHoursQuery query = new(correlationId, estateId, merchantId);
         var result = await this.Mediator.Send(query);
-        if (result.IsFailed)
+        if (!result.IsSuccess())
             return ResultHelpers.CreateFailure(result);
-        var openingHours = ModelFactory.ConvertFrom(result.Data);
-        return Result.Success(openingHours);
+        var openingHours = ModelFactory.ConvertFrom(result.GetData());
+        return TransactionProcessing.UnionResults.Results.Ok(openingHours);
     }
 }

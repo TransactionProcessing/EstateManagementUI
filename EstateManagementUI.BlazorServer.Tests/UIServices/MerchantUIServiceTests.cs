@@ -51,14 +51,14 @@ namespace EstateManagementUI.BlazorServer.Tests.UIServices
 
             _mockMediator
                 .Send<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.MerchantModels.MerchantModel>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.MerchantModels.MerchantModel>>>.Any(), Arg<CancellationToken>.Any())
-                .ReturnsAsync(Result.Success(biz));
+                .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(biz));
 
             // Act
             var result = await _service.GetMerchant(CorrelationIdHelper.New(), estateId, merchantId);
 
             // Assert
-            result.IsSuccess.ShouldBeTrue();
-            var model = result.Data!;
+            result.IsSuccess().ShouldBeTrue();
+            var model = result.GetData()!;
             model.MerchantId.ShouldBe(merchantId);
             model.MerchantName.ShouldBe("M1");
             model.MerchantReference.ShouldBe("REF1");
@@ -74,13 +74,13 @@ namespace EstateManagementUI.BlazorServer.Tests.UIServices
             // Arrange
             _mockMediator
                 .Send<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.MerchantModels.MerchantModel>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.MerchantModels.MerchantModel>>>.Any(), Arg<CancellationToken>.Any())
-                .ReturnsAsync(Result.Failure("err"));
+                .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "err"));
 
             // Act
             var result = await _service.GetMerchant(CorrelationIdHelper.New(), Guid.NewGuid(), Guid.NewGuid());
 
             // Assert
-            result.IsFailed.ShouldBeTrue();
+            result.IsSuccess().ShouldBeFalse();
         }
 
         [Fact]
@@ -95,16 +95,16 @@ namespace EstateManagementUI.BlazorServer.Tests.UIServices
 
             _mockMediator
                 .Send<TransactionProcessing.UnionResults.Result<List<EstateManagementUI.BusinessLogic.Models.MerchantModels.MerchantListModel>>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<List<EstateManagementUI.BusinessLogic.Models.MerchantModels.MerchantListModel>>>>.Any(), Arg<CancellationToken>.Any())
-                .ReturnsAsync(Result.Success(bizList));
+                .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(bizList));
 
             // Act
             var result = await _service.GetMerchants(CorrelationIdHelper.New(), estateId, "n", "r", null, "reg", "pc");
 
             // Assert
-            result.IsSuccess.ShouldBeTrue();
-            result.Data!.Count.ShouldBe(1);
-            result.Data![0].MerchantName.ShouldBe("M1");
-            result.Data![0].MerchantReference.ShouldBe("R1");
+            result.IsSuccess().ShouldBeTrue();
+            result.GetData()!.Count.ShouldBe(1);
+            result.GetData()![0].MerchantName.ShouldBe("M1");
+            result.GetData()![0].MerchantReference.ShouldBe("R1");
         }
 
         [Fact]
@@ -112,11 +112,11 @@ namespace EstateManagementUI.BlazorServer.Tests.UIServices
         {
             _mockMediator
                 .Send<TransactionProcessing.UnionResults.Result<List<EstateManagementUI.BusinessLogic.Models.MerchantModels.MerchantListModel>>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<List<EstateManagementUI.BusinessLogic.Models.MerchantModels.MerchantListModel>>>>.Any(), Arg<CancellationToken>.Any())
-                .ReturnsAsync(Result.Failure("err"));
+                .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "err"));
 
             var result = await _service.GetMerchants(CorrelationIdHelper.New(), Guid.NewGuid(), "", "", null, "", "");
 
-            result.IsFailed.ShouldBeTrue();
+            result.IsSuccess().ShouldBeFalse();
         }
 
         [Fact]
@@ -131,13 +131,13 @@ namespace EstateManagementUI.BlazorServer.Tests.UIServices
 
             _mockMediator
                 .Send<TransactionProcessing.UnionResults.Result<List<EstateManagementUI.BusinessLogic.Models.MerchantModels.MerchantOperatorModel>>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<List<EstateManagementUI.BusinessLogic.Models.MerchantModels.MerchantOperatorModel>>>>.Any(), Arg<CancellationToken>.Any())
-                .ReturnsAsync(Result.Success(bizList));
+                .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(bizList));
 
             var result = await _service.GetMerchantOperators(CorrelationIdHelper.New(), estateId, merchantId);
 
-            result.IsSuccess.ShouldBeTrue();
-            result.Data!.Count.ShouldBe(1);
-            result.Data![0].OperatorName.ShouldBe("Op1");
+            result.IsSuccess().ShouldBeTrue();
+            result.GetData()!.Count.ShouldBe(1);
+            result.GetData()![0].OperatorName.ShouldBe("Op1");
         }
 
         [Fact]
@@ -145,11 +145,11 @@ namespace EstateManagementUI.BlazorServer.Tests.UIServices
         {
             _mockMediator
                 .Send<TransactionProcessing.UnionResults.Result<List<EstateManagementUI.BusinessLogic.Models.MerchantModels.MerchantOperatorModel>>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<List<EstateManagementUI.BusinessLogic.Models.MerchantModels.MerchantOperatorModel>>>>.Any(), Arg<CancellationToken>.Any())
-                .ReturnsAsync(Result.Failure("err"));
+                .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "err"));
 
             var result = await _service.GetMerchantOperators(CorrelationIdHelper.New(), Guid.NewGuid(), Guid.NewGuid());
 
-            result.IsFailed.ShouldBeTrue();
+            result.IsSuccess().ShouldBeFalse();
         }
 
         [Fact]
@@ -165,13 +165,13 @@ namespace EstateManagementUI.BlazorServer.Tests.UIServices
 
             _mockMediator
                 .Send<TransactionProcessing.UnionResults.Result<List<EstateManagementUI.BusinessLogic.Models.MerchantModels.MerchantContractModel>>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<List<EstateManagementUI.BusinessLogic.Models.MerchantModels.MerchantContractModel>>>>.Any(), Arg<CancellationToken>.Any())
-                .ReturnsAsync(Result.Success(bizList));
+                .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(bizList));
 
             var result = await _service.GetMerchantContracts(CorrelationIdHelper.New(), estateId, merchantId);
 
-            result.IsSuccess.ShouldBeTrue();
-            result.Data!.Count.ShouldBe(1);
-            result.Data![0].ContractName.ShouldBe("C1");
+            result.IsSuccess().ShouldBeTrue();
+            result.GetData()!.Count.ShouldBe(1);
+            result.GetData()![0].ContractName.ShouldBe("C1");
         }
 
         [Fact]
@@ -179,11 +179,11 @@ namespace EstateManagementUI.BlazorServer.Tests.UIServices
         {
             _mockMediator
                 .Send<TransactionProcessing.UnionResults.Result<List<EstateManagementUI.BusinessLogic.Models.MerchantModels.MerchantContractModel>>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<List<EstateManagementUI.BusinessLogic.Models.MerchantModels.MerchantContractModel>>>>.Any(), Arg<CancellationToken>.Any())
-                .ReturnsAsync(Result.Failure("err"));
+                .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "err"));
 
             var result = await _service.GetMerchantContracts(CorrelationIdHelper.New(), Guid.NewGuid(), Guid.NewGuid());
 
-            result.IsFailed.ShouldBeTrue();
+            result.IsSuccess().ShouldBeFalse();
         }
 
         [Fact]
@@ -198,13 +198,13 @@ namespace EstateManagementUI.BlazorServer.Tests.UIServices
 
             _mockMediator
                 .Send<TransactionProcessing.UnionResults.Result<List<EstateManagementUI.BusinessLogic.Models.MerchantModels.MerchantDeviceModel>>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<List<EstateManagementUI.BusinessLogic.Models.MerchantModels.MerchantDeviceModel>>>>.Any(), Arg<CancellationToken>.Any())
-                .ReturnsAsync(Result.Success(bizList));
+                .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(bizList));
 
             var result = await _service.GetMerchantDevices(CorrelationIdHelper.New(), estateId, merchantId);
 
-            result.IsSuccess.ShouldBeTrue();
-            result.Data!.Count.ShouldBe(1);
-            result.Data![0].DeviceIdentifier.ShouldBe("dev1");
+            result.IsSuccess().ShouldBeTrue();
+            result.GetData()!.Count.ShouldBe(1);
+            result.GetData()![0].DeviceIdentifier.ShouldBe("dev1");
         }
 
         [Fact]
@@ -212,11 +212,11 @@ namespace EstateManagementUI.BlazorServer.Tests.UIServices
         {
             _mockMediator
                 .Send<TransactionProcessing.UnionResults.Result<List<EstateManagementUI.BusinessLogic.Models.MerchantModels.MerchantDeviceModel>>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<List<EstateManagementUI.BusinessLogic.Models.MerchantModels.MerchantDeviceModel>>>>.Any(), Arg<CancellationToken>.Any())
-                .ReturnsAsync(Result.Failure("err"));
+                .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "err"));
 
             var result = await _service.GetMerchantDevices(CorrelationIdHelper.New(), Guid.NewGuid(), Guid.NewGuid());
 
-            result.IsFailed.ShouldBeTrue();
+            result.IsSuccess().ShouldBeFalse();
         }
 
         [Fact]
@@ -239,11 +239,11 @@ namespace EstateManagementUI.BlazorServer.Tests.UIServices
 
             _mockMediator
                 .Send<TransactionProcessing.UnionResults.Result>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result>>.Any(), Arg<CancellationToken>.Any())
-                .ReturnsAsync(Result.Success());
+                .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
 
             var result = await _service.CreateMerchant(CorrelationIdHelper.New(), estateId, Guid.NewGuid(), createModel);
 
-            result.IsSuccess.ShouldBeTrue();
+            result.IsSuccess().ShouldBeTrue();
             _mockMediator.Send<TransactionProcessing.UnionResults.Result>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result>>.Is(c =>
                 ((dynamic)c).EstateId == estateId &&
                 ((dynamic)c).Name == createModel.MerchantName &&
@@ -264,11 +264,11 @@ namespace EstateManagementUI.BlazorServer.Tests.UIServices
         {
             _mockMediator
                 .Send<TransactionProcessing.UnionResults.Result>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result>>.Any(), Arg<CancellationToken>.Any())
-                .ReturnsAsync(Result.Failure("The operation failed."));
+                .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "The operation failed."));
 
             var result = await _service.CreateMerchant(CorrelationIdHelper.New(), Guid.NewGuid(), Guid.NewGuid(), new BlazorServer.Models.MerchantModels.CreateMerchantModel { MerchantName = "x", SettlementSchedule = "s" });
 
-            result.IsFailed.ShouldBeTrue();
+            result.IsSuccess().ShouldBeFalse();
         }
 
         [Fact]
@@ -297,11 +297,11 @@ namespace EstateManagementUI.BlazorServer.Tests.UIServices
 
             _mockMediator
                 .Send<TransactionProcessing.UnionResults.Result>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result>>.Any(), Arg<CancellationToken>.Any())
-                .ReturnsAsync(Result.Success());
+                .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
 
             var result = await _service.UpdateMerchant(CorrelationIdHelper.New(), estateId, merchantId, editModel);
 
-            result.IsSuccess.ShouldBeTrue();
+            result.IsSuccess().ShouldBeTrue();
             _mockMediator.Send<TransactionProcessing.UnionResults.Result>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result>>.Is(c =>
                 ((dynamic)c).EstateId == estateId &&
                 ((dynamic)c).MerchantId == merchantId &&
@@ -319,11 +319,11 @@ namespace EstateManagementUI.BlazorServer.Tests.UIServices
         {
             _mockMediator
                 .Send<TransactionProcessing.UnionResults.Result>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result>>.Any(), Arg<CancellationToken>.Any())
-                .ReturnsAsync(Result.Failure("The operation failed."));
+                .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "The operation failed."));
 
             var result = await _service.UpdateMerchant(CorrelationIdHelper.New(), Guid.NewGuid(), Guid.NewGuid(), new BlazorServer.Models.MerchantModels.MerchantEditModel { MerchantName = "x", SettlementSchedule = "s" });
 
-            result.IsFailed.ShouldBeTrue();
+            result.IsSuccess().ShouldBeFalse();
         }
 
         [Fact]
@@ -344,11 +344,11 @@ namespace EstateManagementUI.BlazorServer.Tests.UIServices
 
             _mockMediator
                 .Send<TransactionProcessing.UnionResults.Result>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result>>.Any(), Arg<CancellationToken>.Any())
-                .ReturnsAsync(Result.Success());
+                .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
 
             var result = await _service.UpdateMerchantOpeningHours(CorrelationIdHelper.New(), estateId, merchantId, openingHours);
 
-            result.IsSuccess.ShouldBeTrue();
+            result.IsSuccess().ShouldBeTrue();
             _mockMediator.Send<TransactionProcessing.UnionResults.Result>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result>>.Is(c =>
                 ((dynamic)c).EstateId == estateId &&
                 ((dynamic)c).MerchantId == merchantId &&
@@ -364,11 +364,11 @@ namespace EstateManagementUI.BlazorServer.Tests.UIServices
         {
             _mockMediator
                 .Send<TransactionProcessing.UnionResults.Result>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result>>.Any(), Arg<CancellationToken>.Any())
-                .ReturnsAsync(Result.Failure("The operation failed."));
+                .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "The operation failed."));
 
             var result = await _service.UpdateMerchantOpeningHours(CorrelationIdHelper.New(), Guid.NewGuid(), Guid.NewGuid(), new BlazorServer.Models.MerchantModels.MerchantOpeningHoursModel());
 
-            result.IsFailed.ShouldBeTrue();
+            result.IsSuccess().ShouldBeFalse();
         }
 
         [Fact]
@@ -378,14 +378,14 @@ namespace EstateManagementUI.BlazorServer.Tests.UIServices
             var merchantId = Guid.NewGuid();
             var operatorId = Guid.NewGuid();
 
-            _mockMediator.Send<TransactionProcessing.UnionResults.Result>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result>>.Any(), Arg<CancellationToken>.Any()).ReturnsAsync(Result.Success());
-            _mockMediator.Send<TransactionProcessing.UnionResults.Result>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result>>.Any(), Arg<CancellationToken>.Any()).ReturnsAsync(Result.Success());
+            _mockMediator.Send<TransactionProcessing.UnionResults.Result>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result>>.Any(), Arg<CancellationToken>.Any()).ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
+            _mockMediator.Send<TransactionProcessing.UnionResults.Result>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result>>.Any(), Arg<CancellationToken>.Any()).ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
 
             var addResult = await _service.AddOperatorToMerchant(CorrelationIdHelper.New(), estateId, merchantId, operatorId, "MN", "TN");
             var removeResult = await _service.RemoveOperatorFromMerchant(CorrelationIdHelper.New(), estateId, merchantId, operatorId);
 
-            addResult.IsSuccess.ShouldBeTrue();
-            removeResult.IsSuccess.ShouldBeTrue();
+            addResult.IsSuccess().ShouldBeTrue();
+            removeResult.IsSuccess().ShouldBeTrue();
 
             _mockMediator.Send<TransactionProcessing.UnionResults.Result>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result>>.Is(c =>
                 c is MerchantCommands.AddOperatorToMerchantCommand addOperatorCommand &&
@@ -411,14 +411,14 @@ namespace EstateManagementUI.BlazorServer.Tests.UIServices
             var merchantId = Guid.NewGuid();
             var contractId = Guid.NewGuid();
 
-            _mockMediator.Send<TransactionProcessing.UnionResults.Result>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result>>.Any(), Arg<CancellationToken>.Any()).ReturnsAsync(Result.Success());
-            _mockMediator.Send<TransactionProcessing.UnionResults.Result>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result>>.Any(), Arg<CancellationToken>.Any()).ReturnsAsync(Result.Success());
+            _mockMediator.Send<TransactionProcessing.UnionResults.Result>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result>>.Any(), Arg<CancellationToken>.Any()).ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
+            _mockMediator.Send<TransactionProcessing.UnionResults.Result>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result>>.Any(), Arg<CancellationToken>.Any()).ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
 
             var assign = await _service.AssignContractToMerchant(CorrelationIdHelper.New(), estateId, merchantId, contractId);
             var remove = await _service.RemoveContractFromMerchant(CorrelationIdHelper.New(), estateId, merchantId, contractId);
 
-            assign.IsSuccess.ShouldBeTrue();
-            remove.IsSuccess.ShouldBeTrue();
+            assign.IsSuccess().ShouldBeTrue();
+            remove.IsSuccess().ShouldBeTrue();
 
             _mockMediator.Send<TransactionProcessing.UnionResults.Result>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result>>.Is(c =>
                 c is MerchantCommands.AssignContractToMerchantCommand assignCommand &&
@@ -437,18 +437,18 @@ namespace EstateManagementUI.BlazorServer.Tests.UIServices
             var estateId = Guid.NewGuid();
             var merchantId = Guid.NewGuid();
 
-            _mockMediator.Send<TransactionProcessing.UnionResults.Result>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result>>.Any(), Arg<CancellationToken>.Any()).ReturnsAsync(Result.Success());
-            _mockMediator.Send<TransactionProcessing.UnionResults.Result>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result>>.Any(), Arg<CancellationToken>.Any()).ReturnsAsync(Result.Success());
-            _mockMediator.Send<TransactionProcessing.UnionResults.Result>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result>>.Any(), Arg<CancellationToken>.Any()).ReturnsAsync(Result.Success());
+            _mockMediator.Send<TransactionProcessing.UnionResults.Result>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result>>.Any(), Arg<CancellationToken>.Any()).ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
+            _mockMediator.Send<TransactionProcessing.UnionResults.Result>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result>>.Any(), Arg<CancellationToken>.Any()).ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
+            _mockMediator.Send<TransactionProcessing.UnionResults.Result>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result>>.Any(), Arg<CancellationToken>.Any()).ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
 
             var addDevice = await _service.AddMerchantDevice(CorrelationIdHelper.New(), estateId, merchantId, "dev1");
             var swapDevice = await _service.SwapMerchantDevice(CorrelationIdHelper.New(), estateId, merchantId, "old", "new");
             var depositModel = new BlazorServer.Models.MerchantModels.DepositModel { Amount = 12, Date = DateTime.UtcNow, Reference = "note" };
             var deposit = await _service.MakeMerchantDeposit(CorrelationIdHelper.New(), estateId, merchantId, depositModel);
 
-            addDevice.IsSuccess.ShouldBeTrue();
-            swapDevice.IsSuccess.ShouldBeTrue();
-            deposit.IsSuccess.ShouldBeTrue();
+            addDevice.IsSuccess().ShouldBeTrue();
+            swapDevice.IsSuccess().ShouldBeTrue();
+            deposit.IsSuccess().ShouldBeTrue();
 
             _mockMediator.Send<TransactionProcessing.UnionResults.Result>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result>>.Is(c =>
                 c is MerchantCommands.AddMerchantDeviceCommand addDeviceCommand &&
@@ -477,15 +477,15 @@ namespace EstateManagementUI.BlazorServer.Tests.UIServices
 
             _mockMediator
                 .Send<TransactionProcessing.UnionResults.Result<List<EstateManagementUI.BusinessLogic.Models.MerchantModels.RecentMerchantsModel>>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<List<EstateManagementUI.BusinessLogic.Models.MerchantModels.RecentMerchantsModel>>>>.Any(), Arg<CancellationToken>.Any())
-                .ReturnsAsync(Result.Success(bizList));
+                .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(bizList));
 
             var result = await _service.GetRecentMerchants(CorrelationIdHelper.New(), estateId);
 
-            result.IsSuccess.ShouldBeTrue();
-            result.Data.ShouldNotBeNull();
-            result.Data!.Count.ShouldBe(1);
-            result.Data[0].Name.ShouldBe("RecentM");
-            result.Data[0].Reference.ShouldBe("RM");
+            result.IsSuccess().ShouldBeTrue();
+            result.GetData().ShouldNotBeNull();
+            result.GetData()!.Count.ShouldBe(1);
+            result.GetData()[0].Name.ShouldBe("RecentM");
+            result.GetData()[0].Reference.ShouldBe("RM");
         }
 
         [Fact]
@@ -493,11 +493,11 @@ namespace EstateManagementUI.BlazorServer.Tests.UIServices
         {
             _mockMediator
                 .Send<TransactionProcessing.UnionResults.Result<List<EstateManagementUI.BusinessLogic.Models.MerchantModels.RecentMerchantsModel>>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<List<EstateManagementUI.BusinessLogic.Models.MerchantModels.RecentMerchantsModel>>>>.Any(), Arg<CancellationToken>.Any())
-                .ReturnsAsync(Result.Failure("err"));
+                .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "err"));
 
             var result = await _service.GetRecentMerchants(CorrelationIdHelper.New(), Guid.NewGuid());
 
-            result.IsFailed.ShouldBeTrue();
+            result.IsSuccess().ShouldBeFalse();
         }
 
         [Fact]
@@ -513,14 +513,14 @@ namespace EstateManagementUI.BlazorServer.Tests.UIServices
 
             _mockMediator
                 .Send<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.MerchantModels.MerchantKpiModel>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.MerchantModels.MerchantKpiModel>>>.Any(), Arg<CancellationToken>.Any())
-                .ReturnsAsync(Result.Success(bizKpi));
+                .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(bizKpi));
 
             var result = await _service.GetMerchantKpis(CorrelationIdHelper.New(), estateId);
 
-            result.IsSuccess.ShouldBeTrue();
-            result.Data!.MerchantsWithNoSaleInLast7Days.ShouldBe(5);
-            result.Data.MerchantsWithNoSaleToday.ShouldBe(2);
-            result.Data.MerchantsWithSaleInLastHour.ShouldBe(1);
+            result.IsSuccess().ShouldBeTrue();
+            result.GetData()!.MerchantsWithNoSaleInLast7Days.ShouldBe(5);
+            result.GetData().MerchantsWithNoSaleToday.ShouldBe(2);
+            result.GetData().MerchantsWithSaleInLastHour.ShouldBe(1);
         }
 
         [Fact]
@@ -528,11 +528,11 @@ namespace EstateManagementUI.BlazorServer.Tests.UIServices
         {
             _mockMediator
                 .Send<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.MerchantModels.MerchantKpiModel>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.MerchantModels.MerchantKpiModel>>>.Any(), Arg<CancellationToken>.Any())
-                .ReturnsAsync(Result.Failure("err"));
+                .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "err"));
 
             var result = await _service.GetMerchantKpis(CorrelationIdHelper.New(), Guid.NewGuid());
 
-            result.IsFailed.ShouldBeTrue();
+            result.IsSuccess().ShouldBeFalse();
         }
 
         [Fact]
@@ -546,14 +546,14 @@ namespace EstateManagementUI.BlazorServer.Tests.UIServices
 
             _mockMediator
                 .Send<TransactionProcessing.UnionResults.Result<List<EstateManagementUI.BusinessLogic.Models.MerchantModels.MerchantDropDownModel>>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<List<EstateManagementUI.BusinessLogic.Models.MerchantModels.MerchantDropDownModel>>>>.Any(), Arg<CancellationToken>.Any())
-                .ReturnsAsync(Result.Success(bizList));
+                .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(bizList));
 
             var result = await _service.GetMerchantsForDropDown(CorrelationIdHelper.New(), estateId);
 
-            result.IsSuccess.ShouldBeTrue();
-            result.Data.ShouldNotBeNull();
-            result.Data!.Count.ShouldBe(1);
-            result.Data[0].MerchantName.ShouldBe("MDrop");
+            result.IsSuccess().ShouldBeTrue();
+            result.GetData().ShouldNotBeNull();
+            result.GetData()!.Count.ShouldBe(1);
+            result.GetData()[0].MerchantName.ShouldBe("MDrop");
         }
 
         [Fact]
@@ -561,11 +561,11 @@ namespace EstateManagementUI.BlazorServer.Tests.UIServices
         {
             _mockMediator
                 .Send<TransactionProcessing.UnionResults.Result<List<EstateManagementUI.BusinessLogic.Models.MerchantModels.MerchantDropDownModel>>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<List<EstateManagementUI.BusinessLogic.Models.MerchantModels.MerchantDropDownModel>>>>.Any(), Arg<CancellationToken>.Any())
-                .ReturnsAsync(Result.Failure("err"));
+                .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "err"));
 
             var result = await _service.GetMerchantsForDropDown(CorrelationIdHelper.New(), Guid.NewGuid());
 
-            result.IsFailed.ShouldBeTrue();
+            result.IsSuccess().ShouldBeFalse();
         }
 
         [Fact]
@@ -585,16 +585,16 @@ namespace EstateManagementUI.BlazorServer.Tests.UIServices
 
             _mockMediator
                 .Send<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.MerchantModels.MerchantScheduleModel>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.MerchantModels.MerchantScheduleModel>>>.Any(), Arg<CancellationToken>.Any())
-                .ReturnsAsync(Result.Success(businessLogicSchedule));
+                .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(businessLogicSchedule));
 
             var result = await _service.GetMerchantSchedule(CorrelationIdHelper.New(), estateId, merchantId, year);
 
-            result.IsSuccess.ShouldBeTrue();
-            result.Data.ShouldNotBeNull();
-            result.Data!.Year.ShouldBe(year);
-            result.Data.Months.Count.ShouldBe(1);
-            result.Data.Months[0].Month.ShouldBe(1);
-            result.Data.Months[0].ClosedDays.ShouldBe(new List<int> { 1, 2, 15 });
+            result.IsSuccess().ShouldBeTrue();
+            result.GetData().ShouldNotBeNull();
+            result.GetData()!.Year.ShouldBe(year);
+            result.GetData().Months.Count.ShouldBe(1);
+            result.GetData().Months[0].Month.ShouldBe(1);
+            result.GetData().Months[0].ClosedDays.ShouldBe(new List<int> { 1, 2, 15 });
         }
 
         [Fact]
@@ -602,11 +602,11 @@ namespace EstateManagementUI.BlazorServer.Tests.UIServices
         {
             _mockMediator
                 .Send<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.MerchantModels.MerchantScheduleModel>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.MerchantModels.MerchantScheduleModel>>>.Any(), Arg<CancellationToken>.Any())
-                .ReturnsAsync(Result.Failure("err"));
+                .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "err"));
 
             var result = await _service.GetMerchantSchedule(CorrelationIdHelper.New(), Guid.NewGuid(), Guid.NewGuid(), DateTime.Today.Year);
 
-            result.IsFailed.ShouldBeTrue();
+            result.IsSuccess().ShouldBeFalse();
         }
 
         [Fact]
@@ -625,14 +625,14 @@ namespace EstateManagementUI.BlazorServer.Tests.UIServices
             };
             _mockMediator
                 .Send<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.MerchantModels.MerchantScheduleModel>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.MerchantModels.MerchantScheduleModel>>>.Any(), Arg<CancellationToken>.Any())
-                .ReturnsAsync(Result.NotFound("The requested resource was not found."));
+                .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.NotFound, "The requested resource was not found."));
             _mockMediator
                 .Send<TransactionProcessing.UnionResults.Result>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result>>.Any(), Arg<CancellationToken>.Any())
-                .ReturnsAsync(Result.Success());
+                .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
 
             var result = await _service.SaveMerchantSchedule(CorrelationIdHelper.New(), estateId, merchantId, schedule);
 
-            result.IsSuccess.ShouldBeTrue();
+            result.IsSuccess().ShouldBeTrue();
             _mockMediator.Send<TransactionProcessing.UnionResults.Result>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result>>.Any(), Arg<CancellationToken>.Any()).Called(Count.Once());
         }
 
@@ -663,14 +663,14 @@ namespace EstateManagementUI.BlazorServer.Tests.UIServices
 
             _mockMediator
                 .Send<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.MerchantModels.MerchantScheduleModel>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.MerchantModels.MerchantScheduleModel>>>.Any(), Arg<CancellationToken>.Any())
-                .ReturnsAsync(Result.Success(businessLogicSchedule));
+                .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(businessLogicSchedule));
             _mockMediator
                 .Send<TransactionProcessing.UnionResults.Result>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result>>.Any(), Arg<CancellationToken>.Any())
-                .ReturnsAsync(Result.Success());
+                .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
 
             var result = await _service.SaveMerchantSchedule(CorrelationIdHelper.New(), estateId, merchantId, schedule);
 
-            result.IsSuccess.ShouldBeTrue();
+            result.IsSuccess().ShouldBeTrue();
             _mockMediator.Send<TransactionProcessing.UnionResults.Result>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result>>.Any(), Arg<CancellationToken>.Any()).Called(Count.Once());
         }
 
@@ -680,10 +680,10 @@ namespace EstateManagementUI.BlazorServer.Tests.UIServices
 
             _mockMediator
                 .Send<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.MerchantModels.MerchantScheduleModel>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.MerchantModels.MerchantScheduleModel>>>.Any(), Arg<CancellationToken>.Any())
-                .ReturnsAsync(Result.NotFound("The requested resource was not found."));
+                .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.NotFound, "The requested resource was not found."));
             _mockMediator
                 .Send<TransactionProcessing.UnionResults.Result>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result>>.Any(), Arg<CancellationToken>.Any())
-                .ReturnsAsync(Result.Failure("err"));
+                .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "err"));
 
             var result = await _service.SaveMerchantSchedule(CorrelationIdHelper.New(), Guid.NewGuid(), Guid.NewGuid(), new BlazorServer.Models.MerchantModels.MerchantScheduleModel
             {
@@ -691,7 +691,7 @@ namespace EstateManagementUI.BlazorServer.Tests.UIServices
                 Months = new List<BlazorServer.Models.MerchantModels.MerchantScheduleMonthModel>()
             });
 
-            result.IsFailed.ShouldBeTrue();
+            result.IsSuccess().ShouldBeFalse();
         }
 
         [Fact]
@@ -709,10 +709,10 @@ namespace EstateManagementUI.BlazorServer.Tests.UIServices
 
             _mockMediator
                 .Send<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.MerchantModels.MerchantScheduleModel>>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result<EstateManagementUI.BusinessLogic.Models.MerchantModels.MerchantScheduleModel>>>.Any(), Arg<CancellationToken>.Any())
-                .ReturnsAsync(Result.Success(businessLogicSchedule));
+                .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(businessLogicSchedule));
             _mockMediator
                 .Send<TransactionProcessing.UnionResults.Result>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result>>.Any(), Arg<CancellationToken>.Any())
-                .ReturnsAsync(Result.Failure("err"));
+                .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "err"));
 
             var result = await _service.SaveMerchantSchedule(CorrelationIdHelper.New(), Guid.NewGuid(), Guid.NewGuid(), new BlazorServer.Models.MerchantModels.MerchantScheduleModel
             {
@@ -720,7 +720,7 @@ namespace EstateManagementUI.BlazorServer.Tests.UIServices
                 Months = new List<BlazorServer.Models.MerchantModels.MerchantScheduleMonthModel>()
             });
 
-            result.IsFailed.ShouldBeTrue();
+            result.IsSuccess().ShouldBeFalse();
         }
 
         [Fact]
@@ -732,11 +732,11 @@ namespace EstateManagementUI.BlazorServer.Tests.UIServices
 
             _mockMediator
                 .Send<TransactionProcessing.UnionResults.Result>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result>>.Any(), Arg<CancellationToken>.Any())
-                .ReturnsAsync(Result.Failure("err"));
+                .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "err"));
 
             var result = await _service.AddOperatorToMerchant(CorrelationIdHelper.New(), estateId, merchantId, operatorId, "MN", "TN");
 
-            result.IsFailed.ShouldBeTrue();
+            result.IsSuccess().ShouldBeFalse();
             _mockMediator.Send<TransactionProcessing.UnionResults.Result>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result>>.Any(), Arg<CancellationToken>.Any()).Called(Count.Once());
         }
 
@@ -749,11 +749,11 @@ namespace EstateManagementUI.BlazorServer.Tests.UIServices
 
             _mockMediator
                 .Send<TransactionProcessing.UnionResults.Result>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result>>.Any(), Arg<CancellationToken>.Any())
-                .ReturnsAsync(Result.Failure("err"));
+                .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "err"));
 
             var result = await _service.RemoveOperatorFromMerchant(CorrelationIdHelper.New(), estateId, merchantId, operatorId);
 
-            result.IsFailed.ShouldBeTrue();
+            result.IsSuccess().ShouldBeFalse();
             _mockMediator.Send<TransactionProcessing.UnionResults.Result>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result>>.Any(), Arg<CancellationToken>.Any()).Called(Count.Once());
         }
 
@@ -766,11 +766,11 @@ namespace EstateManagementUI.BlazorServer.Tests.UIServices
 
             _mockMediator
                 .Send<TransactionProcessing.UnionResults.Result>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result>>.Any(), Arg<CancellationToken>.Any())
-                .ReturnsAsync(Result.Failure("err"));
+                .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "err"));
 
             var result = await _service.AssignContractToMerchant(CorrelationIdHelper.New(), estateId, merchantId, contractId);
 
-            result.IsFailed.ShouldBeTrue();
+            result.IsSuccess().ShouldBeFalse();
             _mockMediator.Send<TransactionProcessing.UnionResults.Result>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result>>.Any(), Arg<CancellationToken>.Any()).Called(Count.Once());
         }
 
@@ -783,11 +783,11 @@ namespace EstateManagementUI.BlazorServer.Tests.UIServices
 
             _mockMediator
                 .Send<TransactionProcessing.UnionResults.Result>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result>>.Any(), Arg<CancellationToken>.Any())
-                .ReturnsAsync(Result.Failure("err"));
+                .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "err"));
 
             var result = await _service.RemoveContractFromMerchant(CorrelationIdHelper.New(), estateId, merchantId, contractId);
 
-            result.IsFailed.ShouldBeTrue();
+            result.IsSuccess().ShouldBeFalse();
             _mockMediator.Send<TransactionProcessing.UnionResults.Result>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result>>.Any(), Arg<CancellationToken>.Any()).Called(Count.Once());
         }
 
@@ -800,11 +800,11 @@ namespace EstateManagementUI.BlazorServer.Tests.UIServices
 
             _mockMediator
                 .Send<TransactionProcessing.UnionResults.Result>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result>>.Any(), Arg<CancellationToken>.Any())
-                .ReturnsAsync(Result.Failure("err"));
+                .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "err"));
 
             var result = await _service.AddMerchantDevice(CorrelationIdHelper.New(), estateId, merchantId, deviceId);
 
-            result.IsFailed.ShouldBeTrue();
+            result.IsSuccess().ShouldBeFalse();
             _mockMediator.Send<TransactionProcessing.UnionResults.Result>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result>>.Any(), Arg<CancellationToken>.Any()).Called(Count.Once());
         }
 
@@ -816,11 +816,11 @@ namespace EstateManagementUI.BlazorServer.Tests.UIServices
 
             _mockMediator
                 .Send<TransactionProcessing.UnionResults.Result>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result>>.Any(), Arg<CancellationToken>.Any())
-                .ReturnsAsync(Result.Failure("err"));
+                .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "err"));
 
             var result = await _service.SwapMerchantDevice(CorrelationIdHelper.New(), estateId, merchantId, "old", "new");
 
-            result.IsFailed.ShouldBeTrue();
+            result.IsSuccess().ShouldBeFalse();
             _mockMediator.Send<TransactionProcessing.UnionResults.Result>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result>>.Any(), Arg<CancellationToken>.Any()).Called(Count.Once());
         }
 
@@ -833,11 +833,11 @@ namespace EstateManagementUI.BlazorServer.Tests.UIServices
 
             _mockMediator
                 .Send<TransactionProcessing.UnionResults.Result>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result>>.Any(), Arg<CancellationToken>.Any())
-                .ReturnsAsync(Result.Failure("err"));
+                .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "err"));
 
             var result = await _service.MakeMerchantDeposit(CorrelationIdHelper.New(), estateId, merchantId, deposit);
 
-            result.IsFailed.ShouldBeTrue();
+            result.IsSuccess().ShouldBeFalse();
             _mockMediator.Send<TransactionProcessing.UnionResults.Result>(Arg<global::MediatR.IRequest<TransactionProcessing.UnionResults.Result>>.Any(), Arg<CancellationToken>.Any()).Called(Count.Once());
         }
     }

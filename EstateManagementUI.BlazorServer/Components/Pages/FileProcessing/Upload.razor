@@ -143,7 +143,7 @@
         isLoadingFileProfiles = true;
         Guid estateId = await GetEstateId();
         Result<List<global::EstateManagementUI.BlazorServer.Models.MerchantModels.MerchantDropDownModel>> merchantResult = await MerchantUIService.GetMerchantsForDropDown(global::EstateManagementUI.BusinessLogic.Requests.CorrelationIdHelper.New(), estateId);
-        if (merchantResult.IsFailed)
+        if (!merchantResult.IsSuccess())
         {
             isLoadingMerchants = false;
             isLoadingFileProfiles = false;
@@ -152,7 +152,7 @@
         }
 
         Result<List<global::EstateManagementUI.BlazorServer.Models.FileProfileDropDownModel>> fileProfileResult = await FileProcessingUIService.GetFileProfiles();
-        if (fileProfileResult.IsFailed)
+        if (!fileProfileResult.IsSuccess())
         {
             isLoadingMerchants = false;
             isLoadingFileProfiles = false;
@@ -160,13 +160,13 @@
             return global::TransactionProcessing.UnionResults.ResultHelpers.CreateFailure(fileProfileResult);
         }
 
-        merchants = merchantResult.Data;
-        fileProfiles = fileProfileResult.Data;
+        merchants = merchantResult.GetData();
+        fileProfiles = fileProfileResult.GetData();
 
         isLoadingMerchants = false;
         isLoadingFileProfiles = false;
         await InvokeAsync(StateHasChanged);
-        return Result.Success();
+        return TransactionProcessing.UnionResults.Results.Ok();
     }
 
     private async Task HandleSubmit(EditContext context)
@@ -202,9 +202,9 @@
                                                                                    fileStream,
                                                                                    selectedFile.Name);
 
-        if (uploadResult.IsFailed)
+        if (!uploadResult.IsSuccess())
         {
-            fileErrorMessage = String.IsNullOrEmpty(uploadResult.Message) ? "The file upload failed." : uploadResult.Message;
+            fileErrorMessage = String.IsNullOrEmpty(uploadResult.GetErrorMessage()) ? "The file upload failed." : uploadResult.GetErrorMessage();
             return;
         }
 

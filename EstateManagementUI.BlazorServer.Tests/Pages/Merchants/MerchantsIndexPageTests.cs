@@ -33,7 +33,7 @@ public class MerchantsIndexPageTests : BaseTest
             Arg<Int32?>.Any(),
             Arg<String>.Any(),
             Arg<String>.Any())
-            .ReturnsAsync(Result.Success(merchants));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(merchants));
 
         // Act
         var cut = Render<MerchantsIndex>();
@@ -52,7 +52,7 @@ public class MerchantsIndexPageTests : BaseTest
                 Arg<Int32?>.Any(),
                 Arg<String>.Any(),
                 Arg<String>.Any())
-            .ReturnsAsync(Result.Success(merchants));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(merchants));
 
         // Act
         var cut = Render<MerchantsIndex>();
@@ -87,7 +87,7 @@ public class MerchantsIndexPageTests : BaseTest
                 Arg<Int32?>.Any(),
                 Arg<String>.Any(),
                 Arg<String>.Any())
-            .ReturnsAsync(Result.Success(merchants));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(merchants));
 
 
         // Act
@@ -124,7 +124,7 @@ public class MerchantsIndexPageTests : BaseTest
                 Arg<Int32?>.Any(),
                 Arg<String>.Any(),
                 Arg<String>.Any())
-            .ReturnsAsync(Result.Success(merchants));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(merchants));
 
 
         // Act
@@ -145,7 +145,7 @@ public class MerchantsIndexPageTests : BaseTest
                 Arg<Int32?>.Any(),
                 Arg<String>.Any(),
                 Arg<String>.Any())
-            .ReturnsAsync(Result.Success(new List<MerchantModels.MerchantListModel>()));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(new List<MerchantModels.MerchantListModel>()));
 
 
         // Act
@@ -174,7 +174,7 @@ public class MerchantsIndexPageTests : BaseTest
                 Arg<Int32?>.Any(),
                 Arg<String>.Any(),
                 Arg<String>.Any())
-            .ReturnsAsync(Result.Success(merchants));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(merchants));
 
 
         // Act
@@ -205,7 +205,7 @@ public class MerchantsIndexPageTests : BaseTest
                 Arg<Int32?>.Any(),
                 Arg<String>.Any(),
                 Arg<String>.Any())
-            .ReturnsAsync(Result.Success(merchants));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(merchants));
 
 
         // Act
@@ -238,7 +238,7 @@ public class MerchantsIndexPageTests : BaseTest
                 Arg<Int32?>.Any(),
                 Arg<String>.Any(),
                 Arg<String>.Any())
-            .ReturnsAsync(Result.Success(merchants));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(merchants));
 
 
         // Act
@@ -260,7 +260,7 @@ public class MerchantsIndexPageTests : BaseTest
                 Arg<Int32?>.Any(),
                 Arg<String>.Any(),
                 Arg<String>.Any())
-            .ReturnsAsync(Result.Success(merchants));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(merchants));
 
         var cut = Render<MerchantsIndex>();
         cut.WaitForState(() => !cut.Markup.Contains("animate-spin"), TimeSpan.FromSeconds(5));
@@ -292,7 +292,7 @@ public class MerchantsIndexPageTests : BaseTest
                 Arg<Int32?>.Any(),
                 Arg<String>.Any(),
                 Arg<String>.Any())
-            .ReturnsAsync(Result.Success(merchants));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(merchants));
 
         var cut = Render<MerchantsIndex>();
         cut.WaitForState(() => !cut.Markup.Contains("animate-spin"), TimeSpan.FromSeconds(5));
@@ -328,7 +328,7 @@ public class MerchantsIndexPageTests : BaseTest
                 Arg<Int32?>.Any(),
                 Arg<String>.Any(),
                 Arg<String>.Any())
-            .ReturnsAsync(Result.Success(merchants));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(merchants));
 
         var cut = Render<MerchantsIndex>();
         cut.WaitForState(() => !cut.Markup.Contains("animate-spin"), TimeSpan.FromSeconds(5));
@@ -366,7 +366,7 @@ public class MerchantsIndexPageTests : BaseTest
                 Arg<Int32?>.Any(),
                 Arg<String>.Any(),
                 Arg<String>.Any())
-            .ReturnsAsync(Result.Success(merchants));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(merchants));
 
         var cut = Render<MerchantsIndex>();
         cut.WaitForState(() => !cut.Markup.Contains("animate-spin"), TimeSpan.FromSeconds(5));
@@ -399,7 +399,7 @@ public class MerchantsIndexPageTests : BaseTest
                 Arg<Int32?>.Any(),
                 Arg<String>.Any(),
                 Arg<String>.Any())
-            .ReturnsAsync(Result.Success(merchants));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(merchants));
 
         var cut = Render<MerchantsIndex>();
         cut.WaitForState(() => !cut.Markup.Contains("animate-spin"), TimeSpan.FromSeconds(5));
@@ -432,10 +432,10 @@ public class MerchantsIndexPageTests : BaseTest
                 Arg<Int32?>.Any(),
                 Arg<String>.Any(),
                 Arg<String>.Any())
-            .ReturnsAsync(Result.Success(merchants));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(merchants));
 
         this.MerchantUIService.GetMerchant(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), merchantId)
-            .ReturnsAsync(Result.Success(new MerchantModels.MerchantModel
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(new MerchantModels.MerchantModel
             {
                 MerchantId = merchantId,
                 MerchantName = "Test Merchant"
@@ -475,10 +475,10 @@ public class MerchantsIndexPageTests : BaseTest
                 Arg<Int32?>.Any(),
                 Arg<String>.Any(),
                 Arg<String>.Any())
-            .ReturnsAsync(Result.Success(merchants));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(merchants));
 
         this.MerchantUIService.GetMerchant(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), merchantId)
-            .ReturnsAsync(Result.Success(new MerchantModels.MerchantModel
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(new MerchantModels.MerchantModel
             {
                 MerchantId = merchantId,
                 MerchantName = "Test Merchant"
@@ -517,10 +517,10 @@ public class MerchantsIndexPageTests : BaseTest
                 Arg<Int32?>.Any(),
                 Arg<String>.Any(),
                 Arg<String>.Any())
-            .ReturnsAsync(Result.Success(merchants));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(merchants));
 
         this.MerchantUIService.GetMerchant(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), merchantId)
-            .ReturnsAsync(Result.Success(new MerchantModels.MerchantModel
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(new MerchantModels.MerchantModel
             {
                 MerchantId = merchantId,
                 MerchantName = "Test Merchant"
@@ -561,10 +561,10 @@ public class MerchantsIndexPageTests : BaseTest
                 Arg<Int32?>.Any(),
                 Arg<String>.Any(),
                 Arg<String>.Any())
-            .ReturnsAsync(Result.Success(merchants));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(merchants));
 
         this.MerchantUIService.GetMerchant(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), merchantId)
-            .ReturnsAsync(Result.Success(new MerchantModels.MerchantModel
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(new MerchantModels.MerchantModel
             {
                 MerchantId = merchantId,
                 MerchantName = "Test Merchant"
@@ -575,7 +575,7 @@ public class MerchantsIndexPageTests : BaseTest
                 Arg<Guid>.Any(),
                 merchantId,
                 Arg<MerchantModels.DepositModel>.Any())
-            .ReturnsAsync(Result.Success());
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
 
         var cut = Render<MerchantsIndex>();
         cut.Instance.SetDelayOverride(500);
@@ -615,10 +615,10 @@ public class MerchantsIndexPageTests : BaseTest
                 Arg<Int32?>.Any(),
                 Arg<String>.Any(),
                 Arg<String>.Any())
-            .ReturnsAsync(Result.Success(merchants));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(merchants));
 
         this.MerchantUIService.GetMerchant(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), merchantId)
-            .ReturnsAsync(Result.Failure("The operation failed."));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "The operation failed."));
 
         var cut = Render<MerchantsIndex>();
         cut.WaitForState(() => !cut.Markup.Contains("animate-spin"), TimeSpan.FromSeconds(5));
@@ -647,7 +647,7 @@ public class MerchantsIndexPageTests : BaseTest
                 Arg<Int32?>.Any(),
                 Arg<String>.Any(),
                 Arg<String>.Any())
-            .ReturnsAsync(Result.Success(merchants));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(merchants));
 
         var cut = Render<MerchantsIndex>();
         cut.WaitForState(() => !cut.Markup.Contains("animate-spin"), TimeSpan.FromSeconds(5));
@@ -681,7 +681,7 @@ public class MerchantsIndexPageTests : BaseTest
                 Arg<Int32?>.Any(),
                 Arg<String>.Any(),
                 Arg<String>.Any())
-            .ReturnsAsync(Result.Success(merchants));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(merchants));
 
         var cut = Render<MerchantsIndex>();
         cut.WaitForState(() => !cut.Markup.Contains("animate-spin"), TimeSpan.FromSeconds(5));
@@ -715,7 +715,7 @@ public class MerchantsIndexPageTests : BaseTest
                 Arg<Int32?>.Any(),
                 Arg<String>.Any(),
                 Arg<String>.Any())
-            .ReturnsAsync(Result.Success(merchants));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(merchants));
 
         var cut = Render<MerchantsIndex>();
         cut.WaitForState(() => !cut.Markup.Contains("animate-spin"), TimeSpan.FromSeconds(5));
@@ -744,7 +744,7 @@ public class MerchantsIndexPageTests : BaseTest
                 Arg<Int32?>.Any(),
                 Arg<String>.Any(),
                 Arg<String>.Any())
-            .ReturnsAsync(Result.Success(merchants));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(merchants));
 
         var cut = Render<MerchantsIndex>();
         cut.WaitForState(() => !cut.Markup.Contains("animate-spin"), TimeSpan.FromSeconds(5));
@@ -767,7 +767,7 @@ public class MerchantsIndexPageTests : BaseTest
                 Arg<Int32?>.Any(),
                 Arg<String>.Any(),
                 Arg<String>.Any())
-            .ReturnsAsync(Result.Failure("The operation failed."));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "The operation failed."));
 
         // Act
         var cut = Render<MerchantsIndex>();
@@ -796,7 +796,7 @@ public class MerchantsIndexPageTests : BaseTest
                 Arg<Int32?>.Any(),
                 Arg<String>.Any(),
                 Arg<String>.Any())
-            .ReturnsAsync(Result.Success(merchants));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(merchants));
 
         var cut = Render<MerchantsIndex>();
         cut.WaitForState(() => !cut.Markup.Contains("animate-spin"), TimeSpan.FromSeconds(5));

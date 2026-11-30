@@ -25,7 +25,7 @@ public class OperatorsEditPageTests : BaseTest
         };
 
         this.OperatorUIService.GetOperator(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(operatorModel));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(operatorModel));
 
         // Act
         IRenderedComponent<OperatorsEdit> cut = Render<OperatorsEdit>(parameters => parameters
@@ -51,7 +51,7 @@ public class OperatorsEditPageTests : BaseTest
         };
 
         this.OperatorUIService.GetOperator(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(operatorModel));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(operatorModel));
 
         // Act
         IRenderedComponent<OperatorsEdit> cut = Render<OperatorsEdit>(parameters => parameters
@@ -76,7 +76,7 @@ public class OperatorsEditPageTests : BaseTest
         };
 
         this.OperatorUIService.GetOperator(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(operatorModel));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(operatorModel));
 
         // Act
         IRenderedComponent<OperatorsEdit> cut = Render<OperatorsEdit>(parameters => parameters
@@ -105,7 +105,7 @@ public class OperatorsEditPageTests : BaseTest
         };
 
         this.OperatorUIService.GetOperator(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(operatorModel));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(operatorModel));
 
         IRenderedComponent<OperatorsEdit> cut = Render<OperatorsEdit>(parameters => parameters
             .Add(p => p.OperatorId, operatorId));
@@ -136,7 +136,7 @@ public class OperatorsEditPageTests : BaseTest
         };
 
         this.OperatorUIService.GetOperator(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(operatorModel));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(operatorModel));
 
         IRenderedComponent<OperatorsEdit> cut = Render<OperatorsEdit>(parameters => parameters
             .Add(p => p.OperatorId, operatorId));
@@ -167,10 +167,10 @@ public class OperatorsEditPageTests : BaseTest
         };
 
         this.OperatorUIService.GetOperator(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(operatorModel));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(operatorModel));
 
         this.OperatorUIService.UpdateOperator(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any(), Arg<OperatorModels.EditOperatorModel>.Any())
-            .ReturnsAsync(Result.Success());
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
 
         var cut = Render<OperatorsEdit>(parameters => parameters
             .Add(p => p.OperatorId, operatorId));
@@ -204,10 +204,10 @@ public class OperatorsEditPageTests : BaseTest
         };
 
         this.OperatorUIService.GetOperator(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(operatorModel));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(operatorModel));
 
         this.OperatorUIService.UpdateOperator(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any(), Arg<OperatorModels.EditOperatorModel>.Any())
-            .ReturnsAsync(Result.Failure("The operation failed."));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "The operation failed."));
 
         IRenderedComponent<OperatorsEdit> cut = Render<OperatorsEdit>(parameters => parameters
             .Add(p => p.OperatorId, operatorId));
@@ -231,7 +231,7 @@ public class OperatorsEditPageTests : BaseTest
         var operatorId = Guid.NewGuid();
 
         this.OperatorUIService.GetOperator(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Failure("The operation failed."));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "The operation failed."));
 
         // Act
         IRenderedComponent<OperatorsEdit> cut = Render<OperatorsEdit>(parameters => parameters
@@ -248,7 +248,7 @@ public class OperatorsEditPageTests : BaseTest
         var operatorId = Guid.NewGuid();
 
         this.OperatorUIService.GetOperator(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.NotFound("The requested resource was not found."));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.NotFound, "The requested resource was not found."));
 
         // Act
         IRenderedComponent<OperatorsEdit> cut = Render<OperatorsEdit>(parameters => parameters
@@ -274,7 +274,7 @@ public class OperatorsEditPageTests : BaseTest
         };
 
         this.OperatorUIService.GetOperator(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(operatorModel));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(operatorModel));
 
         // Setup a delayed response to capture the saving state
         TaskCompletionSource<Result> tcs = new TaskCompletionSource<Result>();
@@ -296,6 +296,6 @@ public class OperatorsEditPageTests : BaseTest
         cut.Markup.ShouldContain("Saving...");
 
         // Complete the operation
-        tcs.SetResult(Result.Success());
+        tcs.SetResult(TransactionProcessing.UnionResults.Results.Ok());
     }
 }

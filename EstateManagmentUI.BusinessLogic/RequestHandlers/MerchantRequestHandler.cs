@@ -81,17 +81,17 @@ public class MerchantRequestHandler : IRequestHandler<MerchantQueries.GetMerchan
     public async Task<Result> Handle(MerchantCommands.UpdateMerchantCommand request,
                                      CancellationToken cancellationToken) {
         Result updateMerchantResult = await this.ApiClient.UpdateMerchant(request, cancellationToken);
-        if (updateMerchantResult.IsFailed)
+        if (!updateMerchantResult.IsSuccess())
             return ResultHelpers.CreateFailure(updateMerchantResult);
 
         Result updateMerchantAddressResult = await this.ApiClient.UpdateMerchantAddress(request, cancellationToken);
-        if (updateMerchantAddressResult.IsFailed)
+        if (!updateMerchantAddressResult.IsSuccess())
             return ResultHelpers.CreateFailure(updateMerchantAddressResult);
         Result updateMerchantContactResult = await this.ApiClient.UpdateMerchantContact(request, cancellationToken);
-        if (updateMerchantContactResult.IsFailed)
+        if (!updateMerchantContactResult.IsSuccess())
             return ResultHelpers.CreateFailure(updateMerchantContactResult);
 
-        return Result.Success();
+        return TransactionProcessing.UnionResults.Results.Ok();
     }
 
     public async Task<Result> Handle(MerchantCommands.UpdateMerchantOpeningHoursCommand request,

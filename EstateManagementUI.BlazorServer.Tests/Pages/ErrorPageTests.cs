@@ -1,5 +1,6 @@
 using Bunit;
 using EstateManagementUI.BlazorServer.Components.Pages;
+using Error = EstateManagementUI.BlazorServer.Components.Pages.Error;
 using EstateManagementUI.BlazorServer.Tests.Pages.FileProcessing;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;

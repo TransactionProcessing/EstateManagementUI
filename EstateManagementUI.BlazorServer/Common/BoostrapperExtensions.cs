@@ -21,6 +21,7 @@ using System.Data.SqlTypes;
 using System.Reflection;
 using System.Security.Claims;
 using System.Security.Cryptography.X509Certificates;
+using TransactionProcessing.CertificateDefaults;
 using TransactionProcessor.Client;
 
 namespace EstateManagementUI.BlazorServer.Common;
@@ -63,7 +64,7 @@ public static class BoostrapperExtensions {
 
     public static WebApplicationBuilder ConfigureKestrel(this WebApplicationBuilder builder) {
         // Use the configured URLs (hosting.json by default, ASPNETCORE_URLS for test overrides).
-        var urls = builder.Configuration["ASPNETCORE_URLS"] ?? builder.Configuration["urls"];
+        /*var urls = builder.Configuration["ASPNETCORE_URLS"] ?? builder.Configuration["urls"];
         if (!string.IsNullOrWhiteSpace(urls))
         {
             builder.WebHost.UseUrls(urls);
@@ -116,7 +117,14 @@ public static class BoostrapperExtensions {
                     }
                 }
             });
+        });*/
+
+        builder.WebHost.ConfigureTransactionProcessingHttps();
+        builder.WebHost.ConfigureKestrel(options =>
+        {
+            options.ListenAnyIP(5004, listenOptions => listenOptions.UseHttps());
         });
+
         return builder;
     }
 
