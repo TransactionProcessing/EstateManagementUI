@@ -49,7 +49,7 @@ public sealed class LocalAppHost : IAsyncDisposable
         startInfo.Environment["AppSettings__TestMode"] = "BackedByTestDataStore";
         startInfo.Environment["ASPNETCORE_URLS"] = BaseUri.ToString();
         startInfo.Environment["ServiceOptions__KestrelOptions__Path"] = Path.GetFullPath(
-            Path.Combine(Path.GetDirectoryName(_projectPath)!, "..", "EstateManagementUI.BlazorServer", "Certificates", "aspnetapp-root-cert.pfx"));
+            Path.Combine(Path.GetDirectoryName(_projectPath)!, "Certificates", "aspnetapp-root-cert.pfx"));
         startInfo.Environment["ServiceOptions__KestrelOptions__Password"] = "password";
 
         void WriteProcessLine(object? _, DataReceivedEventArgs e)

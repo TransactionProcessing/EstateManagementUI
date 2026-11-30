@@ -17,7 +17,14 @@ public sealed class AppHostHooks
     [BeforeTestRun]
     public static async Task BeforeTestRun()
     {
-        var projectPath = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, @"..\..\..\..\EstateManagementUI.BlazorServer\EstateManagementUI.BlazorServer.csproj"));
+        var projectPath = Path.GetFullPath(Path.Combine(
+            AppContext.BaseDirectory,
+            "..",
+            "..",
+            "..",
+            "..",
+            "EstateManagementUI.BlazorServer",
+            "EstateManagementUI.BlazorServer.csproj"));
         _appHost = new LocalAppHost(projectPath);
         await _appHost.StartAsync();
     }
