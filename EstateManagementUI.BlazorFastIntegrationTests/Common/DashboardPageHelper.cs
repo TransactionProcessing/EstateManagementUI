@@ -1934,13 +1934,13 @@ public sealed class DashboardPageHelper
     private string ResolveBaseUrl()
     {
         var hostPort = this.TestingContext.DockerHelper.GetHostPort(ContainerType.EstateManagementUI);
-        return $"http://127.0.0.1:{hostPort}";
+        return $"https://127.0.0.1:{hostPort}";
     }
 
     private string ResolveEstateManagementBaseUrl()
     {
         var hostPort = this.TestingContext.DockerHelper.GetHostPort(ContainerType.EstateManagementUI);
-        return $"http://127.0.0.1:{hostPort}";
+        return $"https://127.0.0.1:{hostPort}";
     }
 
     private async Task RunWithFailureArtifactsAsync(Func<Task> action, string context)
