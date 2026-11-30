@@ -207,7 +207,7 @@ namespace EstateManagementUI.IntegrationTests.Common
             String TestHostServiceBaseAddressResolver(String api) => $"http://127.0.0.1:{this.TestHostServicePort}";
             this.AgencyBankingClient = new AgencyBankingClient(TestHostServiceBaseAddressResolver, httpClient, this.Serialise_CamelCase, this.Deserialise_CamelCase);
             TransactionProcessing.UnionResults.Result<TokenResponse> bootstrapToken = await this.SecurityServiceClient.GetToken("management-bootstrap", "management-bootstrap-secret", CancellationToken.None);
-            if (bootstrapToken.IsFailed || String.IsNullOrWhiteSpace(bootstrapToken.Data?.AccessToken))
+            if (!bootstrapToken.IsSuccess() || String.IsNullOrWhiteSpace(bootstrapToken.Data?.AccessToken))
                 throw new InvalidOperationException("Unable to obtain the management bootstrap token for integration tests.");
             this.AccessToken = bootstrapToken.Data.AccessToken;
         }

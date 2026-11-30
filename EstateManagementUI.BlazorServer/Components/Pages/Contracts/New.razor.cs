@@ -20,7 +20,7 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Contracts
                 return;
             }
             Result result = await OnAfterRender(PermissionSection.Contract, PermissionFunction.Create, this.LoadOperators);
-            if (result.IsFailed)
+            if (!result.IsSuccess())
             {
                 return;
             }
@@ -34,13 +34,13 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Contracts
             var estateId = await GetEstateId();
             var result = await this.OperatorUiService.GetOperatorsForDropDown(CorrelationIdHelper.New(), estateId);
 
-            if (result.IsFailed) {
+            if (!result.IsSuccess()) {
                 return ResultHelpers.CreateFailure(result);
             }
 
-            operators = result.Data;
+            operators = result.GetData();
             this.isLoadingOperators = false;
-            return Result.Success();
+            return TransactionProcessing.UnionResults.Results.Ok();
 
         }
 
@@ -52,7 +52,7 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Contracts
 
             var result = await this.ContractUiService.CreateContract(CorrelationIdHelper.New(), estateId, this.model);
 
-            if (result.IsSuccess) {
+            if (result.IsSuccess()) {
                 successMessage = "Contract created successfully";
 
                 StateHasChanged();

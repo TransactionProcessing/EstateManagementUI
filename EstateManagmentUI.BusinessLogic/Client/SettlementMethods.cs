@@ -14,17 +14,17 @@ namespace EstateManagementUI.BusinessLogic.Client
                                                                              CancellationToken cancellationToken) {
             // Get a token here 
             var token = await this.GetUserToken(cancellationToken);
-            if (token.IsFailed)
+            if (!token.IsSuccess())
                 return ResultHelpers.CreateFailure(token);
 
-            var apiResult = await this.EstateReportingApiClient.GetTodaysSettlement(token.Data, request.EstateId, request.ComparisonDate, cancellationToken);
+            var apiResult = await this.EstateReportingApiClient.GetTodaysSettlement(token.GetData(), request.EstateId, request.ComparisonDate, cancellationToken);
 
-            if (apiResult.IsFailed)
+            if (!apiResult.IsSuccess())
                 return ResultHelpers.CreateFailure(apiResult);
 
-            TodaysSettlementModel todaysSettlementModel = APIModelFactory.ConvertFrom(apiResult.Data);
+            TodaysSettlementModel todaysSettlementModel = APIModelFactory.ConvertFrom(apiResult.GetData());
 
-            return Result.Success(todaysSettlementModel);
+            return TransactionProcessing.UnionResults.Results.Ok(todaysSettlementModel);
         }
     }
 }

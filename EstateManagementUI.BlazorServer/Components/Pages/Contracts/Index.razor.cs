@@ -18,7 +18,7 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Contracts
                 return;
             }
             Result result = await OnAfterRender(PermissionSection.Contract, PermissionFunction.List, this.LoadContracts);
-            if (result.IsFailed)
+            if (!result.IsSuccess())
             {
                 return;
             }
@@ -34,14 +34,14 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Contracts
 
             Result<List<ContractModels.ContractModel>> result = await this.ContractUiService.GetContracts(correlationId, estateId);
 
-            if (result.IsFailed)
+            if (!result.IsSuccess())
             {
                 return ResultHelpers.CreateFailure(result);
             }
 
-            contracts = result.Data;
+            contracts = result.GetData();
 
-            return Result.Success();
+            return TransactionProcessing.UnionResults.Results.Ok();
         }
     }
 }

@@ -18,7 +18,7 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Operators
                 return;
             }
             Result result = await OnAfterRender(PermissionSection.Operator, PermissionFunction.List, this.LoadOperators);
-            if (result.IsFailed) {
+            if (!result.IsSuccess()) {
                 return;
             }
             
@@ -33,13 +33,13 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Operators
 
             Result<List<OperatorModels.OperatorModel>> result = await this.OperatorUiService.GetOperators(correlationId, estateId);
 
-            if (result.IsFailed) {
+            if (!result.IsSuccess()) {
                 return ResultHelpers.CreateFailure(result);
             }
 
-            operators = result.Data;
+            operators = result.GetData();
 
-            return Result.Success();
+            return TransactionProcessing.UnionResults.Results.Ok();
         }
     }
 }

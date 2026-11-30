@@ -31,7 +31,7 @@ public class ContractsEditPageTests : BaseTest
         };
 
         this.ContractUIService.GetContract(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(contract));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(contract));
 
         // Act
         var cut = Render<Edit>(parameters => parameters
@@ -55,7 +55,7 @@ public class ContractsEditPageTests : BaseTest
         };
 
         this.ContractUIService.GetContract(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(contract));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(contract));
 
         // Act
         var cut = Render<Edit>(parameters => parameters
@@ -81,7 +81,7 @@ public class ContractsEditPageTests : BaseTest
         };
 
         this.ContractUIService.GetContract(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(contract));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(contract));
 
         // Act
         var cut = Render<Edit>(parameters => parameters
@@ -106,7 +106,7 @@ public class ContractsEditPageTests : BaseTest
         };
 
         this.ContractUIService.GetContract(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(contract));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(contract));
 
         // Act
         var cut = Render<Edit>(parameters => parameters
@@ -135,7 +135,7 @@ public class ContractsEditPageTests : BaseTest
         };
 
         this.ContractUIService.GetContract(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(contract));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(contract));
 
         // Act
         var cut = Render<Edit>(parameters => parameters
@@ -164,7 +164,7 @@ public class ContractsEditPageTests : BaseTest
         };
 
         this.ContractUIService.GetContract(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(contract));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(contract));
 
         // Act
         var cut = Render<Edit>(parameters => parameters
@@ -207,7 +207,7 @@ public class ContractsEditPageTests : BaseTest
         };
 
         this.ContractUIService.GetContract(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(contract));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(contract));
 
         // Act
         var cut = Render<Edit>(parameters => parameters
@@ -246,7 +246,7 @@ public class ContractsEditPageTests : BaseTest
         };
 
         this.ContractUIService.GetContract(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(contract));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(contract));
 
         // Act
         var cut = Render<Edit>(parameters => parameters
@@ -299,7 +299,7 @@ public class ContractsEditPageTests : BaseTest
         };
 
         this.ContractUIService.GetContract(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(contract));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(contract));
 
         // Act
         var cut = Render<Edit>(parameters => parameters
@@ -342,7 +342,7 @@ public class ContractsEditPageTests : BaseTest
         };
 
         this.ContractUIService.GetContract(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(contract));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(contract));
 
         // Act
         var cut = Render<Edit>(parameters => parameters
@@ -373,7 +373,7 @@ public class ContractsEditPageTests : BaseTest
         };
 
         this.ContractUIService.GetContract(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(contract));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(contract));
 
         // Act
         var cut = Render<Edit>(parameters => parameters
@@ -397,7 +397,7 @@ public class ContractsEditPageTests : BaseTest
         };
 
         this.ContractUIService.GetContract(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(contract));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(contract));
 
         // Act
         var cut = Render<Edit>(parameters => parameters
@@ -428,7 +428,7 @@ public class ContractsEditPageTests : BaseTest
         };
 
         this.ContractUIService.GetContract(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(contract));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(contract));
 
         // Act
         var cut = Render<Edit>(parameters => parameters
@@ -479,7 +479,7 @@ public class ContractsEditPageTests : BaseTest
         };
 
         this.ContractUIService.GetContract(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(contract));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(contract));
 
         // Act
         var cut = Render<Edit>(parameters => parameters
@@ -541,7 +541,7 @@ public class ContractsEditPageTests : BaseTest
         };
 
         this.ContractUIService.GetContract(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(contract));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(contract));
 
         // Act
         var cut = Render<Edit>(parameters => parameters
@@ -571,7 +571,7 @@ public class ContractsEditPageTests : BaseTest
         };
 
         this.ContractUIService.GetContract(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(contract));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(contract));
 
         // Act
         var cut = Render<Edit>(parameters => parameters
@@ -597,7 +597,7 @@ public class ContractsEditPageTests : BaseTest
         };
 
         this.ContractUIService.GetContract(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(contract));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(contract));
 
         // Act
         var cut = Render<Edit>(parameters => parameters
@@ -624,7 +624,7 @@ public class ContractsEditPageTests : BaseTest
         };
 
         this.ContractUIService.GetContract(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(contract));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(contract));
 
         // Act
         var cut = Render<Edit>(parameters => parameters
@@ -666,7 +666,7 @@ public class ContractsEditPageTests : BaseTest
         };
 
         this.ContractUIService.GetContract(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(contract));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(contract));
 
         // Act
         var cut = Render<Edit>(parameters => parameters
@@ -702,7 +702,7 @@ public class ContractsEditPageTests : BaseTest
         };
 
         this.ContractUIService.GetContract(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(contract));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(contract));
 
         // Act
         var cut = Render<Edit>(parameters => parameters
@@ -750,7 +750,7 @@ public class ContractsEditPageTests : BaseTest
         };
 
         this.ContractUIService.GetContract(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(contract));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(contract));
 
         // Act
         var cut = Render<Edit>(parameters => parameters
@@ -805,7 +805,7 @@ public class ContractsEditPageTests : BaseTest
         };
 
         this.ContractUIService.GetContract(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(contract));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(contract));
 
         // Act
         var cut = Render<Edit>(parameters => parameters
@@ -854,7 +854,7 @@ public class ContractsEditPageTests : BaseTest
         };
 
         this.ContractUIService.GetContract(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(contract));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(contract));
 
         // Act
         var cut = Render<Edit>(parameters => parameters
@@ -906,7 +906,7 @@ public class ContractsEditPageTests : BaseTest
         };
 
         this.ContractUIService.GetContract(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(contract));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(contract));
 
         // Act
         var cut = Render<Edit>(parameters => parameters
@@ -934,7 +934,7 @@ public class ContractsEditPageTests : BaseTest
         };
 
         this.ContractUIService.GetContract(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(contract));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(contract));
 
         // Act
         var cut = Render<Edit>(parameters => parameters
@@ -983,7 +983,7 @@ public class ContractsEditPageTests : BaseTest
         };
 
         this.ContractUIService.GetContract(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(contract));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(contract));
 
         // Act
         var cut = Render<Edit>(parameters => parameters
@@ -1041,7 +1041,7 @@ public class ContractsEditPageTests : BaseTest
         };
 
         this.ContractUIService.GetContract(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(contract));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(contract));
 
         // Act
         var cut = Render<Edit>(parameters => parameters
@@ -1100,7 +1100,7 @@ public class ContractsEditPageTests : BaseTest
         };
 
         this.ContractUIService.GetContract(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(contract));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(contract));
 
         // Act
         var cut = Render<Edit>(parameters => parameters
@@ -1147,19 +1147,19 @@ public class ContractsEditPageTests : BaseTest
         };
 
         this.ContractUIService.GetContract(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(contract));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(contract));
 
         this.ContractUIService.AddProductToContract(
                 Arg<CorrelationId>.Any(),
                 Arg<Guid>.Any(),
                 Arg<Guid>.Any(),
                 Arg<ContractModels.AddProductModel>.Any())
-            .ReturnsAsync(Result.Success())
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok())
             .Callback((_, _, _, _) =>
             {
                 // After successful add, GetContract should return updated contract
                 this.ContractUIService.GetContract(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-                    .ReturnsAsync(Result.Success(contractWithProduct));
+                    .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(contractWithProduct));
                 return Task.CompletedTask;
             });
 
@@ -1272,7 +1272,7 @@ public class ContractsEditPageTests : BaseTest
         };
 
         this.ContractUIService.GetContract(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(contract));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(contract));
 
         this.ContractUIService.AddTransactionFeeToProduct(
                 Arg<CorrelationId>.Any(),
@@ -1280,12 +1280,12 @@ public class ContractsEditPageTests : BaseTest
                 Arg<Guid>.Any(),
                 Arg<Guid>.Any(),
                 Arg<ContractModels.AddTransactionFeeModel>.Any())
-            .ReturnsAsync(Result.Success())
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok())
             .Callback((_, _, _, _, _) =>
             {
                 // After successful add, GetContract should return updated contract
                 this.ContractUIService.GetContract(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-                    .ReturnsAsync(Result.Success(contractWithFee));
+                    .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(contractWithFee));
                 return Task.CompletedTask;
             });
 
@@ -1376,7 +1376,7 @@ public class ContractsEditPageTests : BaseTest
         };
 
         this.ContractUIService.GetContract(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(contract));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(contract));
 
         // Act
         var cut = Render<Edit>(parameters => parameters
@@ -1454,7 +1454,7 @@ public class ContractsEditPageTests : BaseTest
         };
 
         this.ContractUIService.GetContract(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(contract));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(contract));
 
         this.ContractUIService.RemoveTransactionFeeFromProduct(
                 Arg<CorrelationId>.Any(),
@@ -1462,12 +1462,12 @@ public class ContractsEditPageTests : BaseTest
                 Arg<Guid>.Any(),
                 Arg<Guid>.Any(),
                 Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success())
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok())
             .Callback((_, _, _, _, _) =>
             {
                 // After successful removal, GetContract should return updated contract
                 this.ContractUIService.GetContract(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-                    .ReturnsAsync(Result.Success(contractWithoutFee));
+                    .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(contractWithoutFee));
                 return Task.CompletedTask;
             });
 

@@ -32,13 +32,13 @@ public class MerchantRequestHandlerTests
         };
 
         _mockApiClient.GetMerchants(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success(merchants));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(merchants));
 
         var result = await _handler.Handle(query, CancellationToken.None);
 
-        result.IsSuccess.ShouldBeTrue();
-        result.Data.ShouldNotBeNull();
-        result.Data!.Count.ShouldBe(1);
+        result.IsSuccess().ShouldBeTrue();
+        result.GetData().ShouldNotBeNull();
+        result.GetData()!.Count.ShouldBe(1);
         _mockApiClient.GetMerchants(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
 
@@ -48,11 +48,11 @@ public class MerchantRequestHandlerTests
         var query = new MerchantQueries.GetMerchantsQuery(CorrelationIdHelper.New(), Guid.NewGuid(), null, null, null, null, null);
 
         _mockApiClient.GetMerchants(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("api error"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "api error"));
 
         var result = await _handler.Handle(query, CancellationToken.None);
 
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
         _mockApiClient.GetMerchants(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
 
@@ -69,13 +69,13 @@ public class MerchantRequestHandlerTests
         var merchant = new MerchantModels.MerchantModel { MerchantId = merchantId, MerchantName = "Merchant1" };
 
         _mockApiClient.GetMerchant(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success(merchant));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(merchant));
 
         var result = await _handler.Handle(query, CancellationToken.None);
 
-        result.IsSuccess.ShouldBeTrue();
-        result.Data.ShouldNotBeNull();
-        result.Data!.MerchantId.ShouldBe(merchantId);
+        result.IsSuccess().ShouldBeTrue();
+        result.GetData().ShouldNotBeNull();
+        result.GetData()!.MerchantId.ShouldBe(merchantId);
         _mockApiClient.GetMerchant(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
 
@@ -85,11 +85,11 @@ public class MerchantRequestHandlerTests
         var query = new MerchantQueries.GetMerchantQuery(CorrelationIdHelper.New(), Guid.NewGuid(), Guid.NewGuid());
 
         _mockApiClient.GetMerchant(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("api error"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "api error"));
 
         var result = await _handler.Handle(query, CancellationToken.None);
 
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
         _mockApiClient.GetMerchant(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
 
@@ -108,13 +108,13 @@ public class MerchantRequestHandlerTests
         };
 
         _mockApiClient.GetRecentMerchants(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success(recentMerchants));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(recentMerchants));
 
         var result = await _handler.Handle(query, CancellationToken.None);
 
-        result.IsSuccess.ShouldBeTrue();
-        result.Data.ShouldNotBeNull();
-        result.Data!.Count.ShouldBe(1);
+        result.IsSuccess().ShouldBeTrue();
+        result.GetData().ShouldNotBeNull();
+        result.GetData()!.Count.ShouldBe(1);
         _mockApiClient.GetRecentMerchants(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
 
@@ -124,11 +124,11 @@ public class MerchantRequestHandlerTests
         var query = new MerchantQueries.GetRecentMerchantsQuery(CorrelationIdHelper.New(), Guid.NewGuid());
 
         _mockApiClient.GetRecentMerchants(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("api error"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "api error"));
 
         var result = await _handler.Handle(query, CancellationToken.None);
 
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
         _mockApiClient.GetRecentMerchants(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
 
@@ -149,13 +149,13 @@ public class MerchantRequestHandlerTests
         };
 
         _mockApiClient.GetMerchantKpi(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success(kpi));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(kpi));
 
         var result = await _handler.Handle(query, CancellationToken.None);
 
-        result.IsSuccess.ShouldBeTrue();
-        result.Data.ShouldNotBeNull();
-        result.Data!.MerchantsWithSaleInLastHour.ShouldBe(10);
+        result.IsSuccess().ShouldBeTrue();
+        result.GetData().ShouldNotBeNull();
+        result.GetData()!.MerchantsWithSaleInLastHour.ShouldBe(10);
         _mockApiClient.GetMerchantKpi(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
 
@@ -165,11 +165,11 @@ public class MerchantRequestHandlerTests
         var query = new MerchantQueries.GetMerchantKpiQuery(CorrelationIdHelper.New(), Guid.NewGuid());
 
         _mockApiClient.GetMerchantKpi(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("api error"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "api error"));
 
         var result = await _handler.Handle(query, CancellationToken.None);
 
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
         _mockApiClient.GetMerchantKpi(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
 
@@ -188,13 +188,13 @@ public class MerchantRequestHandlerTests
         };
 
         _mockApiClient.GetMerchants(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success(merchants));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(merchants));
 
         var result = await _handler.Handle(query, CancellationToken.None);
 
-        result.IsSuccess.ShouldBeTrue();
-        result.Data.ShouldNotBeNull();
-        result.Data!.Count.ShouldBe(1);
+        result.IsSuccess().ShouldBeTrue();
+        result.GetData().ShouldNotBeNull();
+        result.GetData()!.Count.ShouldBe(1);
         _mockApiClient.GetMerchants(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
 
@@ -204,11 +204,11 @@ public class MerchantRequestHandlerTests
         var query = new MerchantQueries.GetMerchantsForDropDownQuery(CorrelationIdHelper.New(), Guid.NewGuid());
 
         _mockApiClient.GetMerchants(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("api error"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "api error"));
 
         var result = await _handler.Handle(query, CancellationToken.None);
 
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
         _mockApiClient.GetMerchants(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
 
@@ -228,13 +228,13 @@ public class MerchantRequestHandlerTests
         };
 
         _mockApiClient.GetMerchantContracts(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success(contracts));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(contracts));
 
         var result = await _handler.Handle(query, CancellationToken.None);
 
-        result.IsSuccess.ShouldBeTrue();
-        result.Data.ShouldNotBeNull();
-        result.Data!.Count.ShouldBe(1);
+        result.IsSuccess().ShouldBeTrue();
+        result.GetData().ShouldNotBeNull();
+        result.GetData()!.Count.ShouldBe(1);
         _mockApiClient.GetMerchantContracts(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
 
@@ -244,11 +244,11 @@ public class MerchantRequestHandlerTests
         var query = new MerchantQueries.GetMerchantContractsQuery(CorrelationIdHelper.New(), Guid.NewGuid(), Guid.NewGuid());
 
         _mockApiClient.GetMerchantContracts(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("api error"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "api error"));
 
         var result = await _handler.Handle(query, CancellationToken.None);
 
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
         _mockApiClient.GetMerchantContracts(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
 
@@ -268,13 +268,13 @@ public class MerchantRequestHandlerTests
         };
 
         _mockApiClient.GetMerchantOperators(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success(operators));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(operators));
 
         var result = await _handler.Handle(query, CancellationToken.None);
 
-        result.IsSuccess.ShouldBeTrue();
-        result.Data.ShouldNotBeNull();
-        result.Data!.Count.ShouldBe(1);
+        result.IsSuccess().ShouldBeTrue();
+        result.GetData().ShouldNotBeNull();
+        result.GetData()!.Count.ShouldBe(1);
         _mockApiClient.GetMerchantOperators(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
 
@@ -284,11 +284,11 @@ public class MerchantRequestHandlerTests
         var query = new MerchantQueries.GetMerchantOperatorsQuery(CorrelationIdHelper.New(), Guid.NewGuid(), Guid.NewGuid());
 
         _mockApiClient.GetMerchantOperators(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("api error"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "api error"));
 
         var result = await _handler.Handle(query, CancellationToken.None);
 
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
         _mockApiClient.GetMerchantOperators(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
 
@@ -308,13 +308,13 @@ public class MerchantRequestHandlerTests
         };
 
         _mockApiClient.GetMerchantDevices(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success(devices));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(devices));
 
         var result = await _handler.Handle(query, CancellationToken.None);
 
-        result.IsSuccess.ShouldBeTrue();
-        result.Data.ShouldNotBeNull();
-        result.Data!.Count.ShouldBe(1);
+        result.IsSuccess().ShouldBeTrue();
+        result.GetData().ShouldNotBeNull();
+        result.GetData()!.Count.ShouldBe(1);
         _mockApiClient.GetMerchantDevices(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
 
@@ -324,11 +324,11 @@ public class MerchantRequestHandlerTests
         var query = new MerchantQueries.GetMerchantDevicesQuery(CorrelationIdHelper.New(), Guid.NewGuid(), Guid.NewGuid());
 
         _mockApiClient.GetMerchantDevices(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("api error"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "api error"));
 
         var result = await _handler.Handle(query, CancellationToken.None);
 
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
         _mockApiClient.GetMerchantDevices(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
 
@@ -342,11 +342,11 @@ public class MerchantRequestHandlerTests
         var command = new MerchantCommands.AddMerchantDeviceCommand(CorrelationIdHelper.New(), Guid.NewGuid(), Guid.NewGuid(), "DEVICE001");
 
         _mockApiClient.AddDeviceToMerchant(command, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success());
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
 
         var result = await _handler.Handle(command, CancellationToken.None);
 
-        result.IsSuccess.ShouldBeTrue();
+        result.IsSuccess().ShouldBeTrue();
         _mockApiClient.AddDeviceToMerchant(command, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
 
@@ -356,11 +356,11 @@ public class MerchantRequestHandlerTests
         var command = new MerchantCommands.AddMerchantDeviceCommand(CorrelationIdHelper.New(), Guid.NewGuid(), Guid.NewGuid(), "DEVICE001");
 
         _mockApiClient.AddDeviceToMerchant(command, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("api error"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "api error"));
 
         var result = await _handler.Handle(command, CancellationToken.None);
 
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
         _mockApiClient.AddDeviceToMerchant(command, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
 
@@ -374,11 +374,11 @@ public class MerchantRequestHandlerTests
         var command = new MerchantCommands.AddOperatorToMerchantCommand(CorrelationIdHelper.New(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "M001", "T001");
 
         _mockApiClient.AddOperatorToMerchant(command, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success());
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
 
         var result = await _handler.Handle(command, CancellationToken.None);
 
-        result.IsSuccess.ShouldBeTrue();
+        result.IsSuccess().ShouldBeTrue();
         _mockApiClient.AddOperatorToMerchant(command, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
 
@@ -388,11 +388,11 @@ public class MerchantRequestHandlerTests
         var command = new MerchantCommands.AddOperatorToMerchantCommand(CorrelationIdHelper.New(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "M001", "T001");
 
         _mockApiClient.AddOperatorToMerchant(command, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("api error"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "api error"));
 
         var result = await _handler.Handle(command, CancellationToken.None);
 
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
         _mockApiClient.AddOperatorToMerchant(command, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
 
@@ -408,11 +408,11 @@ public class MerchantRequestHandlerTests
         var command = new MerchantCommands.CreateMerchantCommand(CorrelationIdHelper.New(), Guid.NewGuid(), Guid.NewGuid(), "Merchant1", "Immediate", address, contact);
 
         _mockApiClient.CreateMerchant(command, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success());
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
 
         var result = await _handler.Handle(command, CancellationToken.None);
 
-        result.IsSuccess.ShouldBeTrue();
+        result.IsSuccess().ShouldBeTrue();
         _mockApiClient.CreateMerchant(command, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
 
@@ -424,11 +424,11 @@ public class MerchantRequestHandlerTests
         var command = new MerchantCommands.CreateMerchantCommand(CorrelationIdHelper.New(), Guid.NewGuid(), Guid.NewGuid(), "Merchant1", "Immediate", address, contact);
 
         _mockApiClient.CreateMerchant(command, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("api error"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "api error"));
 
         var result = await _handler.Handle(command, CancellationToken.None);
 
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
         _mockApiClient.CreateMerchant(command, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
 
@@ -442,11 +442,11 @@ public class MerchantRequestHandlerTests
         var command = new MerchantCommands.MakeMerchantDepositCommand(CorrelationIdHelper.New(), Guid.NewGuid(), Guid.NewGuid(), 100.00m, DateTime.UtcNow, "REF001");
 
         _mockApiClient.MakeMerchantDeposit(command, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success());
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
 
         var result = await _handler.Handle(command, CancellationToken.None);
 
-        result.IsSuccess.ShouldBeTrue();
+        result.IsSuccess().ShouldBeTrue();
         _mockApiClient.MakeMerchantDeposit(command, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
 
@@ -456,11 +456,11 @@ public class MerchantRequestHandlerTests
         var command = new MerchantCommands.MakeMerchantDepositCommand(CorrelationIdHelper.New(), Guid.NewGuid(), Guid.NewGuid(), 100.00m, DateTime.UtcNow, "REF001");
 
         _mockApiClient.MakeMerchantDeposit(command, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("api error"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "api error"));
 
         var result = await _handler.Handle(command, CancellationToken.None);
 
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
         _mockApiClient.MakeMerchantDeposit(command, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
 
@@ -481,11 +481,11 @@ public class MerchantRequestHandlerTests
                 new MerchantCommands.OpeningHours("0800", "1700")));
 
         _mockApiClient.UpdateMerchantOpeningHours(command, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success());
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
 
         var result = await _handler.Handle(command, CancellationToken.None);
 
-        result.IsSuccess.ShouldBeTrue();
+        result.IsSuccess().ShouldBeTrue();
         _mockApiClient.UpdateMerchantOpeningHours(command, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
 
@@ -502,11 +502,11 @@ public class MerchantRequestHandlerTests
                 new MerchantCommands.OpeningHours("0800", "1700")));
 
         _mockApiClient.UpdateMerchantOpeningHours(command, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("api error"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "api error"));
 
         var result = await _handler.Handle(command, CancellationToken.None);
 
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
         _mockApiClient.UpdateMerchantOpeningHours(command, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
 
@@ -520,11 +520,11 @@ public class MerchantRequestHandlerTests
         var command = new MerchantCommands.RemoveContractFromMerchantCommand(CorrelationIdHelper.New(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
 
         _mockApiClient.RemoveContractFromMerchant(command, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success());
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
 
         var result = await _handler.Handle(command, CancellationToken.None);
 
-        result.IsSuccess.ShouldBeTrue();
+        result.IsSuccess().ShouldBeTrue();
         _mockApiClient.RemoveContractFromMerchant(command, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
 
@@ -534,11 +534,11 @@ public class MerchantRequestHandlerTests
         var command = new MerchantCommands.RemoveContractFromMerchantCommand(CorrelationIdHelper.New(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
 
         _mockApiClient.RemoveContractFromMerchant(command, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("api error"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "api error"));
 
         var result = await _handler.Handle(command, CancellationToken.None);
 
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
         _mockApiClient.RemoveContractFromMerchant(command, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
 
@@ -552,11 +552,11 @@ public class MerchantRequestHandlerTests
         var command = new MerchantCommands.RemoveOperatorFromMerchantCommand(CorrelationIdHelper.New(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
 
         _mockApiClient.RemoveOperatorFromMerchant(command, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success());
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
 
         var result = await _handler.Handle(command, CancellationToken.None);
 
-        result.IsSuccess.ShouldBeTrue();
+        result.IsSuccess().ShouldBeTrue();
         _mockApiClient.RemoveOperatorFromMerchant(command, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
 
@@ -566,11 +566,11 @@ public class MerchantRequestHandlerTests
         var command = new MerchantCommands.RemoveOperatorFromMerchantCommand(CorrelationIdHelper.New(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
 
         _mockApiClient.RemoveOperatorFromMerchant(command, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("api error"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "api error"));
 
         var result = await _handler.Handle(command, CancellationToken.None);
 
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
         _mockApiClient.RemoveOperatorFromMerchant(command, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
 
@@ -584,11 +584,11 @@ public class MerchantRequestHandlerTests
         var command = new MerchantCommands.SwapMerchantDeviceCommand(CorrelationIdHelper.New(), Guid.NewGuid(), Guid.NewGuid(), "OLD001", "NEW001");
 
         _mockApiClient.SwapMerchantDevice(command, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success());
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
 
         var result = await _handler.Handle(command, CancellationToken.None);
 
-        result.IsSuccess.ShouldBeTrue();
+        result.IsSuccess().ShouldBeTrue();
         _mockApiClient.SwapMerchantDevice(command, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
 
@@ -598,11 +598,11 @@ public class MerchantRequestHandlerTests
         var command = new MerchantCommands.SwapMerchantDeviceCommand(CorrelationIdHelper.New(), Guid.NewGuid(), Guid.NewGuid(), "OLD001", "NEW001");
 
         _mockApiClient.SwapMerchantDevice(command, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("api error"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "api error"));
 
         var result = await _handler.Handle(command, CancellationToken.None);
 
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
         _mockApiClient.SwapMerchantDevice(command, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
 
@@ -616,11 +616,11 @@ public class MerchantRequestHandlerTests
         var command = new MerchantCommands.AssignContractToMerchantCommand(CorrelationIdHelper.New(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
 
         _mockApiClient.AddContractToMerchant(command, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success());
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
 
         var result = await _handler.Handle(command, CancellationToken.None);
 
-        result.IsSuccess.ShouldBeTrue();
+        result.IsSuccess().ShouldBeTrue();
         _mockApiClient.AddContractToMerchant(command, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
 
@@ -630,11 +630,11 @@ public class MerchantRequestHandlerTests
         var command = new MerchantCommands.AssignContractToMerchantCommand(CorrelationIdHelper.New(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
 
         _mockApiClient.AddContractToMerchant(command, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("api error"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "api error"));
 
         var result = await _handler.Handle(command, CancellationToken.None);
 
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
         _mockApiClient.AddContractToMerchant(command, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
 
@@ -650,15 +650,15 @@ public class MerchantRequestHandlerTests
         var command = new MerchantCommands.UpdateMerchantCommand(CorrelationIdHelper.New(), Guid.NewGuid(), Guid.NewGuid(), "Merchant1", "Immediate", address, contact);
 
         _mockApiClient.UpdateMerchant(command, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success());
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
         _mockApiClient.UpdateMerchantAddress(command, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success());
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
         _mockApiClient.UpdateMerchantContact(command, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success());
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
 
         var result = await _handler.Handle(command, CancellationToken.None);
 
-        result.IsSuccess.ShouldBeTrue();
+        result.IsSuccess().ShouldBeTrue();
         _mockApiClient.UpdateMerchant(command, Arg<CancellationToken>.Any()).Called(Count.Once());
         _mockApiClient.UpdateMerchantAddress(command, Arg<CancellationToken>.Any()).Called(Count.Once());
         _mockApiClient.UpdateMerchantContact(command, Arg<CancellationToken>.Any()).Called(Count.Once());
@@ -672,11 +672,11 @@ public class MerchantRequestHandlerTests
         var command = new MerchantCommands.UpdateMerchantCommand(CorrelationIdHelper.New(), Guid.NewGuid(), Guid.NewGuid(), "Merchant1", "Immediate", address, contact);
 
         _mockApiClient.UpdateMerchant(command, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("update merchant failed"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "update merchant failed"));
 
         var result = await _handler.Handle(command, CancellationToken.None);
 
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
         _mockApiClient.UpdateMerchant(command, Arg<CancellationToken>.Any()).Called(Count.Once());
         _mockApiClient.UpdateMerchantAddress(command, Arg<CancellationToken>.Any()).Called(Count.Never());
         _mockApiClient.UpdateMerchantContact(command, Arg<CancellationToken>.Any()).Called(Count.Never());
@@ -690,13 +690,13 @@ public class MerchantRequestHandlerTests
         var command = new MerchantCommands.UpdateMerchantCommand(CorrelationIdHelper.New(), Guid.NewGuid(), Guid.NewGuid(), "Merchant1", "Immediate", address, contact);
 
         _mockApiClient.UpdateMerchant(command, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success());
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
         _mockApiClient.UpdateMerchantAddress(command, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("update address failed"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "update address failed"));
 
         var result = await _handler.Handle(command, CancellationToken.None);
 
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
         _mockApiClient.UpdateMerchant(command, Arg<CancellationToken>.Any()).Called(Count.Once());
         _mockApiClient.UpdateMerchantAddress(command, Arg<CancellationToken>.Any()).Called(Count.Once());
         _mockApiClient.UpdateMerchantContact(command, Arg<CancellationToken>.Any()).Called(Count.Never());
@@ -710,15 +710,15 @@ public class MerchantRequestHandlerTests
         var command = new MerchantCommands.UpdateMerchantCommand(CorrelationIdHelper.New(), Guid.NewGuid(), Guid.NewGuid(), "Merchant1", "Immediate", address, contact);
 
         _mockApiClient.UpdateMerchant(command, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success());
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
         _mockApiClient.UpdateMerchantAddress(command, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success());
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
         _mockApiClient.UpdateMerchantContact(command, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("update contact failed"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "update contact failed"));
 
         var result = await _handler.Handle(command, CancellationToken.None);
 
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
         _mockApiClient.UpdateMerchant(command, Arg<CancellationToken>.Any()).Called(Count.Once());
         _mockApiClient.UpdateMerchantAddress(command, Arg<CancellationToken>.Any()).Called(Count.Once());
         _mockApiClient.UpdateMerchantContact(command, Arg<CancellationToken>.Any()).Called(Count.Once());

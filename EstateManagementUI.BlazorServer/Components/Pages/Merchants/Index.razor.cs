@@ -85,7 +85,7 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Merchants
                 return;
             }
             Result result = await OnAfterRender(PermissionSection.Merchant, PermissionFunction.List, this.LoadMerchants);
-            if (result.IsFailed)
+            if (!result.IsSuccess())
             {
                 return;
             }
@@ -104,14 +104,14 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Merchants
             }
 
             var result = await this.MerchantUiService.GetMerchants(correlationId, estateId, this._filterName, this._filterReference, settlementScheduleFilter, this._filterRegion, this._filterPostcode);
-            if (result.IsFailed) {
+            if (!result.IsSuccess()) {
                 return ResultHelpers.CreateFailure(result);
             }
 
-            allMerchants = result.Data;
+            allMerchants = result.GetData();
             this.UpdatePagedMerchants();
 
-            return Result.Success();
+            return TransactionProcessing.UnionResults.Results.Ok();
         }
         
         private void UpdatePagedMerchants()
@@ -170,7 +170,7 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Merchants
             CorrelationId correlationId = new(Guid.NewGuid());
             Guid estateId = await this.GetEstateId();
             Result<MerchantModels.MerchantModel> getMerchantResult = await this.MerchantUiService.GetMerchant(correlationId, estateId, merchantId);
-            depositModalMerchantName = getMerchantResult.IsSuccess ? getMerchantResult.Data.MerchantName : null;
+            depositModalMerchantName = getMerchantResult.IsSuccess() ? getMerchantResult.GetData().MerchantName : null;
 
             showDepositModal = true;
         }
@@ -194,7 +194,7 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Merchants
 
             Result result = await this.MerchantUiService.MakeMerchantDeposit(correlationId, estateId, depositMerchantId, depositModel);
 
-            if (result.IsSuccess)
+            if (result.IsSuccess())
             {
                 depositSuccessMessage = "Deposit recorded successfully";
                 StateHasChanged();

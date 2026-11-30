@@ -42,16 +42,16 @@ namespace EstateManagementUI.BusinessLogic.Client
                                                                                 CancellationToken cancellationToken) {
 
             var token = await this.GetUserToken(cancellationToken);
-            if (token.IsFailed)
+            if (!token.IsSuccess())
                 return ResultHelpers.CreateFailure(token);
-            Result<List<ComparisonDate>> apiResult = await this.EstateReportingApiClient.GetComparisonDates(token.Data, request.EstateId, cancellationToken);
+            Result<List<ComparisonDate>> apiResult = await this.EstateReportingApiClient.GetComparisonDates(token.GetData(), request.EstateId, cancellationToken);
 
-            if (apiResult.IsFailed)
+            if (!apiResult.IsSuccess())
                 return ResultHelpers.CreateFailure(apiResult);
 
-            List<ComparisonDateModel> comparisonDates = APIModelFactory.ConvertFrom(apiResult.Data);
+            List<ComparisonDateModel> comparisonDates = APIModelFactory.ConvertFrom(apiResult.GetData());
 
-            return Result.Success(comparisonDates);
+            return TransactionProcessing.UnionResults.Results.Ok(comparisonDates);
         }
 
         private async Task<Result<String>> GetUserToken(CancellationToken cancellationToken) {

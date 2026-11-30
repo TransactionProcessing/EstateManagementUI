@@ -20,9 +20,9 @@ public class CalendarUIService : ICalendarUIService {
     public async Task<Result<List<ComparisonDateModel>>> GetComparisonDates(CorrelationId correlationId, Guid estateId) {
         var query = new DateQueries.GetComparisonDatesQuery(correlationId, estateId);
         var result = await this.Mediator.Send(query);
-        if (result.IsFailed)
+        if (!result.IsSuccess())
             return ResultHelpers.CreateFailure(result);
-        var comparisonDates = ModelFactory.ConvertFrom(result.Data);
-        return Result.Success(comparisonDates);
+        var comparisonDates = ModelFactory.ConvertFrom(result.GetData());
+        return TransactionProcessing.UnionResults.Results.Ok(comparisonDates);
     }
 }

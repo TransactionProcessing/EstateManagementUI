@@ -32,17 +32,17 @@ public class OperatorRequestHandlerTests
 
         _mockApiClient
             .GetOperators(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success(operators));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(operators));
 
         // Act
         var result = await _handler.Handle(query, CancellationToken.None);
 
         // Assert
-        result.IsSuccess.ShouldBeTrue();
-        result.Data.ShouldNotBeNull();
-        result.Data!.Count.ShouldBe(2);
-        result.Data[0].Name.ShouldBe("Operator1");
-        result.Data[1].Name.ShouldBe("Operator2");
+        result.IsSuccess().ShouldBeTrue();
+        result.GetData().ShouldNotBeNull();
+        result.GetData()!.Count.ShouldBe(2);
+        result.GetData()[0].Name.ShouldBe("Operator1");
+        result.GetData()[1].Name.ShouldBe("Operator2");
 
         _mockApiClient.GetOperators(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
@@ -55,13 +55,13 @@ public class OperatorRequestHandlerTests
 
         _mockApiClient
             .GetOperators(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("api error"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "api error"));
 
         // Act
         var result = await _handler.Handle(query, CancellationToken.None);
 
         // Assert
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
 
         _mockApiClient.GetOperators(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
@@ -82,16 +82,16 @@ public class OperatorRequestHandlerTests
 
         _mockApiClient
             .GetOperator(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success(operatorModel));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(operatorModel));
 
         // Act
         var result = await _handler.Handle(query, CancellationToken.None);
 
         // Assert
-        result.IsSuccess.ShouldBeTrue();
-        result.Data.ShouldNotBeNull();
-        result.Data!.OperatorId.ShouldBe(operatorId);
-        result.Data.Name.ShouldBe("Operator1");
+        result.IsSuccess().ShouldBeTrue();
+        result.GetData().ShouldNotBeNull();
+        result.GetData()!.OperatorId.ShouldBe(operatorId);
+        result.GetData().Name.ShouldBe("Operator1");
 
         _mockApiClient.GetOperator(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
@@ -104,13 +104,13 @@ public class OperatorRequestHandlerTests
 
         _mockApiClient
             .GetOperator(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("api error"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "api error"));
 
         // Act
         var result = await _handler.Handle(query, CancellationToken.None);
 
         // Assert
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
 
         _mockApiClient.GetOperator(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
@@ -123,13 +123,13 @@ public class OperatorRequestHandlerTests
 
         _mockApiClient
             .CreateOperator(command, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success());
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
 
         // Act
         var result = await _handler.Handle(command, CancellationToken.None);
 
         // Assert
-        result.IsSuccess.ShouldBeTrue();
+        result.IsSuccess().ShouldBeTrue();
 
         _mockApiClient.CreateOperator(command, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
@@ -142,13 +142,13 @@ public class OperatorRequestHandlerTests
 
         _mockApiClient
             .CreateOperator(command, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("api error"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "api error"));
 
         // Act
         var result = await _handler.Handle(command, CancellationToken.None);
 
         // Assert
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
 
         _mockApiClient.CreateOperator(command, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
@@ -161,13 +161,13 @@ public class OperatorRequestHandlerTests
 
         _mockApiClient
             .UpdateOperator(command, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success());
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
 
         // Act
         var result = await _handler.Handle(command, CancellationToken.None);
 
         // Assert
-        result.IsSuccess.ShouldBeTrue();
+        result.IsSuccess().ShouldBeTrue();
 
         _mockApiClient.UpdateOperator(command, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
@@ -180,13 +180,13 @@ public class OperatorRequestHandlerTests
 
         _mockApiClient
             .UpdateOperator(command, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("api error"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "api error"));
 
         // Act
         var result = await _handler.Handle(command, CancellationToken.None);
 
         // Assert
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
 
         _mockApiClient.UpdateOperator(command, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
@@ -204,17 +204,17 @@ public class OperatorRequestHandlerTests
 
         _mockApiClient
             .GetOperators(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success(dropDownModels));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(dropDownModels));
 
         // Act
         var result = await _handler.Handle(query, CancellationToken.None);
 
         // Assert
-        result.IsSuccess.ShouldBeTrue();
-        result.Data.ShouldNotBeNull();
-        result.Data!.Count.ShouldBe(2);
-        result.Data[0].OperatorName.ShouldBe("Operator1");
-        result.Data[1].OperatorName.ShouldBe("Operator2");
+        result.IsSuccess().ShouldBeTrue();
+        result.GetData().ShouldNotBeNull();
+        result.GetData()!.Count.ShouldBe(2);
+        result.GetData()[0].OperatorName.ShouldBe("Operator1");
+        result.GetData()[1].OperatorName.ShouldBe("Operator2");
 
         _mockApiClient.GetOperators(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
@@ -227,13 +227,13 @@ public class OperatorRequestHandlerTests
 
         _mockApiClient
             .GetOperators(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("api error"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "api error"));
 
         // Act
         var result = await _handler.Handle(query, CancellationToken.None);
 
         // Assert
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
 
         _mockApiClient.GetOperators(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }

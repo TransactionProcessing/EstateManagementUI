@@ -24,18 +24,18 @@ namespace EstateManagementUI.BusinessLogic.Client
         public async Task<Result<List<FileProcessor.Models.FileProfile>>> GetFileProfiles(CancellationToken cancellationToken = default)
         {
             Result<string> token = await this.GetUserToken(cancellationToken);
-            if (token.IsFailed)
+            if (!token.IsSuccess())
             {
                 return ResultHelpers.CreateFailure(token);
             }
 
-            Result<List<FileProcessor.Models.FileProfile>> result = await this.FileProcessorClient.GetFileProfiles(token.Data, cancellationToken);
-            if (result.IsFailed)
+            Result<List<FileProcessor.Models.FileProfile>> result = await this.FileProcessorClient.GetFileProfiles(token.GetData(), cancellationToken);
+            if (!result.IsSuccess())
             {
                 return ResultHelpers.CreateFailure(result);
             }
 
-            return Result.Success(result.Data);
+            return TransactionProcessing.UnionResults.Results.Ok(result.GetData());
         }
 
         public async Task<Result<Guid>> UploadFileAsync(Guid estateId,
@@ -48,16 +48,16 @@ namespace EstateManagementUI.BusinessLogic.Client
         {
             if (fileStream == null)
             {
-                return Result.Failure("A file stream is required.");
+                return new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "A file stream is required.");
             }
 
             if (string.IsNullOrWhiteSpace(fileName))
             {
-                return Result.Failure("A file name is required.");
+                return new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "A file name is required.");
             }
 
             Result<string> token = await this.GetUserToken(cancellationToken);
-            if (token.IsFailed)
+            if (!token.IsSuccess())
             {
                 return ResultHelpers.CreateFailure(token);
             }
@@ -79,13 +79,13 @@ namespace EstateManagementUI.BusinessLogic.Client
                 UploadDateTime = DateTime.UtcNow
             };
 
-            Result<Guid> result = await this.FileProcessorClient.UploadFile(token.Data, fileName, fileBytes, request, cancellationToken);
-            if (result.IsFailed)
+            Result<Guid> result = await this.FileProcessorClient.UploadFile(token.GetData(), fileName, fileBytes, request, cancellationToken);
+            if (!result.IsSuccess())
             {
                 return ResultHelpers.CreateFailure(result);
             }
 
-            return Result.Success(result.Data);
+            return TransactionProcessing.UnionResults.Results.Ok(result.GetData());
         }
     }
 }

@@ -21,12 +21,12 @@ public sealed class OidcUserAccessTokenProvider : IUserAccessTokenProvider
 
         var authenticationState = await this.AuthenticationStateProvider.GetAuthenticationStateAsync();
         if (authenticationState.User.Identity?.IsAuthenticated != true)
-            return Result.Failure("The current user is not authenticated.");
+            return new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "The current user is not authenticated.");
 
         var accessToken = authenticationState.User.FindFirst(AccessTokenClaimType)?.Value;
         if (String.IsNullOrWhiteSpace(accessToken))
-            return Result.Failure("The current user authentication state does not contain an access token.");
+            return new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "The current user authentication state does not contain an access token.");
 
-        return Result.Success<string>(accessToken);
+        return TransactionProcessing.UnionResults.Results.Ok<string>(accessToken);
     }
 }

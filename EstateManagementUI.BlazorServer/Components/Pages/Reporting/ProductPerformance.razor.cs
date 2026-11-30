@@ -26,7 +26,7 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Reporting
             }
 
             Result result = await OnAfterRender(PermissionSection.Reporting, PermissionFunction.ProductPerformanceReport, this.LoadData);
-            if (result.IsFailed)
+            if (!result.IsSuccess())
             {
                 return;
             }
@@ -48,21 +48,21 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Reporting
 
                 var result = await this.TransactionUiService.GetProductPerformance(correlationId, estateId, startDate, endDate);
 
-                if (result.IsSuccess && result.Data != null)
+                if (result.IsSuccess() && result.GetData() != null)
                 {
-                    performanceData = result.Data;
+                    performanceData = result.GetData();
                 }
                 else
                 {
-                    errorMessage = result.Message ?? "Failed to load product performance data";
+                    errorMessage = result.GetErrorMessage() ?? "Failed to load product performance data";
                 }
                 
-                return Result.Success();
+                return TransactionProcessing.UnionResults.Results.Ok();
             }
             catch (Exception ex)
             {
                 errorMessage = $"Failed to load product performance data: {ex.Message}";
-                return Result.Failure(errorMessage);
+                return new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, errorMessage);
             }
             finally
             {

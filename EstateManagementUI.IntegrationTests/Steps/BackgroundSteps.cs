@@ -137,7 +137,7 @@ namespace EstateManagementUI.IntegrationTests.Steps
                 };
 
                 Result<FileProcessor.Models.FileProfile> result = await this.TestingContext.DockerHelper.FileProcessorClient.CreateFileProfile(this.TestingContext.AccessToken, request, CancellationToken.None);
-                result.IsSuccess.ShouldBeTrue();
+                result.IsSuccess().ShouldBeTrue();
             }
         }
 
@@ -171,7 +171,7 @@ namespace EstateManagementUI.IntegrationTests.Steps
                                                   CancellationToken cancellationToken)
         {
             Result<List<IdentityResourceResponse>> identityResourceList = await this.TestingContext.DockerHelper.SecurityServiceClient.GetIdentityResources(this.TestingContext.DockerHelper.AccessToken, cancellationToken);
-            if (identityResourceList.IsFailed)
+            if (!identityResourceList.IsSuccess())
             {
                 // TODO: Handle error properly, e.g., show a message to the user
             }
@@ -181,7 +181,7 @@ namespace EstateManagementUI.IntegrationTests.Steps
                     .TestingContext.DockerHelper.SecurityServiceClient
                     .CreateIdentityResource(this.TestingContext.DockerHelper.AccessToken, createIdentityResourceRequest, cancellationToken)
                     .ConfigureAwait(false);
-                result.IsSuccess.ShouldBeTrue();
+                result.IsSuccess().ShouldBeTrue();
 
                 this.TestingContext.IdentityResources.Add(createIdentityResourceRequest.Name);
             }
@@ -196,9 +196,9 @@ namespace EstateManagementUI.IntegrationTests.Steps
                     .TestingContext.DockerHelper.SecurityServiceClient
                     .CreateIdentityResource(this.TestingContext.DockerHelper.AccessToken, createIdentityResourceRequest, cancellationToken)
                     .ConfigureAwait(false);
-                result.IsSuccess.ShouldBeTrue();
+                result.IsSuccess().ShouldBeTrue();
 
-                result.IsSuccess.ShouldBeTrue();
+                result.IsSuccess().ShouldBeTrue();
 
                 this.TestingContext.IdentityResources.Add(createIdentityResourceRequest.Name);
             }

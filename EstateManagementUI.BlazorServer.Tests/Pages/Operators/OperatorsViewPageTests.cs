@@ -27,7 +27,7 @@ public class OperatorsViewPageTests : BaseTest
         };
 
         this.OperatorUIService.GetOperator(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(operatorModel));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(operatorModel));
 
         // Act
         var cut = Render<View>(parameters => parameters
@@ -49,7 +49,7 @@ public class OperatorsViewPageTests : BaseTest
         };
 
         this.OperatorUIService.GetOperator(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(operatorModel));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(operatorModel));
 
         // Act
         var cut = Render<View>(parameters => parameters
@@ -66,7 +66,7 @@ public class OperatorsViewPageTests : BaseTest
         // Arrange
         var operatorId = Guid.NewGuid();
         this.OperatorUIService.GetOperator(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(new OperatorModels.OperatorModel { OperatorId = operatorId }));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(new OperatorModels.OperatorModel { OperatorId = operatorId }));
 
         // Act
         var cut = Render<View>(parameters => parameters
@@ -89,7 +89,7 @@ public class OperatorsViewPageTests : BaseTest
         };
 
         this.OperatorUIService.GetOperator(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(operatorModel));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(operatorModel));
 
         var cut = Render<View>(parameters => parameters
             .Add(p => p.OperatorId, operatorId));
@@ -118,7 +118,7 @@ public class OperatorsViewPageTests : BaseTest
         };
 
         this.OperatorUIService.GetOperator(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(operatorModel));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(operatorModel));
 
         // Act
         var cut = Render<View>(parameters => parameters
@@ -144,7 +144,7 @@ public class OperatorsViewPageTests : BaseTest
         };
 
         this.OperatorUIService.GetOperator(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(operatorModel));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(operatorModel));
 
         // Act
         var cut = Render<View>(parameters => parameters
@@ -170,7 +170,7 @@ public class OperatorsViewPageTests : BaseTest
         };
 
         this.OperatorUIService.GetOperator(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(operatorModel));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(operatorModel));
 
         // Act
         var cut = Render<View>(parameters => parameters
@@ -196,7 +196,7 @@ public class OperatorsViewPageTests : BaseTest
         };
 
         this.OperatorUIService.GetOperator(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(operatorModel));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(operatorModel));
 
         // Act
         var cut = Render<View>(parameters => parameters
@@ -214,7 +214,7 @@ public class OperatorsViewPageTests : BaseTest
         // Arrange
         var operatorId = Guid.NewGuid();
         this.OperatorUIService.GetOperator(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Failure("The operation failed."));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "The operation failed."));
 
         // Act
         var cut = Render<View>(parameters => parameters
@@ -230,7 +230,7 @@ public class OperatorsViewPageTests : BaseTest
         // Arrange
         var operatorId = Guid.NewGuid();
         this.OperatorUIService.GetOperator(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.NotFound("The requested resource was not found."));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.NotFound, "The requested resource was not found."));
 
         // Act
         var cut = Render<View>(parameters => parameters
@@ -247,7 +247,7 @@ public class OperatorsViewPageTests : BaseTest
         // Arrange
         var operatorId = Guid.NewGuid();
         this.OperatorUIService.GetOperator(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.NotFound("The requested resource was not found."));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.NotFound, "The requested resource was not found."));
 
         var cut = Render<View>(parameters => parameters
             .Add(p => p.OperatorId, operatorId));

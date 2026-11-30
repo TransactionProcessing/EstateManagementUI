@@ -19,7 +19,7 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Operators
                 return;
             }
             Result result = await OnAfterRender(PermissionSection.Operator, PermissionFunction.Create);
-            if (result.IsFailed)
+            if (!result.IsSuccess())
             {
                 return;
             }
@@ -36,7 +36,7 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Operators
             var estateId = await this.GetEstateId();
 
             var result = await this.OperatorUiService.CreateOperator(correlationId, estateId, this.model);
-            if (result.IsSuccess)
+            if (result.IsSuccess())
             {
                 successMessage = "Operator created successfully";
                 StateHasChanged();

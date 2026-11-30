@@ -24,7 +24,7 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Merchants
             }
 
             Result result = await OnAfterRender(PermissionSection.Merchant, PermissionFunction.MakeDeposit, this.LoadMerchant);
-            if (result.IsFailed)
+            if (!result.IsSuccess())
             {
                 return;
             }
@@ -37,12 +37,12 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Merchants
 
             Result<MerchantModels.MerchantModel> getMerchantResult = await this.MerchantUiService.GetMerchant(correlationId, estateId, MerchantId);
 
-            if (getMerchantResult.IsFailed)
+            if (!getMerchantResult.IsSuccess())
                 return ResultHelpers.CreateFailure(getMerchantResult);
 
-            this.merchantName = getMerchantResult.Data.MerchantName;
+            this.merchantName = getMerchantResult.GetData().MerchantName;
 
-            return Result.Success();
+            return TransactionProcessing.UnionResults.Results.Ok();
         }
 
         private async Task HandleSubmit() {
@@ -54,7 +54,7 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Merchants
 
             var result = await this.MerchantUiService.MakeMerchantDeposit(correlationId, estateId, MerchantId, model);
 
-            if (result.IsSuccess) {
+            if (result.IsSuccess()) {
                 successMessage = "Deposit recorded successfully";
 
                 StateHasChanged();

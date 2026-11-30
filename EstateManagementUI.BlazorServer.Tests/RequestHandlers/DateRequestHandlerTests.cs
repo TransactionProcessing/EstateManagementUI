@@ -33,17 +33,17 @@ public class DateRequestHandlerTests
 
         _mockApiClient
             .GetComparisonDates(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success(dates));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(dates));
 
         // Act
         var result = await _handler.Handle(query, CancellationToken.None);
 
         // Assert
-        result.IsSuccess.ShouldBeTrue();
-        result.Data.ShouldNotBeNull();
-        result.Data!.Count.ShouldBe(2);
-        result.Data[0].Description.ShouldBe("Yesterday");
-        result.Data[1].Description.ShouldBe("Last Week");
+        result.IsSuccess().ShouldBeTrue();
+        result.GetData().ShouldNotBeNull();
+        result.GetData()!.Count.ShouldBe(2);
+        result.GetData()[0].Description.ShouldBe("Yesterday");
+        result.GetData()[1].Description.ShouldBe("Last Week");
 
         _mockApiClient.GetComparisonDates(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
@@ -56,13 +56,13 @@ public class DateRequestHandlerTests
 
         _mockApiClient
             .GetComparisonDates(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("api error"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "api error"));
 
         // Act
         var result = await _handler.Handle(query, CancellationToken.None);
 
         // Assert
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
 
         _mockApiClient.GetComparisonDates(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }

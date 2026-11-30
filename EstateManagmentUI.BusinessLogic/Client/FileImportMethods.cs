@@ -14,16 +14,16 @@ namespace EstateManagementUI.BusinessLogic.Client {
         public async Task<Result<List<FileProcessingModels.FileImportLogDetailsModel>>> GetFileImportLogsList(FileProcessingQueries.GetFileImportLogsListQuery query,
                                                                                                         CancellationToken cancellationToken) {
             Result<String> token = await this.GetUserToken(cancellationToken);
-            if (token.IsFailed)
+            if (!token.IsSuccess())
                 return ResultHelpers.CreateFailure(token);
 
-            Result<List<BackendAPI.FileImportLog>> apiResult = await this.EstateReportingApiClient.GetFileImportLogsList(token.Data, query.EstateId, query.MerchantId , query.StartDate, query.EndDate, cancellationToken);
-            if (apiResult.IsFailed)
+            Result<List<BackendAPI.FileImportLog>> apiResult = await this.EstateReportingApiClient.GetFileImportLogsList(token.GetData(), query.EstateId, query.MerchantId , query.StartDate, query.EndDate, cancellationToken);
+            if (!apiResult.IsSuccess())
                 return ResultHelpers.CreateFailure(apiResult);
 
-            List<FileProcessingModels.FileImportLogDetailsModel> fileImportLogList = apiResult.Data.ToFileImportLogList();
+            List<FileProcessingModels.FileImportLogDetailsModel> fileImportLogList = apiResult.GetData().ToFileImportLogList();
 
-            return Result.Success(fileImportLogList);
+            return TransactionProcessing.UnionResults.Results.Ok(fileImportLogList);
 
         }
 
@@ -31,16 +31,16 @@ namespace EstateManagementUI.BusinessLogic.Client {
                                                                                                    CancellationToken cancellationToken)
         {
             Result<String> token = await this.GetUserToken(cancellationToken);
-            if (token.IsFailed)
+            if (!token.IsSuccess())
                 return ResultHelpers.CreateFailure(token);
 
-            Result<BackendAPI.FileImportLog> apiResult = await this.EstateReportingApiClient.GetFileImportLog(token.Data, query.EstateId, null, query.FileImportLogId, cancellationToken);
-            if (apiResult.IsFailed)
+            Result<BackendAPI.FileImportLog> apiResult = await this.EstateReportingApiClient.GetFileImportLog(token.GetData(), query.EstateId, null, query.FileImportLogId, cancellationToken);
+            if (!apiResult.IsSuccess())
                 return ResultHelpers.CreateFailure(apiResult);
             
-            FileProcessingModels.FileImportLogDetailsModel fileImportLog = apiResult.Data.ToFileImportLog();
+            FileProcessingModels.FileImportLogDetailsModel fileImportLog = apiResult.GetData().ToFileImportLog();
 
-            return Result.Success(fileImportLog);
+            return TransactionProcessing.UnionResults.Results.Ok(fileImportLog);
         }
     }
 }

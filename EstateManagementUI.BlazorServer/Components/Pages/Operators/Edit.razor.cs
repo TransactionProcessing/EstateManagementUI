@@ -27,7 +27,7 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Operators
                 return;
             }
             Result result = await OnAfterRender(PermissionSection.Operator, PermissionFunction.Edit, this.LoadOperator);
-            if (result.IsFailed)
+            if (!result.IsSuccess())
             {
                 return;
             }
@@ -43,22 +43,22 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Operators
 
             var result = await this.OperatorUiService.GetOperator(correlationId, estateId, this.OperatorId);
 
-            if (result.IsFailed && result.Errors.Any(error => error.ErrorType != ErrorType.NotFound))
+            if (!result.IsSuccess() && result.GetErrors().Any(error => error.ErrorType != ErrorType.NotFound))
             {
                 return ResultHelpers.CreateFailure(result);
             }
 
-            if (result.IsFailed)
+            if (!result.IsSuccess())
             {
-                return Result.Success();
+                return TransactionProcessing.UnionResults.Results.Ok();
             }
 
-            operatorModel = result.Data;
+            operatorModel = result.GetData();
 
             // Check if operator was found
             if (operatorModel == null)
             {
-                return Result.Success();
+                return TransactionProcessing.UnionResults.Results.Ok();
             }
 
             // Initialize model with current values
@@ -69,7 +69,7 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Operators
                 RequireCustomTerminalNumber = operatorModel.RequireCustomTerminalNumber
             };
 
-            return Result.Success();
+            return TransactionProcessing.UnionResults.Results.Ok();
         }
 
 
@@ -82,7 +82,7 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Operators
             var estateId = await this.GetEstateId();
 
             var result = await this.OperatorUiService.UpdateOperator(correlationId, estateId, this.OperatorId, this.model);
-            if (result.IsSuccess)
+            if (result.IsSuccess())
             {
                 successMessage = "Operator updated successfully";
                 StateHasChanged();

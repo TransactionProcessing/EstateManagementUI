@@ -33,16 +33,16 @@ public class EstateRequestHandlerTests
 
         _mockApiClient
             .GetEstate(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success(estateModel));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(estateModel));
 
         // Act
         var result = await _handler.Handle(query, CancellationToken.None);
 
         // Assert
-        result.IsSuccess.ShouldBeTrue();
-        result.Data.ShouldNotBeNull();
-        result.Data!.EstateId.ShouldBe(estateId);
-        result.Data.EstateName.ShouldBe("Test Estate");
+        result.IsSuccess().ShouldBeTrue();
+        result.GetData().ShouldNotBeNull();
+        result.GetData()!.EstateId.ShouldBe(estateId);
+        result.GetData().EstateName.ShouldBe("Test Estate");
 
         _mockApiClient.GetEstate(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
@@ -55,13 +55,13 @@ public class EstateRequestHandlerTests
 
         _mockApiClient
             .GetEstate(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("api error"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "api error"));
 
         // Act
         var result = await _handler.Handle(query, CancellationToken.None);
 
         // Assert
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
 
         _mockApiClient.GetEstate(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
@@ -74,13 +74,13 @@ public class EstateRequestHandlerTests
 
         _mockApiClient
             .AddEstateOperator(command, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success());
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
 
         // Act
         var result = await _handler.Handle(command, CancellationToken.None);
 
         // Assert
-        result.IsSuccess.ShouldBeTrue();
+        result.IsSuccess().ShouldBeTrue();
 
         _mockApiClient.AddEstateOperator(command, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
@@ -93,13 +93,13 @@ public class EstateRequestHandlerTests
 
         _mockApiClient
             .AddEstateOperator(command, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("api error"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "api error"));
 
         // Act
         var result = await _handler.Handle(command, CancellationToken.None);
 
         // Assert
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
 
         _mockApiClient.AddEstateOperator(command, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
@@ -112,13 +112,13 @@ public class EstateRequestHandlerTests
 
         _mockApiClient
             .RemoveEstateOperator(command, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success());
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
 
         // Act
         var result = await _handler.Handle(command, CancellationToken.None);
 
         // Assert
-        result.IsSuccess.ShouldBeTrue();
+        result.IsSuccess().ShouldBeTrue();
 
         _mockApiClient.RemoveEstateOperator(command, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
@@ -131,13 +131,13 @@ public class EstateRequestHandlerTests
 
         _mockApiClient
             .RemoveEstateOperator(command, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("api error"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "api error"));
 
         // Act
         var result = await _handler.Handle(command, CancellationToken.None);
 
         // Assert
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
 
         _mockApiClient.RemoveEstateOperator(command, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
@@ -156,17 +156,17 @@ public class EstateRequestHandlerTests
 
         _mockApiClient
             .GetEstateAssignedOperators(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success(operators));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(operators));
 
         // Act
         var result = await _handler.Handle(query, CancellationToken.None);
 
         // Assert
-        result.IsSuccess.ShouldBeTrue();
-        result.Data.ShouldNotBeNull();
-        result.Data!.Count.ShouldBe(2);
-        result.Data[0].Name.ShouldBe("Operator 1");
-        result.Data[1].Name.ShouldBe("Operator 2");
+        result.IsSuccess().ShouldBeTrue();
+        result.GetData().ShouldNotBeNull();
+        result.GetData()!.Count.ShouldBe(2);
+        result.GetData()[0].Name.ShouldBe("Operator 1");
+        result.GetData()[1].Name.ShouldBe("Operator 2");
 
         _mockApiClient.GetEstateAssignedOperators(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
@@ -179,13 +179,13 @@ public class EstateRequestHandlerTests
 
         _mockApiClient
             .GetEstateAssignedOperators(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("api error"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "api error"));
 
         // Act
         var result = await _handler.Handle(query, CancellationToken.None);
 
         // Assert
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
 
         _mockApiClient.GetEstateAssignedOperators(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }

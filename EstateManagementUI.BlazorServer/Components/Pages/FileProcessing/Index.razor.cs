@@ -23,7 +23,7 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.FileProcessing
             endDate = DateTime.Today;
 
             Result result = await OnAfterRender(PermissionSection.FileProcessing, PermissionFunction.List, this.ApplyFilter);
-            if (result.IsFailed)
+            if (!result.IsSuccess())
             {
                 return;
             }
@@ -54,11 +54,11 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.FileProcessing
             CorrelationId correlationId = new(Guid.NewGuid());
             Guid estateId = await this.GetEstateId();
             var result = await this.FileProcessingUIService.GetImportLogList(correlationId, estateId, null, startDate, endDate);
-            if (result.IsSuccess)
+            if (result.IsSuccess())
             {
-                filteredLogs = result.Data;
+                filteredLogs = result.GetData();
             }
-            return Result.Success();
+            return TransactionProcessing.UnionResults.Results.Ok();
         }
 
         private void NavigateToImportLog(Guid fileImportLogId) =>

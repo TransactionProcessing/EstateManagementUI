@@ -15,7 +15,7 @@ public class ContractsNewPageTests : BaseTest
     public void ContractsNew_RendersCorrectly()
     {
         // Arrange
-        this.OperatorUIService.GetOperatorsForDropDown(Arg<CorrelationId>.Any(), Arg<Guid>.Any()).ReturnsAsync(Result.Success(new List<OperatorModels.OperatorDropDownModel>()));
+        this.OperatorUIService.GetOperatorsForDropDown(Arg<CorrelationId>.Any(), Arg<Guid>.Any()).ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(new List<OperatorModels.OperatorDropDownModel>()));
 
         // Act
         IRenderedComponent<ContractsNew> cut = Render<ContractsNew>();
@@ -28,7 +28,7 @@ public class ContractsNewPageTests : BaseTest
     public void ContractsNew_HasCorrectPageTitle()
     {
         // Arrange
-        this.OperatorUIService.GetOperatorsForDropDown(Arg<CorrelationId>.Any(), Arg<Guid>.Any()).ReturnsAsync(Result.Success(new List<OperatorModels.OperatorDropDownModel>()));
+        this.OperatorUIService.GetOperatorsForDropDown(Arg<CorrelationId>.Any(), Arg<Guid>.Any()).ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(new List<OperatorModels.OperatorDropDownModel>()));
 
         // Act
         IRenderedComponent<ContractsNew> cut = Render<ContractsNew>();
@@ -42,7 +42,7 @@ public class ContractsNewPageTests : BaseTest
     public void ContractsNew_CancelButton_NavigatesToContractsIndex()
     {
         // Arrange
-        this.OperatorUIService.GetOperatorsForDropDown(Arg<CorrelationId>.Any(), Arg<Guid>.Any()).ReturnsAsync(Result.Success(new List<OperatorModels.OperatorDropDownModel>()));
+        this.OperatorUIService.GetOperatorsForDropDown(Arg<CorrelationId>.Any(), Arg<Guid>.Any()).ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(new List<OperatorModels.OperatorDropDownModel>()));
 
         IRenderedComponent<ContractsNew> cut = Render<ContractsNew>();
         cut.WaitForAssertion(() => cut.Markup.ShouldContain("Create New Contract"), timeout: TimeSpan.FromSeconds(5));
@@ -61,7 +61,7 @@ public class ContractsNewPageTests : BaseTest
     public void ContractsNew_CreateContractButton_IsPresent()
     {
         // Arrange
-        this.OperatorUIService.GetOperatorsForDropDown(Arg<CorrelationId>.Any(), Arg<Guid>.Any()).ReturnsAsync(Result.Success(new List<OperatorModels.OperatorDropDownModel>()));
+        this.OperatorUIService.GetOperatorsForDropDown(Arg<CorrelationId>.Any(), Arg<Guid>.Any()).ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(new List<OperatorModels.OperatorDropDownModel>()));
 
         IRenderedComponent<ContractsNew> cut = Render<ContractsNew>();
         cut.WaitForAssertion(() => cut.Markup.ShouldContain("Create New Contract"), timeout: TimeSpan.FromSeconds(5));
@@ -88,7 +88,7 @@ public class ContractsNewPageTests : BaseTest
                 OperatorName = "Test Operator 2"
             }
         };
-        this.OperatorUIService.GetOperatorsForDropDown(Arg<CorrelationId>.Any(), Arg<Guid>.Any()).ReturnsAsync(Result.Success(operators));
+        this.OperatorUIService.GetOperatorsForDropDown(Arg<CorrelationId>.Any(), Arg<Guid>.Any()).ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(operators));
 
         // Act
         IRenderedComponent<ContractsNew> cut = Render<ContractsNew>();
@@ -102,7 +102,7 @@ public class ContractsNewPageTests : BaseTest
     public void ContractsNew_LoadsOperatorsFailed_NavigateToError()
     {
         // Arrange
-        this.OperatorUIService.GetOperatorsForDropDown(Arg<CorrelationId>.Any(), Arg<Guid>.Any()).ReturnsAsync(Result.Failure("The operation failed."));
+        this.OperatorUIService.GetOperatorsForDropDown(Arg<CorrelationId>.Any(), Arg<Guid>.Any()).ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "The operation failed."));
 
         // Act
         IRenderedComponent<ContractsNew> cut = Render<ContractsNew>();
@@ -114,7 +114,7 @@ public class ContractsNewPageTests : BaseTest
     public void ContractsNew_WithNoOperators_ShowsNoOperatorsMessage()
     {
         // Arrange
-        this.OperatorUIService.GetOperatorsForDropDown(Arg<CorrelationId>.Any(), Arg<Guid>.Any()).ReturnsAsync(Result.Success(new List<OperatorModels.OperatorDropDownModel>()));
+        this.OperatorUIService.GetOperatorsForDropDown(Arg<CorrelationId>.Any(), Arg<Guid>.Any()).ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(new List<OperatorModels.OperatorDropDownModel>()));
 
         // Act
         IRenderedComponent<ContractsNew> cut = Render<ContractsNew>();
@@ -137,9 +137,9 @@ public class ContractsNewPageTests : BaseTest
             }
         };
 
-        this.OperatorUIService.GetOperatorsForDropDown(Arg<CorrelationId>.Any(), Arg<Guid>.Any()).ReturnsAsync(Result.Success(operators));
+        this.OperatorUIService.GetOperatorsForDropDown(Arg<CorrelationId>.Any(), Arg<Guid>.Any()).ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(operators));
         this.ContractUIService.CreateContract(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<ContractModels.CreateContractFormModel>.Any())
-            .ReturnsAsync(Result.Success());
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
 
         IRenderedComponent<ContractsNew> cut = Render<ContractsNew>();
         cut.WaitForAssertion(() => cut.Markup.ShouldContain("Test Operator"), timeout: TimeSpan.FromSeconds(5));
@@ -175,9 +175,9 @@ public class ContractsNewPageTests : BaseTest
             }
         };
 
-        this.OperatorUIService.GetOperatorsForDropDown(Arg<CorrelationId>.Any(), Arg<Guid>.Any()).ReturnsAsync(Result.Success(operators));
+        this.OperatorUIService.GetOperatorsForDropDown(Arg<CorrelationId>.Any(), Arg<Guid>.Any()).ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(operators));
         this.ContractUIService.CreateContract(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<ContractModels.CreateContractFormModel>.Any())
-            .ReturnsAsync(Result.Failure("The operation failed."));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "The operation failed."));
 
         IRenderedComponent<ContractsNew> cut = Render<ContractsNew>();
         cut.WaitForAssertion(() => cut.Markup.ShouldContain("Test Operator"), timeout: TimeSpan.FromSeconds(5));
@@ -213,7 +213,7 @@ public class ContractsNewPageTests : BaseTest
             }
         };
 
-        this.OperatorUIService.GetOperatorsForDropDown(Arg<CorrelationId>.Any(), Arg<Guid>.Any()).ReturnsAsync(Result.Success(operators));
+        this.OperatorUIService.GetOperatorsForDropDown(Arg<CorrelationId>.Any(), Arg<Guid>.Any()).ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(operators));
 
         IRenderedComponent<ContractsNew> cut = Render<ContractsNew>();
         cut.WaitForAssertion(() => cut.Markup.ShouldContain("Test Operator"), timeout: TimeSpan.FromSeconds(5));
@@ -245,7 +245,7 @@ public class ContractsNewPageTests : BaseTest
             }
         };
 
-        this.OperatorUIService.GetOperatorsForDropDown(Arg<CorrelationId>.Any(), Arg<Guid>.Any()).ReturnsAsync(Result.Success(operators));
+        this.OperatorUIService.GetOperatorsForDropDown(Arg<CorrelationId>.Any(), Arg<Guid>.Any()).ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(operators));
 
         IRenderedComponent<ContractsNew> cut = Render<ContractsNew>();
         cut.WaitForAssertion(() => cut.Markup.ShouldContain("Test Operator"), timeout: TimeSpan.FromSeconds(5));

@@ -37,7 +37,7 @@ public class FileProcessingDetailsPageTests : BaseTest
 
         this.FileProcessingUIService.GetImportLog(Arg<CorrelationId>.Any(),
                 Arg<Guid>.Any(), Arg<Guid?>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(filteredLogs[0]));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(filteredLogs[0]));
 
         var log = FileProcessingSeedData.ImportLogs[0];
 
@@ -85,7 +85,7 @@ public class FileProcessingDetailsPageTests : BaseTest
 
         this.FileProcessingUIService.GetImportLog(Arg<CorrelationId>.Any(),
                 Arg<Guid>.Any(), Arg<Guid?>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(filteredLogs[0]));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(filteredLogs[0]));
 
         var log = FileProcessingSeedData.ImportLogs[0];
 
@@ -129,7 +129,7 @@ public class FileProcessingDetailsPageTests : BaseTest
 
         this.FileProcessingUIService.GetImportLog(Arg<CorrelationId>.Any(),
                 Arg<Guid>.Any(), Arg<Guid?>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(filteredLogs[0]));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(filteredLogs[0]));
 
         var log = FileProcessingSeedData.ImportLogs[0];
 
@@ -158,7 +158,7 @@ public class FileProcessingDetailsPageTests : BaseTest
 
         this.FileProcessingUIService.GetImportLog(Arg<CorrelationId>.Any(),
                 Arg<Guid>.Any(), Arg<Guid?>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(filteredLogs[0]));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(filteredLogs[0]));
 
         var log = FileProcessingSeedData.ImportLogs[0];
 

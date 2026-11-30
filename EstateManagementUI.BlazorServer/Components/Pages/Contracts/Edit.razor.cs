@@ -41,7 +41,7 @@ public partial class Edit
         }
 
         Result result = await OnAfterRender(PermissionSection.Contract, PermissionFunction.Edit, this.LoadContract);
-        if (result.IsFailed) {
+        if (!result.IsSuccess()) {
             return;
         }
 
@@ -54,17 +54,17 @@ public partial class Edit
         Guid estateId = await GetEstateId();
         var result = await this.ContractUiService.GetContract(CorrelationIdHelper.New(), estateId, ContractId);
 
-        if (result.IsFailed) {
+        if (!result.IsSuccess()) {
             isLoading = false;
             return ResultHelpers.CreateFailure(result);
         }
 
-        contractModel = result.Data;
+        contractModel = result.GetData();
 
         // Initialize model with current values
         model = new ContractModels.EditContractModel { Description = contractModel.Description };
         isLoading = false;
-        return Result.Success();
+        return TransactionProcessing.UnionResults.Results.Ok();
     }
 
     private Task HandleSubmit()
@@ -101,7 +101,7 @@ public partial class Edit
 
         var result = await this.ContractUiService.AddProductToContract(CorrelationIdHelper.New(), estateId, this.ContractId, this.productModel);
 
-        if (result.IsSuccess) {
+        if (result.IsSuccess()) {
             successMessage = "Product added successfully";
             CloseAddProductModal();
         }
@@ -141,7 +141,7 @@ public partial class Edit
 
         var result = await this.ContractUiService.AddTransactionFeeToProduct(CorrelationIdHelper.New(), estateId, this.ContractId, this.currentProductId, this.feeModel);
 
-        if (result.IsSuccess) {
+        if (result.IsSuccess()) {
             successMessage = "Transaction fee added successfully";
             CloseAddFeeModal();
         }
@@ -169,7 +169,7 @@ public partial class Edit
 
         var result = await this.ContractUiService.RemoveTransactionFeeFromProduct(CorrelationIdHelper.New(), estateId, this.ContractId, productId, feeId);
 
-        if (result.IsSuccess)
+        if (result.IsSuccess())
         {
             successMessage = "Transaction fee removed successfully";
         }

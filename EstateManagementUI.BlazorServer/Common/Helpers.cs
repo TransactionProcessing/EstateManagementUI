@@ -22,10 +22,10 @@ namespace EstateManagementUI.BlazorServer.Common
         {
             ClaimsPrincipal user = authState.User;
             Result<Claim> estateIdClaim = ClaimsHelper.GetUserClaim(user, "estateId");
-            if (estateIdClaim.IsFailed)
+            if (!estateIdClaim.IsSuccess())
                 return ResultHelpers.CreateFailure(estateIdClaim);
-            Guid estateId = Guid.Parse(estateIdClaim.Data.Value);
-            return Result.Success(estateId);
+            Guid estateId = Guid.Parse(estateIdClaim.GetData().Value);
+            return TransactionProcessing.UnionResults.Results.Ok(estateId);
         }
 
         private static decimal GetSalesVariance(TransactionModels.TodaysSalesModel todaysSales)

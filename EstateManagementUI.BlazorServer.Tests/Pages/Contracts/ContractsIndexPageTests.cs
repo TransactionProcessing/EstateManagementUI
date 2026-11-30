@@ -37,7 +37,7 @@ public class ContractsIndexPageTests : BaseTest
         };
 
         this.ContractUIService.GetContracts(Arg<CorrelationId>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(contracts));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(contracts));
 
         // Act
         IRenderedComponent<ContractsIndex> cut = Render<ContractsIndex>();
@@ -52,7 +52,7 @@ public class ContractsIndexPageTests : BaseTest
         // Arrange
         List<ContractModels.ContractModel> emptyList = new();
         this.ContractUIService.GetContracts(Arg<CorrelationId>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(emptyList));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(emptyList));
 
         // Act
         IRenderedComponent<ContractsIndex> cut = Render<ContractsIndex>();
@@ -86,7 +86,7 @@ public class ContractsIndexPageTests : BaseTest
         };
 
         this.ContractUIService.GetContracts(Arg<CorrelationId>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(contracts));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(contracts));
 
         // Act
         IRenderedComponent<ContractsIndex> cut = Render<ContractsIndex>();
@@ -118,7 +118,7 @@ public class ContractsIndexPageTests : BaseTest
         };
 
         this.ContractUIService.GetContracts(Arg<CorrelationId>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(contracts));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(contracts));
 
         // Act
         IRenderedComponent<ContractsIndex> cut = Render<ContractsIndex>();
@@ -132,7 +132,7 @@ public class ContractsIndexPageTests : BaseTest
     {
         // Arrange
         this.ContractUIService.GetContracts(Arg<CorrelationId>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(new List<ContractModels.ContractModel>()));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(new List<ContractModels.ContractModel>()));
 
         // Act
         IRenderedComponent<ContractsIndex> cut = Render<ContractsIndex>();
@@ -147,7 +147,7 @@ public class ContractsIndexPageTests : BaseTest
     {
         // Arrange
         this.ContractUIService.GetContracts(Arg<CorrelationId>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Failure("The operation failed."));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "The operation failed."));
 
         // Act
         IRenderedComponent<ContractsIndex> cut = Render<ContractsIndex>();
@@ -161,7 +161,7 @@ public class ContractsIndexPageTests : BaseTest
     {
         // Arrange
         this.ContractUIService.GetContracts(Arg<CorrelationId>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(new List<ContractModels.ContractModel>()));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(new List<ContractModels.ContractModel>()));
 
         IRenderedComponent<ContractsIndex> cut = Render<ContractsIndex>();
         cut.WaitForAssertion(() => cut.Markup.ShouldContain("Contract Management"), timeout: TimeSpan.FromSeconds(5));
@@ -192,7 +192,7 @@ public class ContractsIndexPageTests : BaseTest
         };
 
         this.ContractUIService.GetContracts(Arg<CorrelationId>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(contracts));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(contracts));
 
         IRenderedComponent<ContractsIndex> cut = Render<ContractsIndex>();
         cut.WaitForAssertion(() => cut.Markup.ShouldContain("Test Contract"), timeout: TimeSpan.FromSeconds(5));
@@ -225,7 +225,7 @@ public class ContractsIndexPageTests : BaseTest
         };
 
         this.ContractUIService.GetContracts(Arg<CorrelationId>.Any(), Arg<Guid>.Any())
-            .ReturnsAsync(Result.Success(contracts));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(contracts));
 
         IRenderedComponent<ContractsIndex> cut = Render<ContractsIndex>();
         cut.WaitForAssertion(() => cut.Markup.ShouldContain("Test Contract"), timeout: TimeSpan.FromSeconds(5));

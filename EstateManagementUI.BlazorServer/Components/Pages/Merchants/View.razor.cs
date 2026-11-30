@@ -40,7 +40,7 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Merchants
                 return;
             }
             Result result = await OnAfterRender(PermissionSection.Merchant, PermissionFunction.View, this.LoadMerchant);
-            if (result.IsFailed)
+            if (!result.IsSuccess())
             {
                 return;
             }
@@ -59,10 +59,10 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Merchants
 
                 Result<MerchantModels.MerchantModel> getMerchantResult = await this.MerchantUIService.GetMerchant(correlationId, estateId, MerchantId);
 
-                if (getMerchantResult.IsFailed)
+                if (!getMerchantResult.IsSuccess())
                     return ResultHelpers.CreateFailure(getMerchantResult);
 
-                merchant = getMerchantResult.Data;
+                merchant = getMerchantResult.GetData();
 
                 var operatorsResultTask = this.MerchantUIService.GetMerchantOperators(correlationId, estateId, MerchantId);
                 var contractsResultTask = this.MerchantUIService.GetMerchantContracts(correlationId, estateId, MerchantId);
@@ -71,22 +71,22 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Merchants
 
                 await Task.WhenAll(operatorsResultTask, contractsResultTask, devicesResultTask, openingHoursResultTask);
 
-                if (operatorsResultTask.Result.IsFailed && !operatorsResultTask.Result.Errors.Any(error => error.ErrorType == ErrorType.NotFound))
+                if (!operatorsResultTask.Result.IsSuccess() && !operatorsResultTask.Result.GetErrors().Any(error => error.ErrorType == ErrorType.NotFound))
                     return ResultHelpers.CreateFailure(operatorsResultTask.Result);
                 
-                if (contractsResultTask.Result.IsFailed && !contractsResultTask.Result.Errors.Any(error => error.ErrorType == ErrorType.NotFound))
+                if (!contractsResultTask.Result.IsSuccess() && !contractsResultTask.Result.GetErrors().Any(error => error.ErrorType == ErrorType.NotFound))
                     return ResultHelpers.CreateFailure(contractsResultTask.Result);
 
-                if (devicesResultTask.Result.IsFailed && !devicesResultTask.Result.Errors.Any(error => error.ErrorType == ErrorType.NotFound))
+                if (!devicesResultTask.Result.IsSuccess() && !devicesResultTask.Result.GetErrors().Any(error => error.ErrorType == ErrorType.NotFound))
                     return ResultHelpers.CreateFailure(devicesResultTask.Result);
-                if (openingHoursResultTask.Result.IsFailed && !openingHoursResultTask.Result.Errors.Any(error => error.ErrorType == ErrorType.NotFound))
+                if (!openingHoursResultTask.Result.IsSuccess() && !openingHoursResultTask.Result.GetErrors().Any(error => error.ErrorType == ErrorType.NotFound))
                     return ResultHelpers.CreateFailure(openingHoursResultTask.Result);
 
-                assignedOperators = operatorsResultTask.Result.IsFailed ? [] : operatorsResultTask.Result.Data ?? [];
-                assignedContracts = contractsResultTask.Result.IsFailed ? [] : contractsResultTask.Result.Data ?? [];
-                this.assignedDevices = devicesResultTask.Result.IsFailed ? [] : devicesResultTask.Result.Data ?? [];
+                assignedOperators = !operatorsResultTask.Result.IsSuccess() ? [] : operatorsResultTask.Result.GetData() ?? [];
+                assignedContracts = !contractsResultTask.Result.IsSuccess() ? [] : contractsResultTask.Result.GetData() ?? [];
+                this.assignedDevices = !devicesResultTask.Result.IsSuccess() ? [] : devicesResultTask.Result.GetData() ?? [];
 
-                if (openingHoursResultTask.Result.IsFailed || openingHoursResultTask.Result.Data == null) {
+                if (!openingHoursResultTask.Result.IsSuccess() || openingHoursResultTask.Result.GetData() == null) {
                     merchantOpeningHoursModel = new MerchantModels.MerchantOpeningHoursModel {
                         Friday = new MerchantModels.DayOpeningHoursModel(),
                         Monday = new MerchantModels.DayOpeningHoursModel(),
@@ -99,17 +99,17 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Merchants
                 }
                 else {
                     merchantOpeningHoursModel = new MerchantModels.MerchantOpeningHoursModel {
-                        Sunday = new MerchantModels.DayOpeningHoursModel { Opening = openingHoursResultTask.Result.Data.Sunday.Opening, Closing = openingHoursResultTask.Result.Data.Sunday.Closing },
-                        Monday = new MerchantModels.DayOpeningHoursModel { Opening = openingHoursResultTask.Result.Data.Monday.Opening, Closing = openingHoursResultTask.Result.Data.Monday.Closing },
-                        Tuesday = new MerchantModels.DayOpeningHoursModel { Opening = openingHoursResultTask.Result.Data.Tuesday.Opening, Closing = openingHoursResultTask.Result.Data.Tuesday.Closing },
-                        Wednesday = new MerchantModels.DayOpeningHoursModel { Opening = openingHoursResultTask.Result.Data.Wednesday.Opening, Closing = openingHoursResultTask.Result.Data.Wednesday.Closing },
-                        Thursday = new MerchantModels.DayOpeningHoursModel { Opening = openingHoursResultTask.Result.Data.Thursday.Opening, Closing = openingHoursResultTask.Result.Data.Thursday.Closing },
-                        Friday = new MerchantModels.DayOpeningHoursModel { Opening = openingHoursResultTask.Result.Data.Friday.Opening, Closing = openingHoursResultTask.Result.Data.Friday.Closing },
-                        Saturday = new MerchantModels.DayOpeningHoursModel { Opening = openingHoursResultTask.Result.Data.Saturday.Opening, Closing = openingHoursResultTask.Result.Data.Saturday.Closing }
+                        Sunday = new MerchantModels.DayOpeningHoursModel { Opening = openingHoursResultTask.Result.GetData().Sunday.Opening, Closing = openingHoursResultTask.Result.GetData().Sunday.Closing },
+                        Monday = new MerchantModels.DayOpeningHoursModel { Opening = openingHoursResultTask.Result.GetData().Monday.Opening, Closing = openingHoursResultTask.Result.GetData().Monday.Closing },
+                        Tuesday = new MerchantModels.DayOpeningHoursModel { Opening = openingHoursResultTask.Result.GetData().Tuesday.Opening, Closing = openingHoursResultTask.Result.GetData().Tuesday.Closing },
+                        Wednesday = new MerchantModels.DayOpeningHoursModel { Opening = openingHoursResultTask.Result.GetData().Wednesday.Opening, Closing = openingHoursResultTask.Result.GetData().Wednesday.Closing },
+                        Thursday = new MerchantModels.DayOpeningHoursModel { Opening = openingHoursResultTask.Result.GetData().Thursday.Opening, Closing = openingHoursResultTask.Result.GetData().Thursday.Closing },
+                        Friday = new MerchantModels.DayOpeningHoursModel { Opening = openingHoursResultTask.Result.GetData().Friday.Opening, Closing = openingHoursResultTask.Result.GetData().Friday.Closing },
+                        Saturday = new MerchantModels.DayOpeningHoursModel { Opening = openingHoursResultTask.Result.GetData().Saturday.Opening, Closing = openingHoursResultTask.Result.GetData().Saturday.Closing }
                     };
                 }
 
-                return Result.Success();
+                return TransactionProcessing.UnionResults.Results.Ok();
             }
             finally
             {

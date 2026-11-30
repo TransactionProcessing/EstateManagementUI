@@ -25,6 +25,7 @@
     <PackageReference Include="AspNetCore.HealthChecks.Uris" />
     <PackageReference Include="Sentry.AspNetCore" />
     <PackageReference Include="TransactionProcessing.UnionResults" />
+	  <PackageReference Include="TransactionProcessing.CertificateDefaults"/>
   </ItemGroup>
 
 

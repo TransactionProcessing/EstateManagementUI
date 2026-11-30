@@ -27,7 +27,7 @@ public sealed class DockerHelper
     public HttpClient TestHostHttpClient { get; }
     public LocalTransactionProcessorClient TransactionProcessorClient { get; }
 
-    public int GetHostPort(ContainerType containerType) => 8004;
+    public int GetHostPort(ContainerType containerType) => 5004;
 
     public sealed class LocalTransactionProcessorClient
     {
@@ -41,7 +41,7 @@ public sealed class DockerHelper
         public async Task<Result<MerchantScheduleModel>> GetMerchantSchedule(string accessToken, Guid estateId, Guid merchantId, int year, CancellationToken cancellationToken)
         {
             var schedule = await _supportClient.GetMerchantScheduleAsync(estateId, merchantId, year);
-            return schedule is null ? Result.NotFound("The requested resource was not found.") : Result.Success(new MerchantScheduleModel
+            return schedule is null ? new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.NotFound, "The requested resource was not found.") : TransactionProcessing.UnionResults.Results.Ok(new MerchantScheduleModel
             {
                 Year = schedule.Year,
                 Months = schedule.Months.Select(month => new EstateManagementUI.BusinessLogic.Models.MerchantModels.MerchantScheduleMonthModel
@@ -55,7 +55,7 @@ public sealed class DockerHelper
         public async Task<Result> CreateMerchantSchedule(string accessToken, Guid estateId, Guid merchantId, CreateMerchantScheduleRequest request, CancellationToken cancellationToken)
         {
             await _supportClient.SetMerchantScheduleAsync(estateId, merchantId, request);
-            return Result.Success();
+            return TransactionProcessing.UnionResults.Results.Ok();
         }
     }
 }

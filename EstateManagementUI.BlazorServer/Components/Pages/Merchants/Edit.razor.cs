@@ -60,7 +60,7 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Merchants;
             }
 
             Result result = await OnAfterRender(PermissionSection.Merchant, PermissionFunction.Edit, this.LoadMerchant);
-            if (result.IsFailed) {
+            if (!result.IsSuccess()) {
                 return;
             }
 
@@ -76,10 +76,10 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Merchants;
 
                 var getMerchantResult = await this.MerchantUiService.GetMerchant(correlationId, estateId, MerchantId);
 
-                if (getMerchantResult.IsFailed)
+                if (!getMerchantResult.IsSuccess())
                     return ResultHelpers.CreateFailure(getMerchantResult);
 
-                merchant = getMerchantResult.Data;
+                merchant = getMerchantResult.GetData();
 
                 // Initialize unified model with current values
                 merchantEditModel = new MerchantModels.MerchantEditModel {
@@ -105,23 +105,23 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Merchants;
 
                 await Task.WhenAll(operatorsResultTask, contractsResultTask, devicesResultTask, openingHoursResultTask);
 
-                if (operatorsResultTask.Result.IsFailed && !operatorsResultTask.Result.Errors.Any(error => error.ErrorType == ErrorType.NotFound))
+                if (!operatorsResultTask.Result.IsSuccess() && !operatorsResultTask.Result.GetErrors().Any(error => error.ErrorType == ErrorType.NotFound))
                     return ResultHelpers.CreateFailure(operatorsResultTask.Result);
 
-                if (contractsResultTask.Result.IsFailed && !contractsResultTask.Result.Errors.Any(error => error.ErrorType == ErrorType.NotFound))
+                if (!contractsResultTask.Result.IsSuccess() && !contractsResultTask.Result.GetErrors().Any(error => error.ErrorType == ErrorType.NotFound))
                     return ResultHelpers.CreateFailure(contractsResultTask.Result);
 
-                if (devicesResultTask.Result.IsFailed && !devicesResultTask.Result.Errors.Any(error => error.ErrorType == ErrorType.NotFound))
+                if (!devicesResultTask.Result.IsSuccess() && !devicesResultTask.Result.GetErrors().Any(error => error.ErrorType == ErrorType.NotFound))
                     return ResultHelpers.CreateFailure(devicesResultTask.Result);
 
-                if (openingHoursResultTask.Result.IsFailed && !openingHoursResultTask.Result.Errors.Any(error => error.ErrorType == ErrorType.NotFound))
+                if (!openingHoursResultTask.Result.IsSuccess() && !openingHoursResultTask.Result.GetErrors().Any(error => error.ErrorType == ErrorType.NotFound))
                     return ResultHelpers.CreateFailure(openingHoursResultTask.Result);
 
-                assignedOperators = operatorsResultTask.Result.IsFailed ? [] : operatorsResultTask.Result.Data ?? [];
-                assignedContracts = contractsResultTask.Result.IsFailed ? [] : contractsResultTask.Result.Data ?? [];
-                this.assignedDevices = devicesResultTask.Result.IsFailed ? [] : devicesResultTask.Result.Data ?? [];
+                assignedOperators = !operatorsResultTask.Result.IsSuccess() ? [] : operatorsResultTask.Result.GetData() ?? [];
+                assignedContracts = !contractsResultTask.Result.IsSuccess() ? [] : contractsResultTask.Result.GetData() ?? [];
+                this.assignedDevices = !devicesResultTask.Result.IsSuccess() ? [] : devicesResultTask.Result.GetData() ?? [];
 
-                if (openingHoursResultTask.Result.IsFailed || openingHoursResultTask.Result.Data == null) {
+                if (!openingHoursResultTask.Result.IsSuccess() || openingHoursResultTask.Result.GetData() == null) {
                     merchantOpeningHoursModel = new MerchantModels.MerchantOpeningHoursModel {
                         Friday = new MerchantModels.DayOpeningHoursModel(),
                         Monday = new MerchantModels.DayOpeningHoursModel(),
@@ -134,13 +134,13 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Merchants;
                 }
                 else {
                     merchantOpeningHoursModel = new MerchantModels.MerchantOpeningHoursModel {
-                        Sunday = new MerchantModels.DayOpeningHoursModel { Opening = openingHoursResultTask.Result.Data.Sunday.Opening, Closing = openingHoursResultTask.Result.Data.Sunday.Closing },
-                        Monday = new MerchantModels.DayOpeningHoursModel { Opening = openingHoursResultTask.Result.Data.Monday.Opening, Closing = openingHoursResultTask.Result.Data.Monday.Closing },
-                        Tuesday = new MerchantModels.DayOpeningHoursModel { Opening = openingHoursResultTask.Result.Data.Tuesday.Opening, Closing = openingHoursResultTask.Result.Data.Tuesday.Closing },
-                        Wednesday = new MerchantModels.DayOpeningHoursModel { Opening = openingHoursResultTask.Result.Data.Wednesday.Opening, Closing = openingHoursResultTask.Result.Data.Wednesday.Closing },
-                        Thursday = new MerchantModels.DayOpeningHoursModel { Opening = openingHoursResultTask.Result.Data.Thursday.Opening, Closing = openingHoursResultTask.Result.Data.Thursday.Closing },
-                        Friday = new MerchantModels.DayOpeningHoursModel { Opening = openingHoursResultTask.Result.Data.Friday.Opening, Closing = openingHoursResultTask.Result.Data.Friday.Closing },
-                        Saturday = new MerchantModels.DayOpeningHoursModel { Opening = openingHoursResultTask.Result.Data.Saturday.Opening, Closing = openingHoursResultTask.Result.Data.Saturday.Closing }
+                        Sunday = new MerchantModels.DayOpeningHoursModel { Opening = openingHoursResultTask.Result.GetData().Sunday.Opening, Closing = openingHoursResultTask.Result.GetData().Sunday.Closing },
+                        Monday = new MerchantModels.DayOpeningHoursModel { Opening = openingHoursResultTask.Result.GetData().Monday.Opening, Closing = openingHoursResultTask.Result.GetData().Monday.Closing },
+                        Tuesday = new MerchantModels.DayOpeningHoursModel { Opening = openingHoursResultTask.Result.GetData().Tuesday.Opening, Closing = openingHoursResultTask.Result.GetData().Tuesday.Closing },
+                        Wednesday = new MerchantModels.DayOpeningHoursModel { Opening = openingHoursResultTask.Result.GetData().Wednesday.Opening, Closing = openingHoursResultTask.Result.GetData().Wednesday.Closing },
+                        Thursday = new MerchantModels.DayOpeningHoursModel { Opening = openingHoursResultTask.Result.GetData().Thursday.Opening, Closing = openingHoursResultTask.Result.GetData().Thursday.Closing },
+                        Friday = new MerchantModels.DayOpeningHoursModel { Opening = openingHoursResultTask.Result.GetData().Friday.Opening, Closing = openingHoursResultTask.Result.GetData().Friday.Closing },
+                        Saturday = new MerchantModels.DayOpeningHoursModel { Opening = openingHoursResultTask.Result.GetData().Saturday.Opening, Closing = openingHoursResultTask.Result.GetData().Saturday.Closing }
                     };
                 }
                 
@@ -149,19 +149,19 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Merchants;
 
                 await Task.WhenAll(operatorsDropDownTask, contractsDropDownTask);
 
-                if (operatorsDropDownTask.Result.IsFailed)
+                if (!operatorsDropDownTask.Result.IsSuccess())
                     return ResultHelpers.CreateFailure(operatorsResultTask.Result);
 
-                if (contractsDropDownTask.Result.IsFailed)
+                if (!contractsDropDownTask.Result.IsSuccess())
                     return ResultHelpers.CreateFailure(contractsResultTask.Result);
 
-                var unfilteredOperator = operatorsDropDownTask.Result.Data;
+                var unfilteredOperator = operatorsDropDownTask.Result.GetData();
                 this.availableOperators = unfilteredOperator.Where(u => this.assignedOperators.Select(a => a.OperatorId).Contains(u.OperatorId) == false).ToList();
 
-                var unfilteredContracts = contractsDropDownTask.Result.Data;
+                var unfilteredContracts = contractsDropDownTask.Result.GetData();
                 this.availableContracts = unfilteredContracts.Where(u => this.assignedContracts.Select(a => a.ContractId).Contains(u.ContractId) == false).ToList();
 
-                return Result.Success();
+                return TransactionProcessing.UnionResults.Results.Ok();
             }
             finally {
                 isLoading = false;
@@ -196,7 +196,7 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Merchants;
 
             var result = await this.MerchantUiService.UpdateMerchant(correlationId, estateId, this.MerchantId, this.merchantEditModel);
 
-            if (result.IsSuccess) {
+            if (result.IsSuccess()) {
                 successMessage = "Merchant details updated successfully";
 
                 StateHasChanged();
@@ -230,7 +230,7 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Merchants;
 
             var result = await this.MerchantUiService.UpdateMerchantOpeningHours(correlationId, estateId, this.MerchantId, this.merchantOpeningHoursModel);
 
-            if (result.IsSuccess) {
+            if (result.IsSuccess()) {
                 successMessage = "Merchant opening hours updated successfully";
             }
             else {
@@ -252,10 +252,10 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Merchants;
             else {
                 var operatorId = Guid.Parse(selectedOperatorId);
                 var result = await this.OperatorUiService.GetOperator(CorrelationIdHelper.New(), await this.GetEstateId(), operatorId);
-                if (result.IsFailed)
+                if (!result.IsSuccess())
                     NavigationManager.NavigateToErrorPage();
 
-                selectedOperator = result.Data;
+                selectedOperator = result.GetData();
                 merchantNumber = null;
                 terminalNumber = null;
                 merchantNumberError = null;
@@ -311,7 +311,7 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Merchants;
 
             var result = await this.MerchantUiService.AddOperatorToMerchant(correlationId, estateId, MerchantId, operatorId, merchantNumber, terminalNumber);
 
-            if (result.IsSuccess) {
+            if (result.IsSuccess()) {
                 successMessage = "Operator added successfully";
                 selectedOperatorId = null;
                 selectedOperator = null;
@@ -336,7 +336,7 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Merchants;
 
             var result = await this.MerchantUiService.RemoveOperatorFromMerchant(correlationId, estateId, MerchantId, operatorId);
 
-            if (result.IsSuccess) {
+            if (result.IsSuccess()) {
                 successMessage = "Operator removed successfully";
                 await this.LoadMerchant();
             }
@@ -356,7 +356,7 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Merchants;
 
             var result = await this.MerchantUiService.AssignContractToMerchant(correlationId, estateId, MerchantId, contractId);
 
-            if (result.IsSuccess) {
+            if (result.IsSuccess()) {
                 successMessage = "Contract assigned successfully";
                 selectedContractId = null;
                 showAddContract = false;
@@ -378,7 +378,7 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Merchants;
             var result = await this.MerchantUiService.RemoveContractFromMerchant(correlationId, estateId, MerchantId, contractId);
 
 
-            if (result.IsSuccess) {
+            if (result.IsSuccess()) {
                 successMessage = "Contract removed successfully";
                 await this.LoadMerchant();
             }
@@ -397,7 +397,7 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Merchants;
 
             var result = await this.MerchantUiService.AddMerchantDevice(correlationId, estateId, MerchantId, deviceIdentifier);
 
-            if (result.IsSuccess) {
+            if (result.IsSuccess()) {
                 successMessage = "Device added successfully";
 
                 await this.LoadMerchant();
@@ -549,7 +549,7 @@ namespace EstateManagementUI.BlazorServer.Components.Pages.Merchants;
 
             var result = await this.MerchantUiService.SwapMerchantDevice(correlationId, estateId, this.MerchantId, this.assignedDevices.Single().DeviceIdentifier, newId);
 
-            if (result.IsSuccess) {
+            if (result.IsSuccess()) {
                 successMessage = $"Device {originalDevice} swapped for {newId}.";
             }
             else {

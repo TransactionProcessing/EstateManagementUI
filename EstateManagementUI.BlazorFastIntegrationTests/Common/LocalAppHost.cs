@@ -14,10 +14,13 @@ public sealed class LocalAppHost : IAsyncDisposable
     public LocalAppHost(string projectPath)
     {
         _projectPath = projectPath;
-        _httpClient = new HttpClient();
+        _httpClient = new HttpClient(new HttpClientHandler
+        {
+            ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
+        });
     }
 
-    public Uri BaseUri { get; } = new("http://127.0.0.1:8004");
+    public Uri BaseUri { get; } = new("https://127.0.0.1:5004");
 
     public async Task StartAsync()
     {
@@ -45,6 +48,9 @@ public sealed class LocalAppHost : IAsyncDisposable
         startInfo.Environment["ASPNETCORE_ENVIRONMENT"] = "Development";
         startInfo.Environment["AppSettings__TestMode"] = "BackedByTestDataStore";
         startInfo.Environment["ASPNETCORE_URLS"] = BaseUri.ToString();
+        startInfo.Environment["ServiceOptions__KestrelOptions__Path"] = Path.GetFullPath(
+            Path.Combine(Path.GetDirectoryName(_projectPath)!, "Certificates", "aspnetapp-root-cert.pfx"));
+        startInfo.Environment["ServiceOptions__KestrelOptions__Password"] = "password";
 
         void WriteProcessLine(object? _, DataReceivedEventArgs e)
         {

@@ -100,7 +100,7 @@ public class MerchantSchedulePageTests : BaseTest
         SetupSchedule(futureYear, new MerchantModels.MerchantScheduleModel { Year = futureYear, Months = [] });
         this.MerchantUIService.SaveMerchantSchedule(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), merchantId,
                 Arg<MerchantModels.MerchantScheduleModel>.Any())
-            .ReturnsAsync(Result.Success());
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
 
         var cut = Render<Schedule>(parameters => parameters.Add(p => p.MerchantId, merchantId));
         cut.WaitForState(() => !cut.Markup.Contains("animate-spin"), TimeSpan.FromSeconds(5));
@@ -155,7 +155,7 @@ public class MerchantSchedulePageTests : BaseTest
         SetupSchedule(leapYear, new MerchantModels.MerchantScheduleModel { Year = leapYear, Months = [] });
         this.MerchantUIService.SaveMerchantSchedule(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), merchantId,
                 Arg<MerchantModels.MerchantScheduleModel>.Any())
-            .ReturnsAsync(Result.Success());
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok());
 
         var cut = Render<Schedule>(parameters => parameters.Add(p => p.MerchantId, merchantId));
         cut.WaitForState(() => !cut.Markup.Contains("animate-spin"), TimeSpan.FromSeconds(5));
@@ -186,7 +186,7 @@ public class MerchantSchedulePageTests : BaseTest
         SetupPageData(merchantId, currentYear, new MerchantModels.MerchantScheduleModel { Year = currentYear, Months = [] });
         SetupSchedule(nonLeapYear, new MerchantModels.MerchantScheduleModel { Year = nonLeapYear, Months = [] });
         this.MerchantUIService.SaveMerchantSchedule(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), merchantId,
-            Arg<MerchantModels.MerchantScheduleModel>.Any()).ReturnsAsync(Result.Failure($"Only days between 1 and 28 can be supplied for February {nonLeapYear}."));
+            Arg<MerchantModels.MerchantScheduleModel>.Any()).ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, $"Only days between 1 and 28 can be supplied for February {nonLeapYear}."));
         var cut = Render<Schedule>(parameters => parameters.Add(p => p.MerchantId, merchantId));
         cut.WaitForState(() => !cut.Markup.Contains("animate-spin"), TimeSpan.FromSeconds(5));
 
@@ -283,7 +283,7 @@ public class MerchantSchedulePageTests : BaseTest
                                MerchantModels.MerchantScheduleModel schedule)
     {
         this.MerchantUIService.GetMerchant(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), merchantId)
-            .ReturnsAsync(Result.Success(new MerchantModels.MerchantModel
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(new MerchantModels.MerchantModel
             {
                 MerchantId = merchantId,
                 MerchantName = "Test Merchant",
@@ -297,7 +297,7 @@ public class MerchantSchedulePageTests : BaseTest
                                MerchantModels.MerchantScheduleModel schedule)
     {
         this.MerchantUIService.GetMerchantSchedule(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<Guid>.Any(), year)
-            .ReturnsAsync(Result.Success(schedule));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(schedule));
     }
 
     private static Int32 GetNextLeapYear(Int32 startYear)

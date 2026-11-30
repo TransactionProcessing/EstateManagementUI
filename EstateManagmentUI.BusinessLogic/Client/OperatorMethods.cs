@@ -31,17 +31,17 @@ namespace EstateManagementUI.BusinessLogic.Client
                                                                                    CancellationToken cancellationToken) {
             // Get a token here 
             var token = await this.GetUserToken(cancellationToken);
-            if (token.IsFailed)
+            if (!token.IsSuccess())
                 return ResultHelpers.CreateFailure(token);
 
-            var apiResult = await this.EstateReportingApiClient.GetOperators(token.Data, request.EstateId, cancellationToken);
+            var apiResult = await this.EstateReportingApiClient.GetOperators(token.GetData(), request.EstateId, cancellationToken);
 
-            if (apiResult.IsFailed)
+            if (!apiResult.IsSuccess())
                 return ResultHelpers.CreateFailure(apiResult);
 
-            List<OperatorModels.OperatorModel> operatorModels = apiResult.Data.ToOperator();
+            List<OperatorModels.OperatorModel> operatorModels = apiResult.GetData().ToOperator();
 
-            return Result.Success(operatorModels);
+            return TransactionProcessing.UnionResults.Results.Ok(operatorModels);
         }
 
         public async Task<Result<List<OperatorModels.OperatorDropDownModel>>> GetOperators(OperatorQueries.GetOperatorsForDropDownQuery request,
@@ -49,17 +49,17 @@ namespace EstateManagementUI.BusinessLogic.Client
         {
             // Get a token here 
             var token = await this.GetUserToken(cancellationToken);
-            if (token.IsFailed)
+            if (!token.IsSuccess())
                 return ResultHelpers.CreateFailure(token);
 
-            var apiResult = await this.EstateReportingApiClient.GetOperators(token.Data, request.EstateId, cancellationToken);
+            var apiResult = await this.EstateReportingApiClient.GetOperators(token.GetData(), request.EstateId, cancellationToken);
 
-            if (apiResult.IsFailed)
+            if (!apiResult.IsSuccess())
                 return ResultHelpers.CreateFailure(apiResult);
 
-            List<OperatorModels.OperatorDropDownModel> operatorModels = apiResult.Data.ToOperatorDropDown();
+            List<OperatorModels.OperatorDropDownModel> operatorModels = apiResult.GetData().ToOperatorDropDown();
 
-            return Result.Success(operatorModels);
+            return TransactionProcessing.UnionResults.Results.Ok(operatorModels);
         }
 
         public async Task<Result<OperatorModels.OperatorModel>> GetOperator(OperatorQueries.GetOperatorQuery request,
@@ -67,48 +67,48 @@ namespace EstateManagementUI.BusinessLogic.Client
         {
             // Get a token here 
             var token = await this.GetUserToken(cancellationToken);
-            if (token.IsFailed)
+            if (!token.IsSuccess())
                 return ResultHelpers.CreateFailure(token);
 
-            var apiResult = await this.EstateReportingApiClient.GetOperator(token.Data, request.EstateId, request.OperatorId, cancellationToken);
+            var apiResult = await this.EstateReportingApiClient.GetOperator(token.GetData(), request.EstateId, request.OperatorId, cancellationToken);
 
-            if (apiResult.IsFailed)
+            if (!apiResult.IsSuccess())
                 return ResultHelpers.CreateFailure(apiResult);
 
-            OperatorModels.OperatorModel operatorModels = apiResult.Data.ToOperator();
+            OperatorModels.OperatorModel operatorModels = apiResult.GetData().ToOperator();
 
-            return Result.Success(operatorModels);
+            return TransactionProcessing.UnionResults.Results.Ok(operatorModels);
         }
 
         public async Task<Result> UpdateOperator(OperatorCommands.UpdateOperatorCommand request,
                                                  CancellationToken cancellationToken) {
             var token = await this.GetUserToken(cancellationToken);
-            if (token.IsFailed)
+            if (!token.IsSuccess())
                 return ResultHelpers.CreateFailure(token);
 
             var apiRequest = new UpdateOperatorRequest() { Name= request.Name, RequireCustomMerchantNumber = request.RequireCustomMerchantNumber, RequireCustomTerminalNumber = request.RequireCustomTerminalNumber};
 
-            var apiResult = await this.TransactionProcessorClient.UpdateOperator(token.Data, request.EstateId, request.OperatorId, apiRequest, cancellationToken);
-            if (apiResult.IsFailed)
+            var apiResult = await this.TransactionProcessorClient.UpdateOperator(token.GetData(), request.EstateId, request.OperatorId, apiRequest, cancellationToken);
+            if (!apiResult.IsSuccess())
                 return ResultHelpers.CreateFailure(apiResult);
 
-            return Result.Success();
+            return TransactionProcessing.UnionResults.Results.Ok();
         }
 
         public async Task<Result> CreateOperator(OperatorCommands.CreateOperatorCommand request,
                                                  CancellationToken cancellationToken)
         {
             var token = await this.GetUserToken(cancellationToken);
-            if (token.IsFailed)
+            if (!token.IsSuccess())
                 return ResultHelpers.CreateFailure(token);
 
             var apiRequest = new CreateOperatorRequest() { Name = request.Name, RequireCustomMerchantNumber = request.RequireCustomMerchantNumber, RequireCustomTerminalNumber = request.RequireCustomTerminalNumber };
 
-            var apiResult = await this.TransactionProcessorClient.CreateOperator(token.Data, request.EstateId, apiRequest, cancellationToken);
-            if (apiResult.IsFailed)
+            var apiResult = await this.TransactionProcessorClient.CreateOperator(token.GetData(), request.EstateId, apiRequest, cancellationToken);
+            if (!apiResult.IsSuccess())
                 return ResultHelpers.CreateFailure(apiResult);
 
-            return Result.Success();
+            return TransactionProcessing.UnionResults.Results.Ok();
         }
     }
 }

@@ -26,29 +26,29 @@ public class OperatorUIService : IOperatorUIService {
     public async Task<Result<List<OperatorModels.OperatorModel>>> GetOperators(CorrelationId correlationId,
                                                                                Guid estateId) {
         var result = await this.Mediator.Send(new OperatorQueries.GetOperatorsQuery(correlationId, estateId));
-        if (result.IsFailed)
+        if (!result.IsSuccess())
             return ResultHelpers.CreateFailure(result);
-        var operators = ModelFactory.ConvertFrom(result.Data);
-        return Result.Success(operators);
+        var operators = ModelFactory.ConvertFrom(result.GetData());
+        return TransactionProcessing.UnionResults.Results.Ok(operators);
     }
 
     public async Task<Result<List<OperatorModels.OperatorDropDownModel>>> GetOperatorsForDropDown(CorrelationId correlationId,
                                                                                                   Guid estateId) {
         var result = await this.Mediator.Send(new OperatorQueries.GetOperatorsForDropDownQuery(correlationId, estateId));
-        if (result.IsFailed)
+        if (!result.IsSuccess())
             return ResultHelpers.CreateFailure(result);
-        var operators = ModelFactory.ConvertFrom(result.Data);
-        return Result.Success(operators);
+        var operators = ModelFactory.ConvertFrom(result.GetData());
+        return TransactionProcessing.UnionResults.Results.Ok(operators);
     }
 
     public async Task<Result<OperatorModels.OperatorModel>> GetOperator(CorrelationId correlationId,
                                                                         Guid estateId,
                                                                         Guid operatorId) {
         var result = await this.Mediator.Send(new OperatorQueries.GetOperatorQuery(correlationId, estateId, operatorId));
-        if (result.IsFailed)
+        if (!result.IsSuccess())
             return ResultHelpers.CreateFailure(result);
-        var @operator = ModelFactory.ConvertFrom(result.Data);
-        return Result.Success(@operator);
+        var @operator = ModelFactory.ConvertFrom(result.GetData());
+        return TransactionProcessing.UnionResults.Results.Ok(@operator);
     }
 
     public async Task<Result> UpdateOperator(CorrelationId correlationId,

@@ -108,11 +108,11 @@ public class HomePageTests : BaseTest
         };
 
         _mockAuthStateProvider.GetAuthenticationStateAsync().Returns(authState);
-        this._mockCalenderUiService.GetComparisonDates(Arg<CorrelationId>.Any(), Arg<Guid>.Any()).ReturnsAsync(Result.Success(comparisonDates));
-        this._mockMerchantUiService.GetMerchantKpis(Arg<CorrelationId>.Any(), Arg<Guid>.Any()).ReturnsAsync(Result.Success(merchantKpi));
-        this._mockMerchantUiService.GetRecentMerchants(Arg<CorrelationId>.Any(), Arg<Guid>.Any()).ReturnsAsync(Result.Success(recentMerchants));
-        this._mockTransactionUiService.GetTodaysSales(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<DateTime>.Any()).ReturnsAsync(Result.Success(todaysSales));
-        this._mockTransactionUiService.GetTodaysFailedSales(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<String>.Any(), Arg<DateTime>.Any()).ReturnsAsync(Result.Success(todaysSales));
+        this._mockCalenderUiService.GetComparisonDates(Arg<CorrelationId>.Any(), Arg<Guid>.Any()).ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(comparisonDates));
+        this._mockMerchantUiService.GetMerchantKpis(Arg<CorrelationId>.Any(), Arg<Guid>.Any()).ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(merchantKpi));
+        this._mockMerchantUiService.GetRecentMerchants(Arg<CorrelationId>.Any(), Arg<Guid>.Any()).ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(recentMerchants));
+        this._mockTransactionUiService.GetTodaysSales(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<DateTime>.Any()).ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(todaysSales));
+        this._mockTransactionUiService.GetTodaysFailedSales(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<String>.Any(), Arg<DateTime>.Any()).ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(todaysSales));
 
         // Act
         var cut = Render<Home>();
@@ -187,11 +187,11 @@ public class HomePageTests : BaseTest
 
         _mockAuthStateProvider.GetAuthenticationStateAsync().Returns(authState);
 
-        this._mockCalenderUiService.GetComparisonDates(Arg<CorrelationId>.Any(), Arg<Guid>.Any()).ReturnsAsync(Result.Success(comparisonDates));
-        this._mockMerchantUiService.GetMerchantKpis(Arg<CorrelationId>.Any(), Arg<Guid>.Any()).ReturnsAsync(Result.Success(merchantKpi));
-        this._mockMerchantUiService.GetRecentMerchants(Arg<CorrelationId>.Any(), Arg<Guid>.Any()).ReturnsAsync(Result.Success(recentMerchants));
-        this._mockTransactionUiService.GetTodaysSales(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<DateTime>.Any()).ReturnsAsync(Result.Success(todaysSales));
-        this._mockTransactionUiService.GetTodaysFailedSales(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<String>.Any(), Arg<DateTime>.Any()).ReturnsAsync(Result.Success(todaysSales));
+        this._mockCalenderUiService.GetComparisonDates(Arg<CorrelationId>.Any(), Arg<Guid>.Any()).ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(comparisonDates));
+        this._mockMerchantUiService.GetMerchantKpis(Arg<CorrelationId>.Any(), Arg<Guid>.Any()).ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(merchantKpi));
+        this._mockMerchantUiService.GetRecentMerchants(Arg<CorrelationId>.Any(), Arg<Guid>.Any()).ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(recentMerchants));
+        this._mockTransactionUiService.GetTodaysSales(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<DateTime>.Any()).ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(todaysSales));
+        this._mockTransactionUiService.GetTodaysFailedSales(Arg<CorrelationId>.Any(), Arg<Guid>.Any(), Arg<String>.Any(), Arg<DateTime>.Any()).ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(todaysSales));
 
 
         // Act

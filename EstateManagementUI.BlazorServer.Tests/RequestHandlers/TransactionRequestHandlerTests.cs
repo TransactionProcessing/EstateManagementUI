@@ -32,16 +32,16 @@ public class TransactionRequestHandlerTests
 
         _mockApiClient
             .GetTodaysSales(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success(model));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(model));
 
         // Act
         var result = await _handler.Handle(query, CancellationToken.None);
 
         // Assert
-        result.IsSuccess.ShouldBeTrue();
-        result.Data.ShouldNotBeNull();
-        result.Data!.TodaysSalesCount.ShouldBe(5);
-        result.Data.TodaysSalesValue.ShouldBe(100m);
+        result.IsSuccess().ShouldBeTrue();
+        result.GetData().ShouldNotBeNull();
+        result.GetData()!.TodaysSalesCount.ShouldBe(5);
+        result.GetData().TodaysSalesValue.ShouldBe(100m);
 
         _mockApiClient.GetTodaysSales(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
@@ -54,13 +54,13 @@ public class TransactionRequestHandlerTests
 
         _mockApiClient
             .GetTodaysSales(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("api error"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "api error"));
 
         // Act
         var result = await _handler.Handle(query, CancellationToken.None);
 
         // Assert
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
 
         _mockApiClient.GetTodaysSales(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
@@ -76,15 +76,15 @@ public class TransactionRequestHandlerTests
 
         _mockApiClient
             .GetTodaysFailedSales(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success(model));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(model));
 
         // Act
         var result = await _handler.Handle(query, CancellationToken.None);
 
         // Assert
-        result.IsSuccess.ShouldBeTrue();
-        result.Data.ShouldNotBeNull();
-        result.Data!.TodaysSalesCount.ShouldBe(3);
+        result.IsSuccess().ShouldBeTrue();
+        result.GetData().ShouldNotBeNull();
+        result.GetData()!.TodaysSalesCount.ShouldBe(3);
 
         _mockApiClient.GetTodaysFailedSales(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
@@ -97,13 +97,13 @@ public class TransactionRequestHandlerTests
 
         _mockApiClient
             .GetTodaysFailedSales(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("api error"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "api error"));
 
         // Act
         var result = await _handler.Handle(query, CancellationToken.None);
 
         // Assert
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
 
         _mockApiClient.GetTodaysFailedSales(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
@@ -124,15 +124,15 @@ public class TransactionRequestHandlerTests
 
         _mockApiClient
             .GetTransactionDetailReport(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success(model));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(model));
 
         // Act
         var result = await _handler.Handle(query, CancellationToken.None);
 
         // Assert
-        result.IsSuccess.ShouldBeTrue();
-        result.Data.ShouldNotBeNull();
-        result.Data!.Summary.TransactionCount.ShouldBe(10);
+        result.IsSuccess().ShouldBeTrue();
+        result.GetData().ShouldNotBeNull();
+        result.GetData()!.Summary.TransactionCount.ShouldBe(10);
 
         _mockApiClient.GetTransactionDetailReport(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
@@ -145,13 +145,13 @@ public class TransactionRequestHandlerTests
 
         _mockApiClient
             .GetTransactionDetailReport(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("api error"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "api error"));
 
         // Act
         var result = await _handler.Handle(query, CancellationToken.None);
 
         // Assert
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
 
         _mockApiClient.GetTransactionDetailReport(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
@@ -172,15 +172,15 @@ public class TransactionRequestHandlerTests
 
         _mockApiClient
             .GetMerchantTransactionSummary(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success(model));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(model));
 
         // Act
         var result = await _handler.Handle(query, CancellationToken.None);
 
         // Assert
-        result.IsSuccess.ShouldBeTrue();
-        result.Data.ShouldNotBeNull();
-        result.Data!.Summary.TotalMerchants.ShouldBe(2);
+        result.IsSuccess().ShouldBeTrue();
+        result.GetData().ShouldNotBeNull();
+        result.GetData()!.Summary.TotalMerchants.ShouldBe(2);
 
         _mockApiClient.GetMerchantTransactionSummary(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
@@ -193,13 +193,13 @@ public class TransactionRequestHandlerTests
 
         _mockApiClient
             .GetMerchantTransactionSummary(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("api error"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "api error"));
 
         // Act
         var result = await _handler.Handle(query, CancellationToken.None);
 
         // Assert
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
 
         _mockApiClient.GetMerchantTransactionSummary(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
@@ -220,15 +220,15 @@ public class TransactionRequestHandlerTests
 
         _mockApiClient
             .GetOperatorTransactionSummary(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success(model));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(model));
 
         // Act
         var result = await _handler.Handle(query, CancellationToken.None);
 
         // Assert
-        result.IsSuccess.ShouldBeTrue();
-        result.Data.ShouldNotBeNull();
-        result.Data!.Summary.TotalOperators.ShouldBe(3);
+        result.IsSuccess().ShouldBeTrue();
+        result.GetData().ShouldNotBeNull();
+        result.GetData()!.Summary.TotalOperators.ShouldBe(3);
 
         _mockApiClient.GetOperatorTransactionSummary(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
@@ -241,13 +241,13 @@ public class TransactionRequestHandlerTests
 
         _mockApiClient
             .GetOperatorTransactionSummary(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("api error"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "api error"));
 
         // Act
         var result = await _handler.Handle(query, CancellationToken.None);
 
         // Assert
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
 
         _mockApiClient.GetOperatorTransactionSummary(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
@@ -268,15 +268,15 @@ public class TransactionRequestHandlerTests
 
         _mockApiClient
             .GetProductPerformance(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success(model));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(model));
 
         // Act
         var result = await _handler.Handle(query, CancellationToken.None);
 
         // Assert
-        result.IsSuccess.ShouldBeTrue();
-        result.Data.ShouldNotBeNull();
-        result.Data!.Summary.TotalProducts.ShouldBe(4);
+        result.IsSuccess().ShouldBeTrue();
+        result.GetData().ShouldNotBeNull();
+        result.GetData()!.Summary.TotalProducts.ShouldBe(4);
 
         _mockApiClient.GetProductPerformance(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
@@ -289,13 +289,13 @@ public class TransactionRequestHandlerTests
 
         _mockApiClient
             .GetProductPerformance(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("api error"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "api error"));
 
         // Act
         var result = await _handler.Handle(query, CancellationToken.None);
 
         // Assert
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
 
         _mockApiClient.GetProductPerformance(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
@@ -314,16 +314,16 @@ public class TransactionRequestHandlerTests
 
         _mockApiClient
             .GetTodaysSalesByHour(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success(model));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(model));
 
         // Act
         var result = await _handler.Handle(query, CancellationToken.None);
 
         // Assert
-        result.IsSuccess.ShouldBeTrue();
-        result.Data.ShouldNotBeNull();
-        result.Data!.Count.ShouldBe(1);
-        result.Data[0].Hour.ShouldBe(9);
+        result.IsSuccess().ShouldBeTrue();
+        result.GetData().ShouldNotBeNull();
+        result.GetData()!.Count.ShouldBe(1);
+        result.GetData()[0].Hour.ShouldBe(9);
 
         _mockApiClient.GetTodaysSalesByHour(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
@@ -336,13 +336,13 @@ public class TransactionRequestHandlerTests
 
         _mockApiClient
             .GetTodaysSalesByHour(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("api error"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "api error"));
 
         // Act
         var result = await _handler.Handle(query, CancellationToken.None);
 
         // Assert
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
 
         _mockApiClient.GetTodaysSalesByHour(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
@@ -358,15 +358,15 @@ public class TransactionRequestHandlerTests
 
         _mockApiClient
             .GetTodaysSettlement(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Success(model));
+            .ReturnsAsync(TransactionProcessing.UnionResults.Results.Ok(model));
 
         // Act
         var result = await _settlementHandler.Handle(query, CancellationToken.None);
 
         // Assert
-        result.IsSuccess.ShouldBeTrue();
-        result.Data.ShouldNotBeNull();
-        result.Data!.TodaysSettlementValue.ShouldBe(500m);
+        result.IsSuccess().ShouldBeTrue();
+        result.GetData().ShouldNotBeNull();
+        result.GetData()!.TodaysSettlementValue.ShouldBe(500m);
 
         _mockApiClient.GetTodaysSettlement(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
@@ -379,13 +379,13 @@ public class TransactionRequestHandlerTests
 
         _mockApiClient
             .GetTodaysSettlement(query, Arg<CancellationToken>.Any())
-            .ReturnsAsync(Result.Failure("api error"));
+            .ReturnsAsync(new TransactionProcessing.UnionResults.Error(TransactionProcessing.UnionResults.ErrorType.Failure, "api error"));
 
         // Act
         var result = await _settlementHandler.Handle(query, CancellationToken.None);
 
         // Assert
-        result.IsFailed.ShouldBeTrue();
+        result.IsSuccess().ShouldBeFalse();
 
         _mockApiClient.GetTodaysSettlement(query, Arg<CancellationToken>.Any()).Called(Count.Once());
     }
