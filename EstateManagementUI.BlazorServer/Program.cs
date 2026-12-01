@@ -17,6 +17,11 @@ using System.Reflection;
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args).LoadConfiguration().ConfigureKestrel();
 var isIntegrationTest = builder.Environment.IsEnvironment("IntegrationTest");
 
+if (isIntegrationTest)
+{
+    builder.WebHost.UseStaticWebAssets();
+}
+
 // Configure Sentry on the webBuilder using the config snapshot.
 var sentrySection = ConfigurationReader.GetValueOrDefault("SentryConfiguration", "Dsn", "N/A");
 if (sentrySection != "N/A")

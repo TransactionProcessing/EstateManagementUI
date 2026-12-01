@@ -1771,7 +1771,6 @@ public sealed class DashboardPageHelper
             State = WaitForSelectorState.Visible,
             Timeout = 30000
         });
-        await _page.WaitForLoadStateAsync(LoadState.NetworkIdle);
     }
 
     private async Task WaitForOperatorManagementAsync()
