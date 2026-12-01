@@ -14,19 +14,17 @@ namespace EstateManagementUI.BlazorServer.Common;
 public class TestAuthenticationHandler : AuthenticationHandler<AuthenticationSchemeOptions>
 {
     private const string TestUserRoleKey = "TestUserRole";
+    private const string DefaultTestUserRole = "Estate";
     public static readonly string SchemeName = "TestAuthentication";
-    private readonly IConfiguration _configuration;
     private readonly IHttpContextAccessor _httpContextAccessor;
 
     public TestAuthenticationHandler(
         IOptionsMonitor<AuthenticationSchemeOptions> options,
         ILoggerFactory logger,
         UrlEncoder encoder,
-        IConfiguration configuration,
         IHttpContextAccessor httpContextAccessor)
         : base(options, logger, encoder)
     {
-        _configuration = configuration;
         _httpContextAccessor = httpContextAccessor;
     }
 
@@ -63,10 +61,10 @@ public class TestAuthenticationHandler : AuthenticationHandler<AuthenticationSch
             roleName = _httpContextAccessor.HttpContext?.Session.GetString("TestUserRole");
         }
         
-        // Fall back to configuration
+        // Use the standard integration-test role when no role has been selected.
         if (string.IsNullOrEmpty(roleName))
         {
-            roleName = _configuration.GetValue<string>("AppSettings:TestUserRole", "Administrator");
+            roleName = DefaultTestUserRole;
         }
         
         // Get user name based on role

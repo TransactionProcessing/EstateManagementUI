@@ -134,18 +134,11 @@ builder.Services.AddScoped<IPermissionService, PermissionService>();
 
 Permissions are stored in memory and optionally persisted to `permissions.json` in the application root. The file is automatically created and updated when roles are modified.
 
-### Test Mode
+### Integration Test Environment
 
-In test mode, you can configure the user's role in `appsettings.Test.json`:
+When `ASPNETCORE_ENVIRONMENT` is `IntegrationTest`, the test authentication handler defaults to the `Estate` role. Use the role switcher to select a different role.
 
-```json
-{
-  "AppSettings": {
-    "TestMode": true,
-    "TestUserRole": "Viewer"  // or Estate, MerchantManager, OperatorManager
-  }
-}
-```
+Available roles: `Estate`, `Administrator`, `Viewer`, `MerchantManager`, and `OperatorManager`.
 
 ## Extending the System
 

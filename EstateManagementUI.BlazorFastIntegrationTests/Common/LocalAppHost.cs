@@ -45,8 +45,7 @@ public sealed class LocalAppHost : IAsyncDisposable
         startInfo.ArgumentList.Add("--project");
         startInfo.ArgumentList.Add(_projectPath);
 
-        startInfo.Environment["ASPNETCORE_ENVIRONMENT"] = "Development";
-        startInfo.Environment["AppSettings__TestMode"] = "BackedByTestDataStore";
+        startInfo.Environment["ASPNETCORE_ENVIRONMENT"] = "IntegrationTest";
         startInfo.Environment["ASPNETCORE_URLS"] = BaseUri.ToString();
         startInfo.Environment["ServiceOptions__KestrelOptions__Path"] = Path.GetFullPath(
             Path.Combine(Path.GetDirectoryName(_projectPath)!, "Certificates", "aspnetapp-root-cert.pfx"));

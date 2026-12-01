@@ -1,7 +1,9 @@
 using Bunit;
 using EstateManagementUI.BlazorServer.Components.Pages;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Hosting;
+using Imposter.Abstractions;
 using Shouldly;
 using TestContext = Bunit.BunitContext;
 
@@ -11,12 +13,9 @@ public class EntryScreenPageTests : TestContext
 {
     public EntryScreenPageTests()
     {
-        Services.AddSingleton<IConfiguration>(new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?>
-            {
-                ["AppSettings:TestMode"] = "Disabled"
-            })
-            .Build());
+        var environment = new IWebHostEnvironmentImposter();
+        environment.EnvironmentName.Getter().Returns(Environments.Development);
+        Services.AddSingleton(environment.Instance());
     }
 
     [Fact]
@@ -97,14 +96,11 @@ public class EntryScreenPageTests : TestContext
     }
 
     [Fact]
-    public void EntryScreen_test_mode_sign_in_link_goes_to_login_page()
+    public void EntryScreen_integration_test_sign_in_link_goes_to_login_page()
     {
-        Services.AddSingleton<IConfiguration>(new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?>
-            {
-                ["AppSettings:TestMode"] = "BackedByTestDataStore"
-            })
-            .Build());
+        var environment = new IWebHostEnvironmentImposter();
+        environment.EnvironmentName.Getter().Returns("IntegrationTest");
+        Services.AddSingleton(environment.Instance());
 
         var cut = Render<EntryScreen>();
 

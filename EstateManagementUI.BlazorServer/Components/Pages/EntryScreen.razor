@@ -1,7 +1,7 @@
 @page "/entry"
 @using Microsoft.AspNetCore.Components.Authorization
 @layout Components.Layout.EntryLayout
-@inject IConfiguration Configuration
+@inject IWebHostEnvironment Environment
 
 <PageTitle>Welcome - Estate Management</PageTitle>
 
@@ -144,10 +144,7 @@
 </div>
 
 @code {
-    private string SignInHref => string.Equals(
-        Configuration["AppSettings:TestMode"],
-        "Disabled",
-        StringComparison.OrdinalIgnoreCase)
-        ? "/authentication/login"
-        : "/login";
+    private string SignInHref => Environment.EnvironmentName == "IntegrationTest"
+        ? "/login"
+        : "/authentication/login";
 }

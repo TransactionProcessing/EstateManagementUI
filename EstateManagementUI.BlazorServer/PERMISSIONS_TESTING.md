@@ -26,20 +26,7 @@ The permission system controls access to different sections and functions within
 
 ## Testing Different Roles
 
-To test the application with different roles in test mode:
-
-1. Open `appsettings.Test.json`
-2. Change the `TestUserRole` value:
-
-```json
-{
-  "AppSettings": {
-    "TestUserRole": "Viewer"  // Change to: Estate, Viewer, MerchantManager, or OperatorManager
-  }
-}
-```
-
-3. Restart the application
+The integration-test environment starts with the `Estate` role. Use the role switcher in the UI to try other roles, or send a role to the test-support login endpoint.
 
 ## Permission Behavior
 
@@ -57,18 +44,14 @@ To test the application with different roles in test mode:
 ## Testing Scenarios
 
 ### Scenario 1: Administrator Access
-```json
-"TestUserRole": "Estate"
-```
+**Role:** `Estate`
 **Expected:**
 - All menu items visible
 - All action buttons (Create, Edit, Delete, Make Deposit) visible
 - Full access to all features
 
 ### Scenario 2: Viewer Access
-```json
-"TestUserRole": "Viewer"
-```
+**Role:** `Viewer`
 **Expected:**
 - All menu items visible
 - No Create, Edit, Delete, or Make Deposit buttons visible
@@ -76,18 +59,14 @@ To test the application with different roles in test mode:
 - Can navigate and view data but cannot modify
 
 ### Scenario 3: Merchant Manager Access
-```json
-"TestUserRole": "MerchantManager"
-```
+**Role:** `MerchantManager`
 **Expected:**
 - All menu items visible
 - In Merchants section: All action buttons visible (Create, Edit, Make Deposit)
 - In other sections: Only View buttons visible, no create/edit actions
 
 ### Scenario 4: Operator Manager Access
-```json
-"TestUserRole": "OperatorManager"
-```
+**Role:** `OperatorManager`
 **Expected:**
 - All menu items visible
 - In Operators section: All action buttons visible (Create, Edit)
@@ -95,9 +74,7 @@ To test the application with different roles in test mode:
 
 ### Scenario 5: No Operator Access
 Create a custom role without Operator permissions to test menu hiding:
-```json
-"TestUserRole": "Viewer"
-```
+**Role:** `Viewer`
 Then modify the Viewer role permissions (this would require code changes or a role management UI)
 
 ## Permission Structure

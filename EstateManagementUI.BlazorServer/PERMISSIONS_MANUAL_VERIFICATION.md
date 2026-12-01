@@ -1,16 +1,14 @@
 # Manual Verification Checklist for Permission System
 
 ## Prerequisites
-- Application running in Test Mode
-- Access to modify `appsettings.Test.json`
+- Application running with `ASPNETCORE_ENVIRONMENT=IntegrationTest`
+- Use the integration-test role switcher to select the role for each scenario
 
 ## Test Scenarios
 
 ### Test 1: Administrator/Estate Role - Full Access
 **Setup:**
-```json
-"TestUserRole": "Estate"
-```
+Select the `Estate` role.
 
 **Verification Steps:**
 1. Navigate to application homepage
@@ -34,9 +32,7 @@
 
 ### Test 2: Viewer Role - Read-Only Access
 **Setup:**
-```json
-"TestUserRole": "Viewer"
-```
+Select the `Viewer` role.
 
 **Verification Steps:**
 1. Navigate to application homepage
@@ -60,9 +56,7 @@
 
 ### Test 3: Merchant Manager Role - Merchant Full Access
 **Setup:**
-```json
-"TestUserRole": "MerchantManager"
-```
+Select the `MerchantManager` role.
 
 **Verification Steps:**
 1. Navigate to application homepage
@@ -86,9 +80,7 @@
 
 ### Test 4: Operator Manager Role - Operator Full Access
 **Setup:**
-```json
-"TestUserRole": "OperatorManager"
-```
+Select the `OperatorManager` role.
 
 **Verification Steps:**
 1. Navigate to application homepage
