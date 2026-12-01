@@ -117,14 +117,16 @@ Uri ValidateAndCreateUri(string url, string configKey)
 var estateReportingUri = ValidateAndCreateUri($"{estateReportingApiUrl}/health", "AppSettings:EstateReportingApi");
 
 var healthChecks = builder.Services.AddHealthChecks();
-if (builder.Environment.IsEnvironment("IntegrationTest")) {
+if (testMode != TestMode.Disabled)
+{
     healthChecks.AddSecurityService(Helpers.ApiEndpointHttpHandler)
                 .AddUrlGroup(estateReportingUri, name: "Estate Reporting API", tags: new[] { "estateapi" },
-                    configurePrimaryHttpMessageHandler:Helpers.ApiEndpointHttpHandler)
+                    configurePrimaryHttpMessageHandler: Helpers.ApiEndpointHttpHandler)
                 .AddTransactionProcessorService(Helpers.ApiEndpointHttpHandler)
                 .AddFileProcessorService(Helpers.ApiEndpointHttpHandler);
 }
-else {
+else
+{
     healthChecks.AddSecurityService()
                 .AddUrlGroup(estateReportingUri, name: "Estate Reporting API", tags: new[] { "estateapi" })
                 .AddTransactionProcessorService()
