@@ -117,14 +117,20 @@ Uri ValidateAndCreateUri(string url, string configKey)
 var estateReportingUri = ValidateAndCreateUri($"{estateReportingApiUrl}/health", "AppSettings:EstateReportingApi");
 
 var healthChecks = builder.Services.AddHealthChecks();
-if (testMode == TestMode.Disabled)
+if (testMode != TestMode.Disabled)
 {
-    healthChecks.AddSecurityService(Helpers.ApiEndpointHttpHandler);
+    healthChecks.AddUrlGroup(estateReportingUri, name: "Estate Reporting API", tags: new[] { "estateapi" },
+                    configurePrimaryHttpMessageHandler: Helpers.ApiEndpointHttpHandler)
+                .AddTransactionProcessorService(Helpers.ApiEndpointHttpHandler)
+                .AddFileProcessorService(Helpers.ApiEndpointHttpHandler);
 }
-
-healthChecks.AddUrlGroup(estateReportingUri, name: "Estate Reporting API", tags: new[] { "estateapi" })
-    .AddTransactionProcessorService()
-    .AddFileProcessorService();
+else
+{
+    healthChecks.AddSecurityService()
+                .AddUrlGroup(estateReportingUri, name: "Estate Reporting API", tags: new[] { "estateapi" })
+                .AddTransactionProcessorService()
+                .AddFileProcessorService();
+}
 
 if (testMode == TestMode.Disabled)
 {
@@ -138,7 +144,6 @@ using (var scope = app.Services.CreateScope())
     var serialiser = scope.ServiceProvider.GetRequiredService<IStringSerialiser>();
     StringSerialiser.Initialise(serialiser);
 }
-
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
