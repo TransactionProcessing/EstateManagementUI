@@ -119,8 +119,7 @@ var estateReportingUri = ValidateAndCreateUri($"{estateReportingApiUrl}/health",
 var healthChecks = builder.Services.AddHealthChecks();
 if (testMode != TestMode.Disabled)
 {
-    healthChecks.AddSecurityService(Helpers.ApiEndpointHttpHandler)
-                .AddUrlGroup(estateReportingUri, name: "Estate Reporting API", tags: new[] { "estateapi" },
+    healthChecks.AddUrlGroup(estateReportingUri, name: "Estate Reporting API", tags: new[] { "estateapi" },
                     configurePrimaryHttpMessageHandler: Helpers.ApiEndpointHttpHandler)
                 .AddTransactionProcessorService(Helpers.ApiEndpointHttpHandler)
                 .AddFileProcessorService(Helpers.ApiEndpointHttpHandler);
