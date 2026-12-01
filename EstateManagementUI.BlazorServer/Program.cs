@@ -15,13 +15,19 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Reflection;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args).LoadConfiguration().ConfigureKestrel();
+var isIntegrationTest = builder.Environment.IsEnvironment("IntegrationTest");
+
+if (isIntegrationTest)
+{
+    builder.WebHost.UseStaticWebAssets();
+}
 
 // Configure Sentry on the webBuilder using the config snapshot.
 var sentrySection = ConfigurationReader.GetValueOrDefault("SentryConfiguration", "Dsn", "N/A");
 if (sentrySection != "N/A")
 {
     // Replace the condition below if you intended to only enable Sentry in certain environments.
-    if (builder.Environment.IsDevelopment() == false)
+    if (!builder.Environment.IsDevelopment() && !isIntegrationTest)
     {
         builder.WebHost.UseSentry(o =>
         {
@@ -38,17 +44,12 @@ if (sentrySection != "N/A")
 // Clear default claims mapping
 JwtSecurityTokenHandler.DefaultInboundClaimTypeMap.Clear();
 
-// Check if running in test mode
-var testModeConfig = builder.Configuration.GetValue<String>("AppSettings:TestMode", "Disabled");
-// Convert to enum
-var testMode = Enum.Parse<TestMode>(testModeConfig, ignoreCase: true);
-
-Console.WriteLine($"Application running in Test Mode: {testMode}");
+Console.WriteLine($"Application environment: {builder.Environment.EnvironmentName}");
 
 // Add services to the container.
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 
-// Add session support for test mode role switching
+// Add session support for integration-test role switching
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
 {
@@ -59,7 +60,7 @@ builder.Services.AddSession(options =>
 
 var dataProtectionBuilder = builder.Services.AddDataProtection()
     .SetApplicationName("EstateManagementUI");
-if (testMode != TestMode.Disabled)
+if (isIntegrationTest)
 {
     dataProtectionBuilder.PersistKeysToFileSystem(
         new DirectoryInfo(Path.Combine(Path.GetTempPath(), "EstateManagementUI-DataProtection")));
@@ -69,12 +70,9 @@ if (testMode != TestMode.Disabled)
     builder.Services.Configure<CircuitOptions>(options => options.DetailedErrors = true);
 }
 
-builder = testMode switch {
-    TestMode.AuthenticationOnly => builder.ConfigureTestAuthentication(),
-    TestMode.Full => builder.ConfigureTestAuthentication(),
-    TestMode.BackedByTestDataStore => builder.ConfigureTestAuthentication(),
-    _ => builder.ConfigureLiveAuthentication()
-};
+builder = isIntegrationTest
+    ? builder.ConfigureTestAuthentication()
+    : builder.ConfigureLiveAuthentication();
 
 builder.Services.AddAuthorization();
 builder.Services.AddCascadingAuthenticationState();
@@ -85,9 +83,9 @@ builder.Services.AddHttpContextAccessor();
 // Register Permission services
 builder = builder.RegisterPermissionServices();
 
-if (testMode == TestMode.BackedByTestDataStore)
+if (isIntegrationTest)
 {
-    builder = builder.RegisterTestModeServices();
+    builder = builder.RegisterIntegrationTestServices();
 }
 else
 {
@@ -117,7 +115,7 @@ Uri ValidateAndCreateUri(string url, string configKey)
 var estateReportingUri = ValidateAndCreateUri($"{estateReportingApiUrl}/health", "AppSettings:EstateReportingApi");
 
 var healthChecks = builder.Services.AddHealthChecks();
-if (testMode != TestMode.Disabled)
+if (isIntegrationTest)
 {
     healthChecks.AddUrlGroup(estateReportingUri, name: "Estate Reporting API", tags: new[] { "estateapi" },
                     configurePrimaryHttpMessageHandler: Helpers.ApiEndpointHttpHandler)
@@ -132,7 +130,7 @@ else
                 .AddFileProcessorService();
 }
 
-if (testMode == TestMode.Disabled)
+if (!isIntegrationTest)
 {
     builder.Host.UseWindowsService();
 }
@@ -146,7 +144,7 @@ using (var scope = app.Services.CreateScope())
 }
 
 // Configure the HTTP request pipeline.
-if (!app.Environment.IsDevelopment())
+if (!app.Environment.IsDevelopment() && !isIntegrationTest)
 {
     app.UseExceptionHandler("/Error", createScopeForErrors: true);
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
@@ -154,7 +152,7 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
-if (testMode == TestMode.Disabled)
+if (!isIntegrationTest)
 {
     app.UseHttpsRedirection();
 }
@@ -174,14 +172,9 @@ app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
-app = testMode switch {
-    TestMode.AuthenticationOnly => app.ConfigureTestLogin(),
-    TestMode.Full => app.ConfigureTestLogin(),
-    TestMode.BackedByTestDataStore => app.ConfigureTestLogin(),
-    _ => app.ConfigureLiveLogin()
-};
+app = isIntegrationTest ? app.ConfigureTestLogin() : app.ConfigureLiveLogin();
 
-if (testMode == TestMode.BackedByTestDataStore)
+if (isIntegrationTest)
 {
     app.MapTestSupportEndpoints();
 }
@@ -202,13 +195,6 @@ app.MapHealthChecks("/healthui", new HealthCheckOptions
 
 app.Run();
 
-
-enum TestMode {
-    Disabled,
-    AuthenticationOnly,
-    BackedByTestDataStore,
-    Full
-}
 
 static class Helpers {
     public static HttpClientHandler ApiEndpointHttpHandler(IServiceProvider serviceProvider)

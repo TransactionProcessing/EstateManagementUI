@@ -73,15 +73,12 @@ public static class BoostrapperExtensions {
         // Configure Kestrel defaults without binding a fixed endpoint.
         builder.WebHost.UseKestrel(options =>
         {
-            var testModeConfig = builder.Configuration.GetValue<String>("AppSettings:TestMode", "Disabled");
-            var isTestMode = !string.Equals(testModeConfig, "Disabled", StringComparison.OrdinalIgnoreCase);
-
             options.ConfigureEndpointDefaults(listenOptions =>
             {
                 // Enable support for HTTP1 and HTTP2
                 listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
 
-                if (isTestMode == false)
+                if (!builder.Environment.IsEnvironment("IntegrationTest"))
                 {
                     // Configure Kestrel to use a certificate from a local .PFX file for hosting HTTPS
                     var certificatePath = Path.Combine(AppContext.BaseDirectory, "Certificates");
@@ -309,7 +306,7 @@ public static class BoostrapperExtensions {
         return builder;
     }
 
-    public static WebApplicationBuilder RegisterTestModeServices(this WebApplicationBuilder builder)
+    public static WebApplicationBuilder RegisterIntegrationTestServices(this WebApplicationBuilder builder)
     {
         builder.Services.AddSingleton<TestSupportState>();
         builder.Services.AddSingleton<ITestDataStore, TestDataStore>();

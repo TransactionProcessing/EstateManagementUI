@@ -140,17 +140,8 @@ Each role has a unique test user name:
 - **MerchantManager** → "Merchant Manager"
 - **OperatorManager** → "Operator Manager"
 
-### Test Mode Detection
-The role switcher only appears when:
-```json
-{
-  "AppSettings": {
-    "TestMode": true
-  }
-}
-```
-
-In production (TestMode: false), the switcher is completely hidden.
+### Integration Test Detection
+The role switcher appears when `ASPNETCORE_ENVIRONMENT` is `IntegrationTest` and is hidden in other environments.
 
 ## Color Scheme
 

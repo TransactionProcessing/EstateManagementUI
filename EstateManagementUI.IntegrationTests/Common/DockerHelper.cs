@@ -237,8 +237,7 @@ namespace EstateManagementUI.IntegrationTests.Common
             environmentVariables.Add("AppSettings:SecurityServicePort", $"{this.SecurityServicePort}");
             environmentVariables.Add("AppSettings:HttpClientIgnoreCertificateErrors", $"true");
             //environmentVariables.Add($"AppSettings:PermissionsBypass=true");
-            environmentVariables.Add("AppSettings:IsIntegrationTest", "true");
-            environmentVariables.Add("ASPNETCORE_ENVIRONMENT", "Development");
+            environmentVariables.Add("ASPNETCORE_ENVIRONMENT", "IntegrationTest");
             environmentVariables.Add("EstateManagementScope", "estateManagement");
             environmentVariables.Add("urls", "https://*:5004");
             environmentVariables.Add($"AppSettings:ClientId", "estateUIClient");
@@ -282,7 +281,6 @@ namespace EstateManagementUI.IntegrationTests.Common
             environmentVariables.Add($"AppSettings:SecurityServicePort", $"{securityServiceContainerPort}");
             environmentVariables.Add("AppSettings:HttpClientIgnoreCertificateErrors","true");
             //environmentVariables.Add($"AppSettings:PermissionsBypass=true");
-            environmentVariables.Add($"AppSettings:IsIntegrationTest","true");
             environmentVariables.Add($"ASPNETCORE_ENVIRONMENT","Development");
             environmentVariables.Add($"EstateManagementScope","estateManagement");
             environmentVariables.Add("urls","https://*:5004");

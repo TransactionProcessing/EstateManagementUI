@@ -1,11 +1,11 @@
 @rendermode InteractiveServer
 @using EstateManagementUI.BlazorServer.Permissions
-@inject IConfiguration Configuration
+@inject IWebHostEnvironment Environment
 @inject NavigationManager NavigationManager
 @inject IPermissionService PermissionService
 @inject IPermissionKeyProvider PermissionKeyProvider
 
-@if (testMode == TestMode.Full || testMode == TestMode.AuthenticationOnly)
+@if (isIntegrationTest)
 {
     <div class="relative">
         <button type="button" @onclick="ToggleDropdown" @onclick:stopPropagation 
@@ -23,7 +23,7 @@
         {
             <div class="absolute right-0 mt-2 w-56 bg-white rounded-md shadow-lg py-1 z-50 border border-gray-200" @onclick:stopPropagation>
                 <div class="px-3 py-2 border-b border-gray-100">
-                    <div class="text-xs font-semibold text-gray-500 uppercase">Test Mode - Switch Role</div>
+                    <div class="text-xs font-semibold text-gray-500 uppercase">Integration Test - Switch Role</div>
                 </div>
                 
                 @foreach (var role in availableRoles)
@@ -56,7 +56,7 @@
 }
 
 @code {
-    private TestMode testMode;
+    private bool isIntegrationTest;
     private string currentRole = "Administrator";
     private bool isDropdownOpen = false;
     
@@ -69,11 +69,7 @@
     
     protected override async Task OnInitializedAsync()
     {
-        //isTestMode = Configuration.GetValue<bool>("AppSettings:TestMode", false);
-        // Check if running in test mode
-        var testModeConfig = Configuration.GetValue<String>("AppSettings:TestMode", "Disabled");
-        // Convert to enum
-        testMode = Enum.Parse<TestMode>(testModeConfig, ignoreCase: true);
+        isIntegrationTest = Environment.EnvironmentName == "IntegrationTest";
         
         // Get the actual current role from authentication
         var actualRole = await PermissionService.GetUserRoleAsync();
@@ -83,7 +79,7 @@
     protected override async Task OnParametersSetAsync()
     {
         // Update current role when parameters change (e.g., after navigation)
-        if (testMode == TestMode.AuthenticationOnly || testMode == TestMode.Full)
+        if (isIntegrationTest)
         {
             var actualRole = await PermissionService.GetUserRoleAsync();
             if (!string.IsNullOrEmpty(actualRole))

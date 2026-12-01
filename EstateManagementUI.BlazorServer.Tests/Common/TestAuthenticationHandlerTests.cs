@@ -2,7 +2,6 @@ using EstateManagementUI.BlazorServer.Common;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Imposter.Abstractions;
@@ -16,7 +15,6 @@ public class TestAuthenticationHandlerTests
 {
     private readonly IOptionsMonitorImposter<AuthenticationSchemeOptions> _options;
     private readonly ILoggerFactoryImposter _loggerFactory;
-    private readonly IConfiguration _configuration;
     private readonly IHttpContextAccessorImposter _httpContextAccessor;
     private readonly UrlEncoder _encoder;
 
@@ -30,13 +28,6 @@ public class TestAuthenticationHandlerTests
         _options.Get(Arg<string>.Any()).Returns(new AuthenticationSchemeOptions());
         _loggerFactory.CreateLogger(Arg<string>.Any()).Returns((new ILoggerImposter<AuthenticationSchemeOptions>()).Instance());
 
-        // Create a real configuration
-        var configBuilder = new ConfigurationBuilder();
-        configBuilder.AddInMemoryCollection(new Dictionary<string, string?>
-        {
-            ["AppSettings:TestUserRole"] = "Administrator"
-        });
-        _configuration = configBuilder.Build();
     }
 
     [Fact]
@@ -47,7 +38,7 @@ public class TestAuthenticationHandlerTests
     }
 
     [Fact]
-    public async Task HandleAuthenticateAsync_WithDefaultConfig_UsesAdministratorRole()
+    public async Task HandleAuthenticateAsync_UsesEstateRoleByDefault()
     {
         // Arrange
         var httpContext = new DefaultHttpContext();
@@ -65,7 +56,6 @@ public class TestAuthenticationHandlerTests
             _options.Instance(),
             _loggerFactory.Instance(),
             _encoder,
-            _configuration,
             _httpContextAccessor.Instance());
 
         await handler.InitializeAsync(
@@ -80,11 +70,11 @@ public class TestAuthenticationHandlerTests
         result.Principal.ShouldNotBeNull();
         var roleClaim = result.Principal.FindFirst(ClaimTypes.Role);
         roleClaim.ShouldNotBeNull();
-        roleClaim.Value.ShouldBe("Administrator");
+        roleClaim.Value.ShouldBe("Estate");
     }
 
     [Fact]
-    public async Task HandleAuthenticateAsync_CreatesAdministratorUserClaims()
+    public async Task HandleAuthenticateAsync_CreatesEstateUserClaims()
     {
         // Arrange
         var httpContext = new DefaultHttpContext();
@@ -102,7 +92,6 @@ public class TestAuthenticationHandlerTests
             _options.Instance(),
             _loggerFactory.Instance(),
             _encoder,
-            _configuration,
             _httpContextAccessor.Instance());
 
         await handler.InitializeAsync(
@@ -117,13 +106,13 @@ public class TestAuthenticationHandlerTests
         result.Principal.ShouldNotBeNull();
 
         var roleClaim = result.Principal.FindFirst(ClaimTypes.Role);
-        roleClaim?.Value.ShouldBe("Administrator");
+        roleClaim?.Value.ShouldBe("Estate");
 
         var nameClaim = result.Principal.FindFirst(ClaimTypes.Name);
-        nameClaim?.Value.ShouldBe("Admin User");
+        nameClaim?.Value.ShouldBe("Estate Manager");
 
         var emailClaim = result.Principal.FindFirst(ClaimTypes.Email);
-        emailClaim?.Value.ShouldBe("administrator@test.com");
+        emailClaim?.Value.ShouldBe("estate@test.com");
 
         var estateIdClaim = result.Principal.FindFirst("estateId");
         estateIdClaim?.Value.ShouldBe("11111111-1111-1111-1111-111111111111");
@@ -148,7 +137,6 @@ public class TestAuthenticationHandlerTests
             _options.Instance(),
             _loggerFactory.Instance(),
             _encoder,
-            _configuration,
             _httpContextAccessor.Instance());
 
         await handler.InitializeAsync(
@@ -189,7 +177,6 @@ public class TestAuthenticationHandlerTests
             _options.Instance(),
             _loggerFactory.Instance(),
             _encoder,
-            _configuration,
             _httpContextAccessor.Instance());
 
         await handler.InitializeAsync(
@@ -223,7 +210,6 @@ public class TestAuthenticationHandlerTests
             _options.Instance(),
             _loggerFactory.Instance(),
             _encoder,
-            _configuration,
             _httpContextAccessor.Instance());
 
         await handler.InitializeAsync(

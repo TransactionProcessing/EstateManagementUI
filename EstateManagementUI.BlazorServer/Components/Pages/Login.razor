@@ -1,6 +1,6 @@
 @page "/login"
 @layout Components.Layout.EntryLayout
-@inject IConfiguration Configuration
+@inject IWebHostEnvironment Environment
 
 <PageTitle>Sign in - Estate Management</PageTitle>
 
@@ -12,7 +12,7 @@
                 <p class="mt-2 text-gray-600">Use your estate credentials to continue.</p>
             </div>
 
-            @if (IsTestMode)
+            @if (IsIntegrationTest)
             {
                 <form method="post" action="/test-support/login" class="space-y-6">
                     <input type="hidden" name="returnUrl" value="@ReturnUrl" />
@@ -59,10 +59,7 @@
 </div>
 
 @code {
-    private bool IsTestMode => !string.Equals(
-        Configuration["AppSettings:TestMode"],
-        "Disabled",
-        StringComparison.OrdinalIgnoreCase);
+    private bool IsIntegrationTest => Environment.EnvironmentName == "IntegrationTest";
 
     [SupplyParameterFromQuery]
     public string? ReturnUrl { get; set; } = "/";
