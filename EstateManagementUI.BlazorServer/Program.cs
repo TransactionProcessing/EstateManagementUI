@@ -8,19 +8,54 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.FileProviders;
 using Sentry.Extensibility;
+using System.IdentityModel.Tokens.Jwt;
+using System.Reflection;
+using TransactionProcessing.CertificateDefaults;
+using TransactionProcessing.ConfigurationService;
 using TransactionProcessing.Shared.Extensions;
 using TransactionProcessing.Shared.General;
 using TransactionProcessing.Shared.Serialisation;
-using System.IdentityModel.Tokens.Jwt;
-using System.Reflection;
 
-WebApplicationBuilder builder = WebApplication.CreateBuilder(args).LoadConfiguration().ConfigureKestrel();
+WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
+
 var isIntegrationTest = builder.Environment.IsEnvironment("IntegrationTest");
+
+IReadOnlySet<IConfigurationProvider> trackedProviders = builder.Configuration.TrackConfigurationProviders(configuration =>
+{
+    configuration.AddConfigurationService(options => {
+        string? configServiceUrl = Environment.GetEnvironmentVariable("CONFIG_SERVICE_URL");
+        string baseAddress = string.IsNullOrWhiteSpace(configServiceUrl)
+            ? configuration["ConfigurationHost:BaseAddress"]!
+            : configServiceUrl;
+        options.BaseAddress = new Uri(baseAddress);
+        options.ServiceId = configuration["ConfigurationHost:ServiceId"]!;
+        options.ApiKey = configuration["ConfigurationHost:ApiKey"]!;
+
+        if (isIntegrationTest) {
+            options.HttpClient = new HttpClient(new HttpClientHandler {
+                                                                          ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true
+                                                                      });
+        }
+    });
+
+    configuration.AddInMemoryCollection(new Dictionary<string, string?> {
+                                                                            ["HealthMonitoring:Service:Version"] =
+                                                                                Assembly.GetEntryAssembly()?.GetName().Version?.ToString() ?? "0.0.0.0"
+                                                                        });
+
+    // Add any other sources you want the endpoint to include here.
+
+});
+builder.Configuration.AddEnvironmentVariables();
 
 if (isIntegrationTest)
 {
     builder.WebHost.UseStaticWebAssets();
 }
+
+ConfigurationReader.Initialise(builder.Configuration);
+
+builder.WebHost.ConfigureTransactionProcessingHttps();
 
 // Configure Sentry on the webBuilder using the config snapshot.
 var sentrySection = ConfigurationReader.GetValueOrDefault("SentryConfiguration", "Dsn", "N/A");
@@ -179,6 +214,8 @@ if (isIntegrationTest)
     app.MapTestSupportEndpoints();
 }
 
+
+app.MapConfigurationEndpoint(trackedProviders);
 // Map Health Check endpoints
 // /health - standard JSON health check endpoint
 app.MapHealthChecks("/health", new HealthCheckOptions
