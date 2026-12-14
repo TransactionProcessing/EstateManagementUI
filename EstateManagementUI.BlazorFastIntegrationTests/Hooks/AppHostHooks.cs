@@ -7,6 +7,7 @@ namespace EstateManagementUI.BlazorFastIntegrationTests.Hooks;
 public sealed class AppHostHooks
 {
     private static LocalAppHost? _appHost;
+    private static ConfigurationServiceStub? _configurationServiceStub;
     private readonly ScenarioContext _scenarioContext;
 
     public AppHostHooks(ScenarioContext scenarioContext)
@@ -25,7 +26,9 @@ public sealed class AppHostHooks
             "..",
             "EstateManagementUI.BlazorServer",
             "EstateManagementUI.BlazorServer.csproj"));
-        _appHost = new LocalAppHost(projectPath);
+        _configurationServiceStub = new ConfigurationServiceStub();
+        await _configurationServiceStub.StartAsync();
+        _appHost = new LocalAppHost(projectPath, _configurationServiceStub.BaseAddress);
         await _appHost.StartAsync();
     }
 
@@ -49,6 +52,12 @@ public sealed class AppHostHooks
         {
             await _appHost.DisposeAsync();
             _appHost = null;
+        }
+
+        if (_configurationServiceStub is not null)
+        {
+            await _configurationServiceStub.DisposeAsync();
+            _configurationServiceStub = null;
         }
     }
 }

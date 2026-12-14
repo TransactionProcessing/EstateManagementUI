@@ -24,12 +24,18 @@ IReadOnlySet<IConfigurationProvider> trackedProviders = builder.Configuration.Tr
 {
     configuration.AddConfigurationService(options => {
         string? configServiceUrl = Environment.GetEnvironmentVariable("CONFIG_SERVICE_URL");
+        string? configServiceId = Environment.GetEnvironmentVariable("CONFIG_SERVICE_ID");
+        string? configServiceApiKey = Environment.GetEnvironmentVariable("CONFIG_SERVICE_API_KEY");
         string baseAddress = string.IsNullOrWhiteSpace(configServiceUrl)
             ? configuration["ConfigurationHost:BaseAddress"]!
             : configServiceUrl;
         options.BaseAddress = new Uri(baseAddress);
-        options.ServiceId = configuration["ConfigurationHost:ServiceId"]!;
-        options.ApiKey = configuration["ConfigurationHost:ApiKey"]!;
+        options.ServiceId = string.IsNullOrWhiteSpace(configServiceId)
+            ? configuration["ConfigurationHost:ServiceId"]!
+            : configServiceId;
+        options.ApiKey = string.IsNullOrWhiteSpace(configServiceApiKey)
+            ? configuration["ConfigurationHost:ApiKey"]!
+            : configServiceApiKey;
 
         if (isIntegrationTest) {
             options.HttpClient = new HttpClient(new HttpClientHandler {
