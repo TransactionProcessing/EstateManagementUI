@@ -20,12 +20,13 @@
     <PackageReference Include="IdentityModel" />
     <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" />
     <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" />
+    <PackageReference Include="TransactionProcessing.ConfigurationService" />
     <PackageReference Include="TransactionProcessing.Shared" />
     <PackageReference Include="AspNetCore.HealthChecks.UI.Client" />
     <PackageReference Include="AspNetCore.HealthChecks.Uris" />
     <PackageReference Include="Sentry.AspNetCore" />
     <PackageReference Include="TransactionProcessing.UnionResults" />
-	  <PackageReference Include="TransactionProcessing.CertificateDefaults"/>
+	  <PackageReference Include="TransactionProcessing.CertificateDefaults" />
   </ItemGroup>
 
 

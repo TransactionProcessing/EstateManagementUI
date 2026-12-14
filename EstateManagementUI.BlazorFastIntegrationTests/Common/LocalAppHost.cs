@@ -6,14 +6,16 @@ namespace EstateManagementUI.IntegrationTests.Common;
 public sealed class LocalAppHost : IAsyncDisposable
 {
     private readonly string _projectPath;
+    private readonly Uri _configurationServiceBaseAddress;
     private Process? _process;
     private readonly HttpClient _httpClient;
     private readonly List<string> _standardOutput = new();
     private readonly List<string> _standardError = new();
 
-    public LocalAppHost(string projectPath)
+    public LocalAppHost(string projectPath, Uri configurationServiceBaseAddress)
     {
         _projectPath = projectPath;
+        _configurationServiceBaseAddress = configurationServiceBaseAddress;
         _httpClient = new HttpClient(new HttpClientHandler
         {
             ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
@@ -47,6 +49,9 @@ public sealed class LocalAppHost : IAsyncDisposable
 
         startInfo.Environment["ASPNETCORE_ENVIRONMENT"] = "IntegrationTest";
         startInfo.Environment["ASPNETCORE_URLS"] = BaseUri.ToString();
+        startInfo.Environment["CONFIG_SERVICE_URL"] = _configurationServiceBaseAddress.AbsoluteUri;
+        startInfo.Environment["CONFIG_SERVICE_ID"] = ConfigurationServiceStub.ServiceId;
+        startInfo.Environment["CONFIG_SERVICE_API_KEY"] = ConfigurationServiceStub.ApiKey;
         startInfo.Environment["ServiceOptions__KestrelOptions__Path"] = Path.GetFullPath(
             Path.Combine(Path.GetDirectoryName(_projectPath)!, "Certificates", "aspnetapp-root-cert.pfx"));
         startInfo.Environment["ServiceOptions__KestrelOptions__Password"] = "password";
