@@ -7,7 +7,7 @@
     <PackageVersion Include="AspNetCore.HealthChecks.UI.Client" Version="9.0.0" />
     <PackageVersion Include="AspNetCore.HealthChecks.Uris" Version="9.0.0" />
     <PackageVersion Include="bunit" Version="2.13.3" />
-    <PackageVersion Include="TransactionProcessing.ClientProxyBase" Version="2026.12.4" />
+    <PackageVersion Include="TransactionProcessing.ClientProxyBase" Version="2026.12.7" />
     <PackageVersion Include="coverlet.collector" Version="10.1.0" />
     <PackageVersion Include="coverlet.MTP" Version="10.1.0" />
     <PackageVersion Include="EventStoreProjections" Version="2023.12.3" />
@@ -37,10 +37,10 @@
     <PackageVersion Include="SecurityService.IntegrationTesting.Helpers" Version="2026.11.2.226" />
     <PackageVersion Include="Sentry.AspNetCore" Version="6.12.1" />
     <PackageVersion Include="TransactionProcessing.ConfigurationService" Version="2026.12.4" />
-    <PackageVersion Include="TransactionProcessing.Shared" Version="2026.12.6" />
-    <PackageVersion Include="TransactionProcessing.Shared.IntegrationTesting" Version="2026.12.6" />
-    <PackageVersion Include="TransactionProcessing.UnionResults" Version="2026.12.6" />
-    <PackageVersion Include="TransactionProcessing.CertificateDefaults" Version="2026.12.5" />
+    <PackageVersion Include="TransactionProcessing.Shared" Version="2026.12.7" />
+    <PackageVersion Include="TransactionProcessing.Shared.IntegrationTesting" Version="2026.12.7" />
+    <PackageVersion Include="TransactionProcessing.UnionResults" Version="2026.12.7" />
+    <PackageVersion Include="TransactionProcessing.CertificateDefaults" Version="2026.12.7" />
     <PackageVersion Include="SharpCompress" Version="0.50.12" />
     <PackageVersion Include="Shouldly" Version="4.3.0" />
     <PackageVersion Include="TransactionProcessor.Client" Version="2026.11.2.459" />
