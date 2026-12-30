@@ -38,9 +38,13 @@ jobs:
           SONAR_PROJECT_KEY: ${{ vars.SONAR_PROJECT_KEY }}
           SONAR_ORGANIZATION: ${{ vars.SONAR_ORGANIZATION }}
         run: |
-          dotnet sonarscanner begin /k:"$SONAR_PROJECT_KEY" /o:"$SONAR_ORGANIZATION" /d:sonar.token="$SONAR_TOKEN" /d:sonar.cs.opencover.reportsPaths="**/coverage.opencover.xml"
+          dotnet sonarscanner begin /k:"$SONAR_PROJECT_KEY" /o:"$SONAR_ORGANIZATION" /d:sonar.token="$SONAR_TOKEN" /d:sonar.cs.opencover.reportsPaths="TestResults/sonar/**/coverage*.xml"
           dotnet build "EstateManagementUI.sln" --configuration Release --no-restore
-          dotnet test "EstateManagementUI.sln" --configuration Release --no-build --collect:"XPlat Code Coverage;Format=opencover" --results-directory TestResults
+          dotnet test --project "EstateManagementUI.BlazorServer.Tests/EstateManagementUI.BlazorServer.Tests.csproj" --configuration Release --no-build --results-directory TestResults/sonar --coverlet --coverlet-output-format opencover
+          if ! find TestResults/sonar -type f -name 'coverage*.xml' -print -quit | grep -q .; then
+            echo "OpenCover report was not generated" >&2
+            exit 1
+          fi
           dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"
       - name: Read analysis task
         id: task
