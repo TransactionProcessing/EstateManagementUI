@@ -8,7 +8,6 @@ on:
 permissions:
   actions: read
   contents: read
-  issues: write
 
 jobs:
   task:
@@ -42,6 +41,9 @@ jobs:
 
   sync:
     needs: task
+    permissions:
+      contents: read
+      issues: write
     uses: TransactionProcessing/org-ci-workflows/.github/workflows/sync-sonar-issues.yml@main
     with:
       project_key: ${{ vars.SONAR_PROJECT_KEY }}
