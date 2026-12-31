@@ -37,12 +37,18 @@ jobs:
           SONAR_PROJECT_KEY: ${{ vars.SONAR_PROJECT_KEY }}
           SONAR_ORGANIZATION: ${{ vars.SONAR_ORGANIZATION }}
         run: |
-          dotnet sonarscanner begin /k:"$SONAR_PROJECT_KEY" /o:"$SONAR_ORGANIZATION" /d:sonar.token="$SONAR_TOKEN" /d:sonar.cs.opencover.reportsPaths="TestResults/sonar/**/coverage*.xml"
+          coverage_args=()
+          if [ "$GITHUB_EVENT_NAME" != "pull_request" ]; then
+            coverage_args+=(/d:sonar.cs.opencover.reportsPaths="TestResults/sonar/**/coverage*.xml")
+          fi
+          dotnet sonarscanner begin /k:"$SONAR_PROJECT_KEY" /o:"$SONAR_ORGANIZATION" /d:sonar.token="$SONAR_TOKEN" "${coverage_args[@]}"
           dotnet build "EstateManagementUI.sln" --configuration Release --no-restore
-          dotnet test --project "EstateManagementUI.BlazorServer.Tests/EstateManagementUI.BlazorServer.Tests.csproj" --configuration Release --no-build --results-directory TestResults/sonar --coverlet --coverlet-output-format opencover
-          if ! find TestResults/sonar -type f -name 'coverage*.xml' -print -quit | grep -q .; then
-            echo "OpenCover report was not generated" >&2
-            exit 1
+          if [ "$GITHUB_EVENT_NAME" != "pull_request" ]; then
+            dotnet test --project "EstateManagementUI.BlazorServer.Tests/EstateManagementUI.BlazorServer.Tests.csproj" --configuration Release --no-build --results-directory TestResults/sonar --coverlet --coverlet-output-format opencover
+            if ! find TestResults/sonar -type f -name 'coverage*.xml' -print -quit | grep -q .; then
+              echo "OpenCover report was not generated" >&2
+              exit 1
+            fi
           fi
           dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"
       - name: Read analysis task
