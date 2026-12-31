@@ -3,7 +3,9 @@ name: SonarQube analysis
 # and SONAR_TOKEN and NEON_DATABASE_URL as Actions secrets before enabling.
 on:
   push:
+    branches: [main]
   pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
