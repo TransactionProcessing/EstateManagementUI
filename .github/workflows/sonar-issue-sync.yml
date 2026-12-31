@@ -12,6 +12,7 @@ permissions:
 jobs:
   task:
     if: >-
+      vars.SONAR_SYNC_ENABLED == 'true' &&
       vars.SONAR_PROJECT_KEY != '' && vars.SONAR_ORGANIZATION != '' &&
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'push' &&
