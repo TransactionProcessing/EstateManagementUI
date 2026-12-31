@@ -1,10 +1,11 @@
 name: SonarQube analysis
 # Configure SONAR_PROJECT_KEY and SONAR_ORGANIZATION as Actions variables,
-# and SONAR_TOKEN and NEON_DATABASE_URL as Actions secrets before enabling.
-# Set SONAR_SYNC_ENABLED=true only after disabling the Codacy sync.
+# and SONAR_TOKEN as an Actions secret before enabling.
 on:
   push:
+    branches: [main]
   pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,8 +13,6 @@ jobs:
   analysis:
     if: vars.SONAR_PROJECT_KEY != '' && vars.SONAR_ORGANIZATION != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
-    outputs:
-      ce_task_id: ${{ steps.task.outputs.ceTaskId }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -38,25 +37,42 @@ jobs:
           SONAR_PROJECT_KEY: ${{ vars.SONAR_PROJECT_KEY }}
           SONAR_ORGANIZATION: ${{ vars.SONAR_ORGANIZATION }}
         run: |
-          dotnet sonarscanner begin /k:"$SONAR_PROJECT_KEY" /o:"$SONAR_ORGANIZATION" /d:sonar.token="$SONAR_TOKEN" /d:sonar.cs.opencover.reportsPaths="TestResults/sonar/**/coverage*.xml"
+          coverage_args=()
+          collect_coverage=false
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ] || { [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$GITHUB_REF" = "refs/heads/main" ]; }; then
+            collect_coverage=true
+            coverage_args+=(/d:sonar.cs.opencover.reportsPaths="TestResults/sonar/**/coverage*.xml")
+          fi
+          dotnet sonarscanner begin /k:"$SONAR_PROJECT_KEY" /o:"$SONAR_ORGANIZATION" /d:sonar.token="$SONAR_TOKEN" "${coverage_args[@]}"
           dotnet build "EstateManagementUI.sln" --configuration Release --no-restore
-          dotnet test --project "EstateManagementUI.BlazorServer.Tests/EstateManagementUI.BlazorServer.Tests.csproj" --configuration Release --no-build --results-directory TestResults/sonar --coverlet --coverlet-output-format opencover
-          if ! find TestResults/sonar -type f -name 'coverage*.xml' -print -quit | grep -q .; then
-            echo "OpenCover report was not generated" >&2
-            exit 1
+          if [ "$collect_coverage" = true ]; then
+            dotnet test --project "EstateManagementUI.BlazorServer.Tests/EstateManagementUI.BlazorServer.Tests.csproj" --configuration Release --no-build --results-directory TestResults/sonar --coverlet --coverlet-output-format opencover
+            if ! find TestResults/sonar -type f -name 'coverage*.xml' -print -quit | grep -q .; then
+              echo "OpenCover report was not generated" >&2
+              exit 1
+            fi
           fi
           dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"
       - name: Read analysis task
         id: task
+        if: github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
         run: grep '^ceTaskId=' .sonarqube/out/.sonar/report-task.txt >> "$GITHUB_OUTPUT"
-  sync:
-    needs: analysis
-    if: vars.SONAR_SYNC_ENABLED == 'true' && github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
-    permissions:
-      contents: read
-      issues: write
-    uses: TransactionProcessing/org-ci-workflows/.github/workflows/sync-sonar-issues.yml@main
-    with:
-      project_key: ${{ vars.SONAR_PROJECT_KEY }}
-      ce_task_id: ${{ needs.analysis.outputs.ce_task_id }}
-    secrets: inherit
+      - name: Save analysis task ID for issue sync
+        if: github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        env:
+          CE_TASK_ID: ${{ steps.task.outputs.ceTaskId }}
+        run: |
+          if [[ ! "$CE_TASK_ID" =~ ^[a-zA-Z0-9_-]+$ ]]; then
+            echo "Invalid or missing analysis task ID" >&2
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/sonar-task"
+          printf '%s\n' "$CE_TASK_ID" > "$RUNNER_TEMP/sonar-task/ce-task-id.txt"
+      - name: Upload analysis task ID
+        if: github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        uses: actions/upload-artifact@v4
+        with:
+          name: sonar-analysis-task
+          path: ${{ runner.temp }}/sonar-task/ce-task-id.txt
+          retention-days: 3
+          overwrite: true
