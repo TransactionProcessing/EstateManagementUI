@@ -1,5 +1,5 @@
 name: Sync SonarQube issues
-# Enable SONAR_SYNC_ENABLED only after disabling the Codacy issue sync.
+# Requires SONAR_TOKEN and NEON_DATABASE_URL secrets for the reusable sync workflow.
 on:
   workflow_run:
     workflows: [SonarQube analysis]
@@ -12,7 +12,6 @@ permissions:
 jobs:
   task:
     if: >-
-      vars.SONAR_SYNC_ENABLED == 'true' &&
       vars.SONAR_PROJECT_KEY != '' && vars.SONAR_ORGANIZATION != '' &&
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'push' &&
