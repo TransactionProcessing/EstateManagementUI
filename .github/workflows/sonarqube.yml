@@ -43,7 +43,7 @@ jobs:
             collect_coverage=true
             coverage_args+=(/d:sonar.cs.opencover.reportsPaths="TestResults/sonar/**/coverage*.xml")
           fi
-          dotnet sonarscanner begin /k:"$SONAR_PROJECT_KEY" /o:"$SONAR_ORGANIZATION" /d:sonar.token="$SONAR_TOKEN" "${coverage_args[@]}" /d:sonar.projectBaseDir="$GITHUB_WORKSPACE"
+          dotnet sonarscanner begin /k:"$SONAR_PROJECT_KEY" /o:"$SONAR_ORGANIZATION" /d:sonar.token="$SONAR_TOKEN" "${coverage_args[@]}" /d:sonar.projectBaseDir="$GITHUB_WORKSPACE" /d:sonar.exclusions="**/appsettings*.json,**/*.yml"
           dotnet build "EstateManagementUI.sln" --configuration Release --no-restore
           if [ "$collect_coverage" = true ]; then
             dotnet test --project "EstateManagementUI.BlazorServer.Tests/EstateManagementUI.BlazorServer.Tests.csproj" --configuration Release --no-build --results-directory TestResults/sonar --coverlet --coverlet-output-format opencover
