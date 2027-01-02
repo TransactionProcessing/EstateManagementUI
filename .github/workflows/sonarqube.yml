@@ -1,78 +1,44 @@
 name: SonarQube analysis
-# Configure SONAR_PROJECT_KEY and SONAR_ORGANIZATION as Actions variables,
-# and SONAR_TOKEN as an Actions secret before enabling.
+
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
+
 permissions:
   contents: read
+  issues: write
+
 jobs:
-  analysis:
+  sonar:
     if: vars.SONAR_PROJECT_KEY != '' && vars.SONAR_ORGANIZATION != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    uses: TransactionProcessing/org-ci-workflows/.github/workflows/sonar.yml@4a01b6c0ab2c640821d60c9b93c4aa1bfe7ba10d
+    with:
+      projectKey: ${{ vars.SONAR_PROJECT_KEY }}
+      organisation: ${{ vars.SONAR_ORGANIZATION }}
+      dotnet_version: '11.0.x'
+      dotnet_roll_forward: Major
+      workspace_base_dir: true
+      sync_issues: true
+      solution: 'EstateManagementUI.sln'
+      coverage_format: opencover
+      coverage_reports: 'TestResults/sonar/**/*opencover*.xml'
+      test_script: .github/sonar-test.sh
+    secrets: inherit
+
+  analysis:
+    name: analysis
+    needs: sonar
+    if: always()
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '11.0.x'
-      - name: Install scanner
-        run: dotnet tool install --global dotnet-sonarscanner
-      - name: Restore
+      - name: Check Sonar workflow result
         env:
-          PUBLIC_FEED: ${{ secrets.PUBLICFEEDURL }}
-          PRIVATE_FEED: ${{ secrets.PRIVATEFEED_URL }}
+          SONAR_RESULT: ${{ needs.sonar.result }}
         run: |
-          sources=()
-          if [ -n "$PUBLIC_FEED" ]; then sources+=(--source "$PUBLIC_FEED"); fi
-          if [ -n "$PRIVATE_FEED" ]; then sources+=(--source "$PRIVATE_FEED"); fi
-          dotnet restore "EstateManagementUI.sln" "${sources[@]}"
-      - name: Analyze and build
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          SONAR_PROJECT_KEY: ${{ vars.SONAR_PROJECT_KEY }}
-          SONAR_ORGANIZATION: ${{ vars.SONAR_ORGANIZATION }}
-        run: |
-          coverage_args=()
-          collect_coverage=false
-          if [ "$GITHUB_EVENT_NAME" = "pull_request" ] || { [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$GITHUB_REF" = "refs/heads/main" ]; }; then
-            collect_coverage=true
-            coverage_args+=(/d:sonar.cs.opencover.reportsPaths="TestResults/sonar/**/coverage*.xml")
-          fi
-          dotnet sonarscanner begin /k:"$SONAR_PROJECT_KEY" /o:"$SONAR_ORGANIZATION" /d:sonar.token="$SONAR_TOKEN" "${coverage_args[@]}" /d:sonar.projectBaseDir="$GITHUB_WORKSPACE" /d:sonar.exclusions="**/appsettings*.json,**/*.yml"
-          dotnet build "EstateManagementUI.sln" --configuration Release --no-restore
-          if [ "$collect_coverage" = true ]; then
-            dotnet test --project "EstateManagementUI.BlazorServer.Tests/EstateManagementUI.BlazorServer.Tests.csproj" --configuration Release --no-build --results-directory TestResults/sonar --coverlet --coverlet-output-format opencover
-            if ! find TestResults/sonar -type f -name 'coverage*.xml' -print -quit | grep -q .; then
-              echo "OpenCover report was not generated" >&2
-              exit 1
-            fi
-          fi
-          dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"
-      - name: Read analysis task
-        id: task
-        if: github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
-        run: grep '^ceTaskId=' .sonarqube/out/.sonar/report-task.txt >> "$GITHUB_OUTPUT"
-      - name: Save analysis task ID for issue sync
-        if: github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
-        env:
-          CE_TASK_ID: ${{ steps.task.outputs.ceTaskId }}
-        run: |
-          if [[ ! "$CE_TASK_ID" =~ ^[a-zA-Z0-9_-]+$ ]]; then
-            echo "Invalid or missing analysis task ID" >&2
+          if [[ "$SONAR_RESULT" != "success" ]]; then
+            echo "Sonar workflow result: $SONAR_RESULT" >&2
             exit 1
           fi
-          mkdir -p "$RUNNER_TEMP/sonar-task"
-          printf '%s\n' "$CE_TASK_ID" > "$RUNNER_TEMP/sonar-task/ce-task-id.txt"
-      - name: Upload analysis task ID
-        if: github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
-        uses: actions/upload-artifact@v4
-        with:
-          name: sonar-analysis-task
-          path: ${{ runner.temp }}/sonar-task/ce-task-id.txt
-          retention-days: 3
-          overwrite: true
